@@ -188,7 +188,7 @@ main .sand{display:inline-block}
 <div id=editResult><span id=feedback role=status></span><button id=undoEdit hidden>Undo</button></div>
 <div id=pages><div class=sheet id=sheet></div><p id=printHint></p></div>
 <div id=sheetTitle></div></section>
-<button class=plain id=clear>Clear</button><p id=version>Version 74</p><p id=fbk style="text-align:center;margin:2px 0 10px;font:700 12px Nunito,Arial,sans-serif;color:#c2e9ff;opacity:.85">Send feedback to Coach Kay</p>
+<button class=plain id=clear>Clear</button><p id=version>Version 75</p><p id=fbk style="text-align:center;margin:2px 0 10px;font:700 12px Nunito,Arial,sans-serif;color:#c2e9ff;opacity:.85">Send feedback to Coach Kay</p>
 <dialog id=docDialog><h2>Open in Google Docs</h2><p id=docStatus>Copy the comments, open a blank document, then paste. For the decorated sheet use Save PDF.</p><button id=copyDoc>Copy comments</button> <a href="https://docs.google.com/document/create" target=_blank rel=noreferrer>Open blank Doc</a><p><button id=closeDoc>Close</button></p></dialog>
 </main><script>
 
@@ -2088,7 +2088,7 @@ drawClasses()
 // Version 37. (1) The page updates itself: GitHub can hand out an old copy for up to ten minutes, so the page checks
 // a tiny version file and reloads when a newer one is out. (2) Every export button says what it did, right on screen.
 // (3) Email uses the device's share sheet when there is one (as the sister app does), else the mail app.
-const VERSION=74
+const VERSION=75
 const toastEl=document.createElement('div');toastEl.id='toast';toastEl.setAttribute('role','status');document.body.append(toastEl)
 const css37=document.createElement('style');css37.textContent='#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:min(92vw,520px);background:#06304f;color:#fff;border:2px solid #80e1f6;border-radius:14px;padding:10px 16px;font:700 15px Nunito,Arial,sans-serif;text-align:center;z-index:50;box-shadow:0 6px 20px #00182c99;display:none}#toast.on{display:block}#toast button{margin-left:8px;background:#ffd257;border:0;border-radius:9px;padding:5px 10px;font:800 14px Nunito,Arial,sans-serif;color:#12324d;cursor:pointer}@media print{#toast{display:none!important}}';document.head.append(css37)
 let toastTimer=0
@@ -3382,6 +3382,46 @@ const placeWords={'brazil':['🦜','⚽','🌴'],'canad':['🍁','🏒','🦫'],
  b.onclick=()=>{on?stop():start()}
  setInterval(()=>{if(on)mark()},500)
  addEventListener('pagehide',()=>{try{speechSynthesis.cancel()}catch(e){}})
+})()
+</script>
+<script>
+// Version 75: phones. Some phone browsers cannot turn speech into text themselves, and the mic only said "use keyboard
+// dictation". Now the mic records there instead, and the helper writes down what was said.
+;(function(){
+ const canRec=()=>!!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)
+ const hasSR=()=>!!(window.SpeechRecognition||window.webkitSpeechRecognition)
+ let forceRec=false;try{forceRec=sessionStorage.getItem('sandwichMicRec')==='1'}catch(e){}
+ const d74=dictate
+ async function record(target){
+  const editing=target===editBox,st=editing?editMessage:target===notes?statusEl:$('artnote'),isNotes=target===notes
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){if(editing)releaseEditMic();st.textContent='The microphone is blocked. Allow it for this page in your browser, then tap again.';return}
+  const chunks=[],rec=new MediaRecorder(stream);let timer=0
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)}
+  active={stop:()=>{try{if(rec.state!=='inactive')rec.stop()}catch(e){}}}
+  rec.onstop=async()=>{clearTimeout(timer);stream.getTracks().forEach(t=>t.stop());active=null
+   if(isNotes){document.querySelector('.sound').classList.remove('listening');$('mic').textContent='\uD83C\uDFA4'}else if(!editing)$('tiny').textContent='\uD83C\uDF99\uFE0F'
+   st.textContent='Writing down what you said…';let ok=false
+   try{const type=rec.mimeType||(chunks[0]&&chunks[0].type)||'audio/webm',blob=new Blob(chunks,{type});if(!blob.size)throw Error('Nothing was recorded. Tap the mic and try again.')
+    if(blob.size>6e6)throw Error('That recording is too long. Try about two minutes at a time.')
+    const b64=await new Promise((res,rej)=>{const f=new FileReader;f.onload=()=>res(String(f.result).split(',')[1]||'');f.onerror=rej;f.readAsDataURL(blob)})
+    const prompt='A Canadian swim instructor dictating names and notes. Swimmer 1, Swimmer 2, Swimmer 3, Preschool, Parent and Tot, Adult, whip kick, flutter kick, eggbeater, breaststroke, front crawl, back crawl, tread water, metres. '+cards.map(c=>c.name).filter(n=>n&&n!=='Name?').join(', ')
+    const r=await fetch(HELPER,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({transcribe:{audio:b64,mime:type,prompt},fallback:'voice'})}),j=await r.json()
+    if(typeof j.text!=='string')throw Error(/Unexpected report card request/.test(j.error||'')?'Voice on this browser needs one small helper update first. Please type for now.':(j.error||'The voice writer did not answer. Try again.'))
+    const text=j.text.trim();if(!text)throw Error('No words were heard. Tap the mic and try again.')
+    target.value=target===$('custom')?text:[target.value.trim(),text].filter(Boolean).join(' ');try{target.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){}
+    ok=true}catch(e){st.textContent=e.message||'The voice writer did not answer. Try again.'}
+   if(editing){releaseEditMic();if(ok)revise();return}
+   if(ok)st.textContent=isNotes?'Check your notes or tap to keep talking':'Check the theme and tap Apply'
+   if(pending&&ok&&isNotes)make();if(ok&&target===$('custom'))applyArt();pending=false}
+  rec.start();timer=setTimeout(()=>active&&active.stop(),170000)
+  if(editing){st.textContent='Recording… tap Stop to apply.';return}
+  st.textContent='Recording… tap again to stop';if(isNotes){document.querySelector('.sound').classList.add('listening');$('mic').textContent=''}else $('tiny').textContent='\u23F9'}
+ dictate=function(target){
+  if(active){active.stop();return}
+  if((!hasSR()||forceRec)&&canRec()){record(target);return}
+  return d74(target)}
+ // a browser that has speech-to-text but refuses to run it: the next tap records instead
+ setInterval(()=>{try{for(const el of [statusEl,editMessage,$('artnote')]){const m=/Mic unavailable \(([^)]+)\)/.exec(el.textContent||'');if(m&&!/no-speech|aborted|not-allowed/.test(m[1])&&canRec()){forceRec=true;try{sessionStorage.setItem('sandwichMicRec','1')}catch(e){}el.textContent='Tap the mic again. It will record your voice this time.'}}}catch(e){}},700)
 })()
 </script>
 </html>
