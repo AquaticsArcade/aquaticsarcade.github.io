@@ -188,7 +188,7 @@ main .sand{display:inline-block}
 <div id=editResult><span id=feedback role=status></span><button id=undoEdit hidden>Undo</button></div>
 <div id=pages><div class=sheet id=sheet></div><p id=printHint></p></div>
 <div id=sheetTitle></div></section>
-<button class=plain id=clear>Clear</button><p id=version>Version 73</p><p id=fbk style="text-align:center;margin:2px 0 10px;font:700 12px Nunito,Arial,sans-serif;color:#c2e9ff;opacity:.85">Send feedback to Coach Kay</p>
+<button class=plain id=clear>Clear</button><p id=version>Version 74</p><p id=fbk style="text-align:center;margin:2px 0 10px;font:700 12px Nunito,Arial,sans-serif;color:#c2e9ff;opacity:.85">Send feedback to Coach Kay</p>
 <dialog id=docDialog><h2>Open in Google Docs</h2><p id=docStatus>Copy the comments, open a blank document, then paste. For the decorated sheet use Save PDF.</p><button id=copyDoc>Copy comments</button> <a href="https://docs.google.com/document/create" target=_blank rel=noreferrer>Open blank Doc</a><p><button id=closeDoc>Close</button></p></dialog>
 </main><script>
 
@@ -2088,7 +2088,7 @@ drawClasses()
 // Version 37. (1) The page updates itself: GitHub can hand out an old copy for up to ten minutes, so the page checks
 // a tiny version file and reloads when a newer one is out. (2) Every export button says what it did, right on screen.
 // (3) Email uses the device's share sheet when there is one (as the sister app does), else the mail app.
-const VERSION=73
+const VERSION=74
 const toastEl=document.createElement('div');toastEl.id='toast';toastEl.setAttribute('role','status');document.body.append(toastEl)
 const css37=document.createElement('style');css37.textContent='#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:min(92vw,520px);background:#06304f;color:#fff;border:2px solid #80e1f6;border-radius:14px;padding:10px 16px;font:700 15px Nunito,Arial,sans-serif;text-align:center;z-index:50;box-shadow:0 6px 20px #00182c99;display:none}#toast.on{display:block}#toast button{margin-left:8px;background:#ffd257;border:0;border-radius:9px;padding:5px 10px;font:800 14px Nunito,Arial,sans-serif;color:#12324d;cursor:pointer}@media print{#toast{display:none!important}}';document.head.append(css37)
 let toastTimer=0
@@ -3352,6 +3352,36 @@ const placeWords={'brazil':['🦜','⚽','🌴'],'canad':['🍁','🏒','🦫'],
     const list=done.slice(0,i).map(x=>({full:x.text,name:x.name})),p=c.src,t=siblingFix(c.text,p,list)
     if(t&&t!==c.text){c.text=t;p.full=t;p.close='';c.measured='';changed=true}}
    if(changed){render();try{storeClasses()}catch(e){}}}catch(e){}},1500)
+})()
+</script>
+<style>
+#results #pair{grid-template-columns:1.2fr 1.25fr .8fr!important;margin-bottom:0!important}#results #pair button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:2px;padding-right:2px}@media(max-width:480px){#results #pair button{font-size:12px}}#results #sheet{margin-top:2px!important}#results #editResult:empty{display:none}
+#results .card.reading{outline:4px solid #ffd76a;outline-offset:-2px}
+#listen[aria-pressed=true]{background:linear-gradient(#fff6c9,#ffd76a)!important;color:#06304f!important}
+@media print{#listen{display:none!important}}
+</style>
+<script>
+// Version 74: "Listen" reads the finished labels aloud, one after another, with the browser's own voice, so an
+// instructor can hear whether a label sounds right without reading it. Tap again to stop.
+;(function(){
+ const vo=$('viewOriginal');if(!vo||!('speechSynthesis' in window))return
+ const b=document.createElement('button');b.id='listen';b.type='button';b.className=vo.className;b.setAttribute('aria-pressed','false');b.textContent='\uD83D\uDD0A Listen';b.title='Hear your labels read aloud';vo.after(b)
+ let on=false,at=-1,run=0
+ const pickVoice=()=>{const v=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang));const score=x=>(/natural|neural/i.test(x.name)?8:0)+(/en[-_]CA/i.test(x.lang)?4:0)+(/google|samantha|aria|jenny|clara|liam/i.test(x.name)?2:0)+(x.localService?0:1);return v.sort((a,c)=>score(c)-score(a))[0]||null}
+ try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+ function mark(){for(const el of document.querySelectorAll('#results .card.reading'))el.classList.remove('reading');if(on&&at>=0&&sheet.children[at])sheet.children[at].classList.add('reading')}
+ function stop(){on=false;at=-1;run++;try{speechSynthesis.cancel()}catch(e){}b.setAttribute('aria-pressed','false');b.textContent='\uD83D\uDD0A Listen';mark()}
+ function say(text,my){return new Promise(res=>{const u=new SpeechSynthesisUtterance(text),v=pickVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='en-CA';u.rate=1;u.onend=u.onerror=()=>res();speechSynthesis.speak(u);const t=setInterval(()=>{if(my!==run){clearInterval(t);res()}},200);u.addEventListener('end',()=>clearInterval(t))})}
+ async function start(){const list=cards.map((c,i)=>({c,i})).filter(x=>x.c&&!x.c.blank&&!x.c.loading&&x.c.text)
+  if(!list.length){try{toast('No finished labels to read yet.',3000)}catch(e){}return}
+  on=true;const my=++run;b.setAttribute('aria-pressed','true');b.textContent='\u25A0 Stop';try{speechSynthesis.cancel()}catch(e){}
+  for(const {c,i} of list){if(my!==run)return;at=i;mark();try{sheet.children[i].scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}
+   for(const part of [String(c.name||'')+'.',...(String(c.text).match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[])]){if(my!==run)return;if(part.trim())await say(part.trim(),my)}
+   if(my!==run)return;await new Promise(r=>setTimeout(r,650))}
+  if(my===run)stop()}
+ b.onclick=()=>{on?stop():start()}
+ setInterval(()=>{if(on)mark()},500)
+ addEventListener('pagehide',()=>{try{speechSynthesis.cancel()}catch(e){}})
 })()
 </script>
 </html>
