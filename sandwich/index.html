@@ -188,7 +188,7 @@ main .sand{display:inline-block}
 <div id=editResult><span id=feedback role=status></span><button id=undoEdit hidden>Undo</button></div>
 <div id=pages><div class=sheet id=sheet></div><p id=printHint></p></div>
 <div id=sheetTitle></div></section>
-<button class=plain id=clear>Clear</button><p id=version>Version 72</p><p id=fbk style="text-align:center;margin:2px 0 10px;font:700 12px Nunito,Arial,sans-serif;color:#c2e9ff;opacity:.85">Send feedback to Coach Kay</p>
+<button class=plain id=clear>Clear</button><p id=version>Version 73</p><p id=fbk style="text-align:center;margin:2px 0 10px;font:700 12px Nunito,Arial,sans-serif;color:#c2e9ff;opacity:.85">Send feedback to Coach Kay</p>
 <dialog id=docDialog><h2>Open in Google Docs</h2><p id=docStatus>Copy the comments, open a blank document, then paste. For the decorated sheet use Save PDF.</p><button id=copyDoc>Copy comments</button> <a href="https://docs.google.com/document/create" target=_blank rel=noreferrer>Open blank Doc</a><p><button id=closeDoc>Close</button></p></dialog>
 </main><script>
 
@@ -2088,7 +2088,7 @@ drawClasses()
 // Version 37. (1) The page updates itself: GitHub can hand out an old copy for up to ten minutes, so the page checks
 // a tiny version file and reloads when a newer one is out. (2) Every export button says what it did, right on screen.
 // (3) Email uses the device's share sheet when there is one (as the sister app does), else the mail app.
-const VERSION=72
+const VERSION=73
 const toastEl=document.createElement('div');toastEl.id='toast';toastEl.setAttribute('role','status');document.body.append(toastEl)
 const css37=document.createElement('style');css37.textContent='#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:min(92vw,520px);background:#06304f;color:#fff;border:2px solid #80e1f6;border-radius:14px;padding:10px 16px;font:700 15px Nunito,Arial,sans-serif;text-align:center;z-index:50;box-shadow:0 6px 20px #00182c99;display:none}#toast.on{display:block}#toast button{margin-left:8px;background:#ffd257;border:0;border-radius:9px;padding:5px 10px;font:800 14px Nunito,Arial,sans-serif;color:#12324d;cursor:pointer}@media print{#toast{display:none!important}}';document.head.append(css37)
 let toastTimer=0
@@ -3312,6 +3312,46 @@ const placeWords={'brazil':['🦜','⚽','🌴'],'canad':['🍁','🏒','🦫'],
   for(let i=0;i<n;i++){const c={name:'Name?',text:'',level:lv,original:input,q:'Add this name and comment when you are ready, or remove this label.',parts:null,blank:true}
    if(each&&wish.length>1){c.deco=wish[i%wish.length];c.decoAuto=JSON.stringify(c.deco)}batch.push(c)}
   return {roster:{swimmers:[],decoration:wish.join(' ')},batch}}
+})()
+</script>
+<script>
+// Version 73: siblings. Two labels came out with the same practice line and the same close. Now (1) each swimmer is handed
+// different practice messages, (2) a label that still shares a run of five words with another label is repaired here
+// when the writer has no tries left: the shared sentence is swapped for one no other label has, and (3) filler tacked on
+// the end of a sentence to reach the length ("for more fun always") is removed.
+;(function(){
+ const bandOf=l=>/Parent and Tot|Preschool/.test(l||'')?'tot':/Swimmer [12]$/.test(l||'')?'early':/Swimmer [34]$/.test(l||'')?'middle':/Swimmer [56]$/.test(l||'')?'upper':/Adult|Fitness/.test(l||'')?'adult':'early'
+ toolboxFor=function(level,n){const b=toolboxes[bandOf(level)]||[],o=((+n||0)*2)%Math.max(1,b.length);return [...b.slice(o),...b.slice(0,o)].slice(0,2)}
+ const sents=t=>String(t).match(/[^.!?]+[.!?]+/g)||[String(t)]
+ const filler=t=>String(t||'').replace(/\s+(?:for more fun\s+)?(?:together\s+)?always([.!])/gi,(m,e)=>/for more fun/i.test(m)?' for more fun'+e:e).replace(/\s+together always([.!])/gi,'$1')
+ function siblingFix(text,p,list){
+  const other=new Set();for(const o of othersText(p,list))for(const g of gramsOf(o))other.add(g)
+  const shares=x=>{for(const g of gramsOf(x))if(other.has(g))return true;return false}
+  let ps=sents(text).map(x=>x.trim());if(!ps.some(shares))return text
+  const pool=(toolboxes[bandOf(p.level)]||[]).filter(x=>{try{return !notSaid(x,p)}catch(e){return true}}),closes=(typeof CLOSES!=='undefined'&&Array.isArray(CLOSES))?CLOSES:[]
+  const own=()=>ps.join(' ').toLowerCase(),ok=x=>x&&!shares(x)&&!own().includes(String(x).toLowerCase().slice(0,25))
+  const start=((+p.id||0)*3)%Math.max(1,pool.length),rot=[...pool.slice(start),...pool.slice(0,start)]
+  for(let i=0;i<ps.length;i++){if(!shares(ps[i]))continue
+   const last=i===ps.length-1,pick=(last?closes.find(ok):null)||rot.find(ok)
+   if(pick)ps[i]=pick;else if(ps.length>3){ps.splice(i,1);i--}}
+  const spare=(toolboxes[bandOf(p.level)]||[]).filter(x=>!/repeat|more than once|staying in a level|taking a level|take a level|most tiring/i.test(x))
+  for(let n=0;n<3&&ps.length<4;n++){const x=spare.find(ok);if(!x)break;ps.splice(Math.max(1,ps.length-1),0,x)}
+  return ps.join(' ').replace(/\s+/g,' ').trim()}
+ const c72=checkFull;checkFull=function(raw,p,list,soft){
+  let r=c72(raw,p,list,soft)
+  try{if(r&&r.text){r.text=filler(r.text);if(soft&&tooClose(r.text,p,list||[]))r.text=siblingFix(r.text,p,list||[])}}catch(e){}
+  return r}
+ window.siblingFix=siblingFix
+ // The hard block: whatever path a label took, no two finished labels on the sheet may share a run of five words.
+ setInterval(()=>{try{if(typeof busy!=='undefined'&&busy)return;const done=cards.filter(c=>c&&!c.blank&&!c.loading&&c.text&&c.src);let changed=false
+   for(const c of done){const ae=document.activeElement;if(cards[idx]===c&&ae&&(ae.id==='bodyText'||ae.id==='stars'))continue;const f=filler(c.text);if(f!==c.text){c.text=f;if(c.src.full)c.src.full=f;c.measured='';changed=true}}
+   for(let i=1;i<done.length;i++){const c=done[i],ae=document.activeElement;if(cards[idx]===c&&ae&&(ae.id==='bodyText'||ae.id==='stars'))continue
+    const before=new Set();for(let k=0;k<i;k++)for(const g of gramsOf(done[k].text))before.add(g)
+    let hit=false;for(const g of gramsOf(c.text))if(before.has(g)){hit=true;break}
+    if(!hit)continue
+    const list=done.slice(0,i).map(x=>({full:x.text,name:x.name})),p=c.src,t=siblingFix(c.text,p,list)
+    if(t&&t!==c.text){c.text=t;p.full=t;p.close='';c.measured='';changed=true}}
+   if(changed){render();try{storeClasses()}catch(e){}}}catch(e){}},1500)
 })()
 </script>
 </html>
