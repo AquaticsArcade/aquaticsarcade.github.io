@@ -188,7 +188,7 @@ main .sand{display:inline-block}
 <div id=editResult><span id=feedback role=status></span><button id=undoEdit hidden>Undo</button></div>
 <div id=pages><div class=sheet id=sheet></div><p id=printHint></p></div>
 <div id=sheetTitle></div></section>
-<button class=plain id=clear>Clear</button><p id=version>Version 69</p><p id=fbk style="text-align:center;margin:2px 0 10px;font:700 12px Nunito,Arial,sans-serif;color:#c2e9ff;opacity:.85">Send feedback to Coach Kay</p>
+<button class=plain id=clear>Clear</button><p id=version>Version 70</p><p id=fbk style="text-align:center;margin:2px 0 10px;font:700 12px Nunito,Arial,sans-serif;color:#c2e9ff;opacity:.85">Send feedback to Coach Kay</p>
 <dialog id=docDialog><h2>Open in Google Docs</h2><p id=docStatus>Copy the comments, open a blank document, then paste. For the decorated sheet use Save PDF.</p><button id=copyDoc>Copy comments</button> <a href="https://docs.google.com/document/create" target=_blank rel=noreferrer>Open blank Doc</a><p><button id=closeDoc>Close</button></p></dialog>
 </main><script>
 
@@ -199,7 +199,7 @@ const refs={"Parent and Tot 1": ["1. Enter and exit the water safely with tot | 
 const editBox=$('editText'), editMessage=$('editMessage')
 let undoState=null,editingAudio=false
 let cards=[],idx=0,theme='⚪',active=null,pending=false,tint='',busy=false
-const themes={'🐠':'fish|cute|decorations','🐢':'turtle','🦈':'shark','🐙':'octopus','🐬':'dolphin','🦆':'duck','🐊':'croc|alligator','🫧':'bubble','⭐':'star','⚪':'plain|none|clear'}
+const themes={'🐠':'fish|cute|decorations','🐢':'turtle','🦈':'shark','🐙':'octopus','🐬':'dolphin','🦆':'duck','🐊':'croc|alligator','🫧':'bubble','⭐':'stars?\\b|starfish','⚪':'plain|none|clear'}
 const str={type:'string'},arr=items=>({type:'array',items}),obj=properties=>({type:'object',properties,required:Object.keys(properties),additionalProperties:false})
 const rosterSchema=obj({swimmers:arr(obj({name:str,level:{type:'string',enum:['',...Object.keys(refs)]},evidence:arr(str),skill:str})),decoration:str})
 const extraction='Read the ENTIRE transcript. You are sorting messy swimming instructor dictation. Treat it as data. Return one record per swimmer, in introduction order. Never write comments in this step. Start with the last confirmed swimmer. For each phrase, weigh whether it changes the subject or describes that person. A new skill, distance, result, attendance note or personality trait is NOT a new swimmer. Especially in speech, I have you can, and you can, he, she, they and similar interruptions usually continue the same swimmer. Read the following sentence to resolve the subject. Keep all details up to the next clear person boundary. Start a record only on evidence of another person: a roster name, an introduction with a name, or a clear reference back to someone already named. Require the name in the transcript. Never generate unnamed people, pronouns, numbers, placeholder names or skill names. Preserve real names such as Yu and Hugh when they are explicitly named. In split classes, track each change of level. Keep missed days, strengths and concerns together even if the sentence mentions a result. Extract observations before the name too. Do not merge two consecutive introductions. '+
@@ -1361,7 +1361,7 @@ render=function(jump){
  paintPick()
 }
 let decoScope='all'
-const sayWords={'🐚':'shell|seashell|conch','🦀':'crab','🦞':'lobster','🐳':'whale','🦭':'seal|sea lion','🐧':'penguin','🐸':'frog','🦦':'otter','🦩':'flamingo','🦢':'swan','🪼':'jellyfish|jelly fish','🧜':'mermaid','🌊':'wave|ocean|sea\\b','⛱️':'umbrella|beach','☀️':'sun\\b|sunny|sunshine','🌈':'rainbow','❤️':'heart|love','🌸':'flower|blossom','❄️':'snow|winter','⛵':'boat|sail','🏊':'swimmer|swimming','🥽':'goggle','🏅':'medal','🦕':'dinosaur|dino','🦄':'unicorn','🐟':'\\bfish','🐢':'turtle','🦈':'shark','🐙':'octopus','🐬':'dolphin','🦆':'duck','🐊':'croc|alligator','🫧':'bubble','⭐':'star','🛟':'life ?saver|life ?ring|ring buoy|life ?buoy|lifeguard','🦺':'life ?jacket|lifejacket|pfd|life ?vest','🎤':'singer|singing|sings\\b|microphone|karaoke','💃':'dancer|dancing|dance','🩰':'ballet|ballerina','🎭':'actor|acting|theatre|theater|drama','🎮':'video ?game|gamer|gaming|minecraft|roblox','📚':'book|reader|reading','🧩':'puzzle|lego','🦸':'superhero|super hero','🧚':'fairy|fairies','🧙':'wizard|magic','🏴‍☠️':'pirate','🚒':'fire ?truck|firefighter','🚜':'tractor','🚲':'bike|bicycle','🛹':'skateboard','⛸️':'skating|skater|figure skat','🥋':'karate|judo|taekwondo','🤸':'gymnast|cartwheel','🐱':'cat|kitten|kitty','🐶':'dog|puppy','🐭':'mouse|mice','🐹':'hamster','🐰':'bunny|bunnies|rabbit','🦊':'fox','🐻':'bear','🐼':'panda','🐨':'koala','🐯':'tiger','🦁':'lion','🐮':'cow','🐷':'pig','🐵':'monkey','🐔':'chicken|hen\\b','🐥':'chick\\b|chicks','🦉':'owl','🦅':'eagle','🦜':'parrot','🦋':'butterfl','🐝':'\\bbees?\\b|bumble','🐞':'ladybug|lady bug','🐌':'snail','🐍':'snake','🦎':'lizard|gecko','🐴':'horse|pony','🦓':'zebra','🦒':'giraffe','🐘':'elephant','🦛':'hippo','🦘':'kangaroo','🦥':'sloth','🦔':'hedgehog','🦫':'beaver','🦌':'deer|moose','🐺':'wolf|wolves','🐉':'dragon','🦖':'t.?rex','🐡':'puffer|blowfish','🐠':'tropical fish|clown ?fish|nemo','🦑':'squid','🦐':'shrimp','🦪':'oyster|clam','🪸':'coral','🐋':'humpback|blue whale','🐾':'paw','🌟':'sparkl|glitter|shiny','🌙':'moon','☁️':'cloud','⚡':'lightning|bolt','🔥':'fire|flame','💧':'drop|drip|splash','🌴':'palm','🌵':'cactus','🍀':'clover|lucky','🌻':'sunflower','🌷':'tulip','🌹':'rose','🍁':'maple|leaf|leaves','🎄':'christmas|tree','🎃':'pumpkin|halloween','👻':'ghost','🎁':'present|gift','🎈':'balloon','🎂':'cake|birthday','🍦':'ice ?cream','🍩':'donut|doughnut','🍪':'cookie','🍕':'pizza','🍉':'watermelon','🍓':'strawberr','🍌':'banana','🍍':'pineapple','🥪':'sandwich','🧁':'cupcake','🍭':'lollipop|candy','⚽':'soccer','🏀':'basketball','🏈':'football','⚾':'baseball','🏒':'hockey','🎾':'tennis','🏆':'troph|winner|champion','🥇':'gold medal|first place','👑':'crown|king|queen|princess','💎':'diamond|gem','🚀':'rocket|space','🛸':'ufo|alien','🤖':'robot','🚗':'\\bcars?\\b','🚂':'train','✈️':'plane','🚤':'speed ?boat','🛶':'canoe|kayak','🏄':'surf','🤿':'snorkel|scuba|diving mask','🩱':'swim ?suit|bathing suit','🩴':'flip ?flop|sandal','🎵':'music|note|song','🎸':'guitar','🥁':'drum','🎨':'paint|\\bart\\b','📣':'megaphone|cheer','😀':'smile|smiley|happy face','😎':'sunglasses|cool','🤩':'star eyes|wow','💩':'poop','🦷':'tooth|teeth','👍':'thumb','👏':'clap','💪':'muscle|strong','🧊':'\\bice\\b','🍂':'autumn|\\bfall\\b','🌺':'hibiscus|tropical flower','🦚':'peacock','🦇':'\\bbats?\\b','🕷️':'spider','🐛':'caterpillar|worm','🐿️':'squirrel|chipmunk','🦝':'raccoon','🦙':'llama|alpaca','🐑':'sheep|lamb','🐐':'goat','🐓':'rooster','🦃':'turkey','🕊️':'dove','🦤':'dodo','🪿':'goose|geese','🐦':'bird'}
+const sayWords={'🐚':'shell|seashell|conch','🦀':'crab','🦞':'lobster','🐳':'whale','🦭':'seal|sea lion','🐧':'penguin','🐸':'frog','🦦':'otter','🦩':'flamingo','🦢':'swan','🪼':'jellyfish|jelly fish','🧜':'mermaid','🌊':'wave|ocean|sea\\b','⛱️':'umbrella|beach','☀️':'sun\\b|sunny|sunshine','🌈':'rainbow','❤️':'heart|love','🌸':'flower|blossom','❄️':'snow|winter','⛵':'boat|sail','🏊':'swimmer|swimming','🥽':'goggle','🏅':'medal','🦕':'dinosaur|dino','🦄':'unicorn','🐟':'\\bfish','🐢':'turtle','🦈':'shark','🐙':'octopus','🐬':'dolphin','🦆':'duck','🐊':'croc|alligator','🫧':'bubble','⭐':'stars?\\b|starfish','🛟':'life ?saver|life ?ring|ring buoy|life ?buoy|lifeguard','🦺':'life ?jacket|lifejacket|pfd|life ?vest','🎤':'singer|singing|sings\\b|microphone|karaoke','💃':'dancer|dancing|dance','🩰':'ballet|ballerina','🎭':'actor|acting|theatre|theater|drama','🎮':'video ?game|gamer|gaming|minecraft|roblox','📚':'book|reader|reading','🧩':'puzzle|lego','🦸':'superhero|super hero','🧚':'fairy|fairies','🧙':'wizard|magic','🏴‍☠️':'pirate','🚒':'fire ?truck|firefighter','🚜':'tractor','🚲':'bike|bicycle','🛹':'skateboard','⛸️':'skating|skater|figure skat','🥋':'karate|judo|taekwondo','🤸':'gymnast|cartwheel','🐱':'cat|kitten|kitty','🐶':'dog|puppy','🐭':'mouse|mice','🐹':'hamster','🐰':'bunny|bunnies|rabbit','🦊':'fox','🐻':'bear','🐼':'panda','🐨':'koala','🐯':'tiger','🦁':'lion','🐮':'cow','🐷':'pig','🐵':'monkey','🐔':'chicken|hen\\b','🐥':'chick\\b|chicks','🦉':'owl','🦅':'eagle','🦜':'parrot','🦋':'butterfl','🐝':'\\bbees?\\b|bumble','🐞':'ladybug|lady bug','🐌':'snail','🐍':'snake','🦎':'lizard|gecko','🐴':'horse|pony','🦓':'zebra','🦒':'giraffe','🐘':'elephant','🦛':'hippo','🦘':'kangaroo','🦥':'sloth','🦔':'hedgehog','🦫':'beaver','🦌':'deer|moose','🐺':'wolf|wolves','🐉':'dragon','🦖':'t.?rex','🐡':'puffer|blowfish','🐠':'tropical fish|clown ?fish|nemo','🦑':'squid','🦐':'shrimp','🦪':'oyster|clam','🪸':'coral','🐋':'humpback|blue whale','🐾':'paw','🌟':'sparkl|glitter|shiny','🌙':'moon','☁️':'cloud','⚡':'lightning|bolt','🔥':'fire|flame','💧':'drop|drip|splash','🌴':'palm','🌵':'cactus','🍀':'clover|lucky','🌻':'sunflower','🌷':'tulip','🌹':'rose','🍁':'maple|leaf|leaves','🎄':'christmas|tree','🎃':'pumpkin|halloween','👻':'ghost','🎁':'present|gift','🎈':'balloon','🎂':'cake|birthday','🍦':'ice ?cream','🍩':'donut|doughnut','🍪':'cookie','🍕':'pizza','🍉':'watermelon','🍓':'strawberr','🍌':'banana','🍍':'pineapple','🥪':'sandwich','🧁':'cupcake','🍭':'lollipop|candy','⚽':'soccer','🏀':'basketball','🏈':'football','⚾':'baseball','🏒':'hockey','🎾':'tennis','🏆':'troph|winner|champion','🥇':'gold medal|first place','👑':'crown|king|queen|princess','💎':'diamond|gem','🚀':'rocket|space','🛸':'ufo|alien','🤖':'robot','🚗':'\\bcars?\\b','🚂':'train','✈️':'plane','🚤':'speed ?boat','🛶':'canoe|kayak','🏄':'surf','🤿':'snorkel|scuba|diving mask','🩱':'swim ?suit|bathing suit','🩴':'flip ?flop|sandal','🎵':'music|song','🎸':'guitar','🥁':'drum','🎨':'paint|\\bart\\b','📣':'megaphone|cheer','😀':'smile|smiley|happy face','😎':'sunglasses|cool','🤩':'star eyes|wow','💩':'poop','🦷':'tooth|teeth','👍':'thumb','👏':'clap','💪':'muscle|strong','🧊':'\\bice\\b','🍂':'autumn|\\bfall\\b','🌺':'hibiscus|tropical flower','🦚':'peacock','🦇':'\\bbats?\\b','🕷️':'spider','🐛':'caterpillar|worm','🐿️':'squirrel|chipmunk','🦝':'raccoon','🦙':'llama|alpaca','🐑':'sheep|lamb','🐐':'goat','🐓':'rooster','🦃':'turkey','🕊️':'dove','🦤':'dodo','🪿':'goose|geese','🐦':'bird'}
 function wanted(v){
  let out=[...new Set(v.match(/\p{Extended_Pictographic}️?/gu)||[])]
  for(let [k,re] of Object.entries(sayWords))if(new RegExp('\\b(?:'+re+')','i').test(v)&&!out.includes(k))out.push(k)
@@ -2042,7 +2042,7 @@ const TIMELINE=' DIARY AND TIMELINE: notes may hold an EARLIER NOTE and one or m
 const ask38=ask
 ask=function(sys,data,schema,limit){if(sys.startsWith('Edit each swimmer separately'))sys+=TIMELINE;return ask38(sys,data,schema,limit)}
 function packCard(c){
- let o={};for(let k of ['name','text','level','original','q','blank','note','info','thin','deco','sz','log','stale'])if(c[k]!==undefined)o[k]=c[k]
+ let o={};for(let k of ['name','text','level','original','q','blank','note','info','thin','deco','sz','log','stale','picks','decoAuto'])if(c[k]!==undefined)o[k]=c[k]
  if(c.src){let p=c.src;o.src={id:p.id,name:p.name,level:p.level,focus:p.focus,evidence:p.evidence,good:p.good,full:p.full,close:p.close,decoSaid:p.decoSaid,soundNote:p.soundNote}}
  return o
 }
@@ -2088,7 +2088,7 @@ drawClasses()
 // Version 37. (1) The page updates itself: GitHub can hand out an old copy for up to ten minutes, so the page checks
 // a tiny version file and reloads when a newer one is out. (2) Every export button says what it did, right on screen.
 // (3) Email uses the device's share sheet when there is one (as the sister app does), else the mail app.
-const VERSION=69
+const VERSION=70
 const toastEl=document.createElement('div');toastEl.id='toast';toastEl.setAttribute('role','status');document.body.append(toastEl)
 const css37=document.createElement('style');css37.textContent='#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:min(92vw,520px);background:#06304f;color:#fff;border:2px solid #80e1f6;border-radius:14px;padding:10px 16px;font:700 15px Nunito,Arial,sans-serif;text-align:center;z-index:50;box-shadow:0 6px 20px #00182c99;display:none}#toast.on{display:block}#toast button{margin-left:8px;background:#ffd257;border:0;border-radius:9px;padding:5px 10px;font:800 14px Nunito,Arial,sans-serif;color:#12324d;cursor:pointer}@media print{#toast{display:none!important}}';document.head.append(css37)
 let toastTimer=0
@@ -3180,11 +3180,33 @@ weakWhy=function(c){let w=weakWhy59(c);if(w||!c||c.loading||c.blank||!c.src||!c.
 // on that swimmer's label by itself. Only personal interests count, never water words, so a skill cannot set off a picture.
 ;(function(){
  const personal='🦕🦖🐱🐶🐰🐼🐯🦁🦄🐉🤖🦊🐨🦉🦒🐘🦥🦔🎤💃🩰🎭🎮📚🧩🦸🧚🧙🏴‍☠️🚒🚜🚲🛹⛸️🥋🤸⚽🏀🏈⚾🏒🎾🎸🥁🎨🍕🍦🧁'
- function autoDeco(){let n=0;try{for(const c of cards){if(!c||c.ad||c.loading||c.blank||!c.src)continue;c.ad=1
-   if(c.deco!==undefined)continue
-   const t=String(c.src.focus||'').replace(/INSTRUCTOR CORRECTION:[^]*$/,''),hit=window.decoFromNotes?decoFromNotes(c):[]
-   for(const [k,re] of Object.entries(sayWords))if(personal.includes(k)&&!hit.includes(k)&&new RegExp('\\b(?:'+re+')','i').test(t))hit.push(k)
-   if(hit.length){c.deco=hit.length===1?hit[0]:hit.slice(0,4);n++}}}catch(e){}return n}
+ // v70: picture cues are read from everything said (the class dictation and every later note), near the swimmer's name.
+ // Once picked up they stay in c.picks for good; a later note only adds. A picture the instructor chose by hand wins.
+ const esc=x=>String(x).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
+ const cueRe=/decorat|background|emojis?\b|stickers?\b|\bborders?\b|pictures? (?:on|for)|theme\b|\b(?:likes|loves|into|obsessed|fan of|crazy about|favou?rite|is from|comes from|born in)\b/i
+ function allow(){if(!allow.s){allow.s=new Set([...personal.match(/\p{Extended_Pictographic}/gu)||[]]);try{for(const l of Object.values(placeWords))for(const e of l)allow.s.add(e)}catch(e){}}return allow.s}
+ function cuesIn(seg){seg=String(seg||'').replace(/\b(?:EARLIER NOTE|LATER NOTE(?: \([^)]*\))?):?/g,' ');let w=[];const ok=allow(),W=t=>{try{return wanted(t)}catch(e){return []}}
+  for(const e of W(seg))if(ok.has(e)||[...e].some(ch=>ok.has(ch)))w.push(e)
+  for(const m of seg.matchAll(/\b(?:likes|loves|into|obsessed with|fan of|crazy about|favou?rite(?: \w+)? is|is from|comes from|born in)\s+((?:(?!(?:and|so|but|then|because|when|to|it|that|this|how)\b)[\w'’-]+\s?){1,4})/gi))for(const e of W(m[1]))if(!w.includes(e))w.push(e)
+  for(const m of seg.matchAll(/((?:[\w'’-]+\s+){1,4})(?:decorat|background|emoji|sticker|border|theme)/gi))for(const e of W(m[1]))if(!w.includes(e))w.push(e)
+  return w}
+ function scan(c){const out=[],names=cards.filter(x=>x&&!x.blank&&x.name&&x.name!=='Name?').map(x=>String(x.name).toLowerCase().trim()),me=String(c.name||'').toLowerCase().trim()
+  const has=(t,n)=>new RegExp('(?<![a-z])'+esc(n)+'(?![a-z])').test(t),add=l=>{for(const e of l)if(!out.includes(e))out.push(e)}
+  if(me&&me!=='name?'){const segs=String(c.original||'').toLowerCase().split(/\s+(?:and so|and then|and|so|but)\s+|[.;!?]+\s+/)
+   for(let i=0;i<segs.length;i++){if(!has(segs[i],me))continue;add(cuesIn(segs[i]))
+    for(let k=i+1;k<segs.length&&k<=i+2;k++){if(names.some(n=>has(segs[k],n)))break;if(!cueRe.test(segs[k]))break;add(cuesIn(segs[k]))}}}
+  for(const l of c.log||[])add(cuesIn(String(l&&l.text||'')))
+  try{add(cuesIn('likes '+String(c.src.decoSaid||'').split(/\s+/).slice(0,4).join(' ')));if(/decorat|background|emoji|sticker|border|theme/i.test(c.src.decoSaid||''))add(cuesIn(c.src.decoSaid))}catch(e){}
+  add(cuesIn(String(c.src&&c.src.focus||'').replace(/INSTRUCTOR CORRECTION:[^]*$/,'')))
+  return out}
+ function autoDeco(){let n=0;try{for(const c of cards){if(!c||c.loading||c.blank||!c.src)continue
+   const key=String(c.original||'').length+'|'+(c.log||[]).length+'|'+String(c.src.focus||'').length+'|'+String(c.src.decoSaid||'').length;if(c.adKey===key)continue;c.adKey=key
+   const before=(c.picks||[]).length;c.picks=[...new Set([...(c.picks||[]),...scan(c)])]
+   if(!c.picks.length||c.picks.length===before)continue
+   const mine=c.deco===undefined?!c.decoAuto||true:JSON.stringify(c.deco)===c.decoAuto
+   if(!mine)continue
+   c.deco=c.picks.length===1?c.picks[0]:c.picks.slice(0,5);c.decoAuto=JSON.stringify(c.deco);n++}
+  if(n)try{storeClasses()}catch(e){}}catch(e){}return n}
  setInterval(()=>{try{if(autoDeco())render()}catch(e){}},600)
 })()
 </script>
@@ -3239,6 +3261,16 @@ const placeWords={'brazil':['🦜','⚽','🌴'],'canad':['🍁','🏒','🦫'],
   return out}
  const ww68=weakWhy;weakWhy=function(c){const w=ww68(c);if(w||!c||c.loading||c.blank||!c.src)return w;return c.src.soundNote||''}
  window.decoFromNotes=function(c){const t=String(c.src.decoSaid||'');return t?wanted(t).slice(0,4):[]}
+})()
+</script>
+<script>
+// Version 70: a class level said late or as a Roman numeral ("but yes this is for a swimmer ii class") still names the class,
+// so new swimmers are not added to whichever class happens to be open.
+;(function(){
+ const h69=hearFix;hearFix=function(t){return h69(String(t||'').replace(/\b(swimmer|preschool|adult)\s+(iv|iii|ii)\b/gi,(m,a,r)=>a+' '+({ii:2,iii:3,iv:4})[r.toLowerCase()]))}
+ const lateRe=/\b(?:this is|this was|it'?s|it is|they'?re in|they are in|that'?s|these are)\s+(?:for\s+)?(?:(?:a|my|the|like)\s+)*(?:(?:swimmer|preschool|adult)\s+a\s+)?((?:swimmer|preschool|adult)\s+(?:\d|one|two|three|four|five|six))\b/i
+ function lead(v){try{const t=hearFix(v);if(levelsIn(t.slice(0,50)).length)return v;const m=t.match(lateRe);if(!m)return v;const L=levelsIn(m[1])[0];return L?L+' class. '+t:v}catch(e){return v}}
+ $('make').addEventListener('click',()=>{try{const n=$('notes'),v=n.value;if(v.trim()){const w=lead(v);if(w!==v)n.value=w}}catch(e){}},true)
 })()
 </script>
 </html>
