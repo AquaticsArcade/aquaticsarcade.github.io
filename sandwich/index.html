@@ -3179,13 +3179,13 @@ weakWhy=function(c){let w=weakWhy59(c);if(w||!c||c.loading||c.blank||!c.src||!c.
 // Version 66: a personal thing said about one swimmer ("the one with the dinosaur goggles", "she is a singer") puts that picture
 // on that swimmer's label by itself. Only personal interests count, never water words, so a skill cannot set off a picture.
 ;(function(){
- const personal='🦕🦖🐱🐶🐰🐼🐯🦁🦄🐉🤖🦊🐨🦉🦒🐘🦥🦔🎤💃🩰🎭🎮📚🧩🦸🧚🧙🏴‍☠️🚒🚜🚲🛹⛸️🥋🤸⚽🏀🏈⚾🏒🎾🎸🥁🎨🚀👑🍕🍦🧁'
- function autoDeco(){try{for(const c of cards){if(!c||c.ad||c.loading||c.blank||!c.src)continue;c.ad=1
+ const personal='🦕🦖🐱🐶🐰🐼🐯🦁🦄🐉🤖🦊🐨🦉🦒🐘🦥🦔🎤💃🩰🎭🎮📚🧩🦸🧚🧙🏴‍☠️🚒🚜🚲🛹⛸️🥋🤸⚽🏀🏈⚾🏒🎾🎸🥁🎨🍕🍦🧁'
+ function autoDeco(){let n=0;try{for(const c of cards){if(!c||c.ad||c.loading||c.blank||!c.src)continue;c.ad=1
    if(c.deco!==undefined)continue
    const t=String(c.src.focus||'').replace(/INSTRUCTOR CORRECTION:[^]*$/,''),hit=[]
-   for(const [k,re] of Object.entries(sayWords))if(personal.includes(k)&&new RegExp('\b(?:'+re+')','i').test(t))hit.push(k)
-   if(hit.length)c.deco=hit.length===1?hit[0]:hit.slice(0,3)}}catch(e){}}
- const art66=art;art=function(el){autoDeco();return art66(el)}
+   for(const [k,re] of Object.entries(sayWords))if(personal.includes(k)&&new RegExp('\\b(?:'+re+')','i').test(t))hit.push(k)
+   if(hit.length){c.deco=hit.length===1?hit[0]:hit.slice(0,3);n++}}}catch(e){}return n}
+ setInterval(()=>{try{if(autoDeco())render()}catch(e){}},600)
 })()
 </script>
 </html>
