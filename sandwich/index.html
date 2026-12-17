@@ -188,7 +188,7 @@ main .sand{display:inline-block}
 <div id=editResult><span id=feedback role=status></span><button id=undoEdit hidden>Undo</button></div>
 <div id=pages><div class=sheet id=sheet></div><p id=printHint></p></div>
 <div id=sheetTitle></div></section>
-<button class=plain id=clear>Clear</button><p id=version>Version 68</p><p id=fbk style="text-align:center;margin:2px 0 10px;font:700 12px Nunito,Arial,sans-serif;color:#c2e9ff;opacity:.85">Send feedback to Coach Kay</p>
+<button class=plain id=clear>Clear</button><p id=version>Version 69</p><p id=fbk style="text-align:center;margin:2px 0 10px;font:700 12px Nunito,Arial,sans-serif;color:#c2e9ff;opacity:.85">Send feedback to Coach Kay</p>
 <dialog id=docDialog><h2>Open in Google Docs</h2><p id=docStatus>Copy the comments, open a blank document, then paste. For the decorated sheet use Save PDF.</p><button id=copyDoc>Copy comments</button> <a href="https://docs.google.com/document/create" target=_blank rel=noreferrer>Open blank Doc</a><p><button id=closeDoc>Close</button></p></dialog>
 </main><script>
 
@@ -2043,7 +2043,7 @@ const ask38=ask
 ask=function(sys,data,schema,limit){if(sys.startsWith('Edit each swimmer separately'))sys+=TIMELINE;return ask38(sys,data,schema,limit)}
 function packCard(c){
  let o={};for(let k of ['name','text','level','original','q','blank','note','info','thin','deco','sz','log','stale'])if(c[k]!==undefined)o[k]=c[k]
- if(c.src){let p=c.src;o.src={id:p.id,name:p.name,level:p.level,focus:p.focus,evidence:p.evidence,good:p.good,full:p.full,close:p.close}}
+ if(c.src){let p=c.src;o.src={id:p.id,name:p.name,level:p.level,focus:p.focus,evidence:p.evidence,good:p.good,full:p.full,close:p.close,decoSaid:p.decoSaid,soundNote:p.soundNote}}
  return o
 }
 function storeClasses(){try{localStorage.setItem(classKey,JSON.stringify(classes.slice(-40)))}catch(e){}}
@@ -2088,7 +2088,7 @@ drawClasses()
 // Version 37. (1) The page updates itself: GitHub can hand out an old copy for up to ten minutes, so the page checks
 // a tiny version file and reloads when a newer one is out. (2) Every export button says what it did, right on screen.
 // (3) Email uses the device's share sheet when there is one (as the sister app does), else the mail app.
-const VERSION=68
+const VERSION=69
 const toastEl=document.createElement('div');toastEl.id='toast';toastEl.setAttribute('role','status');document.body.append(toastEl)
 const css37=document.createElement('style');css37.textContent='#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:min(92vw,520px);background:#06304f;color:#fff;border:2px solid #80e1f6;border-radius:14px;padding:10px 16px;font:700 15px Nunito,Arial,sans-serif;text-align:center;z-index:50;box-shadow:0 6px 20px #00182c99;display:none}#toast.on{display:block}#toast button{margin-left:8px;background:#ffd257;border:0;border-radius:9px;padding:5px 10px;font:800 14px Nunito,Arial,sans-serif;color:#12324d;cursor:pointer}@media print{#toast{display:none!important}}';document.head.append(css37)
 let toastTimer=0
@@ -3182,9 +3182,9 @@ weakWhy=function(c){let w=weakWhy59(c);if(w||!c||c.loading||c.blank||!c.src||!c.
  const personal='🦕🦖🐱🐶🐰🐼🐯🦁🦄🐉🤖🦊🐨🦉🦒🐘🦥🦔🎤💃🩰🎭🎮📚🧩🦸🧚🧙🏴‍☠️🚒🚜🚲🛹⛸️🥋🤸⚽🏀🏈⚾🏒🎾🎸🥁🎨🍕🍦🧁'
  function autoDeco(){let n=0;try{for(const c of cards){if(!c||c.ad||c.loading||c.blank||!c.src)continue;c.ad=1
    if(c.deco!==undefined)continue
-   const t=String(c.src.focus||'').replace(/INSTRUCTOR CORRECTION:[^]*$/,''),hit=[]
-   for(const [k,re] of Object.entries(sayWords))if(personal.includes(k)&&new RegExp('\\b(?:'+re+')','i').test(t))hit.push(k)
-   if(hit.length){c.deco=hit.length===1?hit[0]:hit.slice(0,3);n++}}}catch(e){}return n}
+   const t=String(c.src.focus||'').replace(/INSTRUCTOR CORRECTION:[^]*$/,''),hit=window.decoFromNotes?decoFromNotes(c):[]
+   for(const [k,re] of Object.entries(sayWords))if(personal.includes(k)&&!hit.includes(k)&&new RegExp('\\b(?:'+re+')','i').test(t))hit.push(k)
+   if(hit.length){c.deco=hit.length===1?hit[0]:hit.slice(0,4);n++}}}catch(e){}return n}
  setInterval(()=>{try{if(autoDeco())render()}catch(e){}},600)
 })()
 </script>
@@ -3198,5 +3198,47 @@ function canadian(t){return String(t||'')
  .replace(/\b(\d+|[a-z]+) meter(s?)\b/g,'$1 metre$2').replace(/\b([Hh])onor/g,'$1onour').replace(/\b([Nn])eighbor/g,'$1eighbour').replace(/\b([Bb])ehavior/g,'$1ehaviour').replace(/\b([Tt])ravel(ed|ing)\b/g,'$1ravell$2')}
 ;(function(){const c66=checkFull;checkFull=function(raw,p,list,soft){const r=c66(raw,p,list,soft);try{if(r&&r.text)r.text=canadian(r.text)}catch(e){}return r}
  if(typeof safeLabel==='function'){const s66=safeLabel;safeLabel=function(){const r=s66.apply(this,arguments);try{if(typeof r==='string')return canadian(r);if(r&&r.text)r.text=canadian(r.text)}catch(e){}return r}}})()
+</script>
+<script>
+// Version 69. Three fixes from a live test:
+// 1. Talk about decorating ("she might like some Brazil decorations") decorates that label and never reaches the writer.
+// 2. Places give pictures too (Brazil, Canada, Hawaii...). Flags are skipped because many computers show them as letters.
+// 3. Two names where one is the tail of the other ("Alina" heard for "Melina") are one swimmer; a note says so.
+const placeWords={'brazil':['🦜','⚽','🌴'],'canad':['🍁','🏒','🦫'],'mexic':['🌵','🌮','🎉'],'hawaii':['🌺','🏄','🌴'],'japan':['🌸','🗻','🍣'],'chin(?:a|ese)':['🐼','🐉','🏮'],'india':['🐘','🪷','🦚'],'fran(?:ce|ch)|paris':['🥐','🗼','🎨'],'ital':['🍕','🍝','🛵'],'australia':['🦘','🐨','🏄'],'ireland|irish':['☘️','🌈','🎻'],'ukrain':['🌻','🌾','💙'],'philippin|filipin':['🌴','🥭','☀️'],'jamaica':['🌴','🎵','☀️'],'africa':['🦁','🦒','🐘'],'egypt':['🐫','☀️','🏜️'],'scotland|scottish':['🏴','🐑','🎵'],'germany|german':['🥨','🏰','⚽'],'korea':['🌸','🥋','🎤'],'arctic|north pole|nunavut':['🐻‍❄️','❄️','🦭'],'clown|circus':['🤡','🎪','🎈']}
+;(function(){
+ Object.assign(placeWords,{'outer space|space\\b|planets?|astronaut|galaxy':['🪐','🚀','⭐'],'bubble ?gum|\\bgum\\b|cand(?:y|ies)':['🍬','🫧'],'jiu.?jitsu|martial arts?':['🥋']})
+ const w0=wanted;wanted=function(v){const out=w0(v);for(const [k,list] of Object.entries(placeWords))if(new RegExp('\\b(?:'+k+')','i').test(v))for(const e of list)if(!out.includes(e))out.push(e);return out}
+ const decoRe=/decorat|background|emojis?\b|stickers?\b|\bborders?\b|clip ?art|pictures? (?:on|for)|theme\b/i
+ const likeRe=/\b(?:really |also |just |totally )?(?:likes|loves|is (?:really |so |super )?into|is obsessed with|is a (?:big |huge )?fan of|is crazy about)\s+((?:(?!(?:and|so|but|then|because|when|to|it|that|this|how|being|coming|getting)\b)[\w'’-]+\s?){1,4})/gi
+ const swimRe=/water|pool|swim|float|kick|jump|glid|bubbl|div(?:e|ing)|game|class|lesson|splash|slide|deep|shallow|song|toy|play|under|back|front|crawl|stroke|tread|noodle|board|ring|rac(?:e|ing)|instructor|teacher|friend|coach|help|learn|try|ing\b/i
+ const actRe=/jiu|judo|karate|taekwondo|martial|soccer|hockey|basketball|football|baseball|tennis|danc|ballet|gymnast|skat|sing|music|guitar|drum|piano|theat|sport|ski\b|climb|yoga|cheer|lacrosse|volleyball|rugby|track/i
+ const said=(p,c)=>{c=String(c).trim();if(c&&!String(p.decoSaid||'').includes(c))p.decoSaid=((p.decoSaid||'')+' '+c).trim()}
+ // returns the text with decoration talk and "likes dinosaurs" style remarks taken out; what was taken goes to p.decoSaid
+ function sift(t,p){t=String(t||'');if(!decoRe.test(t)&&!/\b(?:likes|loves|into|obsessed|fan of|crazy about)\b/i.test(t))return t
+  const parts=t.split(/(\s+(?:and so|and then|and|so|but)\s+|(?<=[.;!?])\s+)/i);let out=''
+  for(let i=0;i<parts.length;i+=2){if(decoRe.test(parts[i])){said(p,parts[i]);continue}out+=(out&&i?parts[i-1]:'')+parts[i]}
+  return out.replace(likeRe,(m,o)=>{if(swimRe.test(o)||actRe.test(o))return m;said(p,o);return ' '}).replace(/\s+/g,' ').trim()}
+ function clean(p){try{if(!p)return;p.focus=sift(p.focus,p)
+   for(const k of ['evidence','clips'])if(Array.isArray(p[k]))p[k]=p[k].map(x=>sift(x,p)).filter(x=>String(x).replace(/[^a-z]/gi,'').length>2)}catch(e){}}
+ const wf68=writeFull;writeFull=async function(people,list,avoid){for(const p of people)clean(p);try{if(typeof classNotes==='string')classNotes=sift(classNotes,{})}catch(e){}return wf68(people,list,avoid)}
+ const ss68=soloTry;soloTry=async function(p){clean(p);return ss68.apply(this,arguments)}
+ const first=n=>String(n||'').trim().toLowerCase().replace(/[^a-z ]/g,'')
+ function alike(a,b){if(a===b||a.length<4||b.length<4||a.includes(' ')||b.includes(' '))return false;const [s,l]=a.length<=b.length?[a,b]:[b,a]
+  if(l.length-s.length>2)return false;let n=0;while(n<s.length&&s[s.length-1-n]===l[l.length-1-n])n++
+  return n>=4&&n>=s.length-1}
+ const g68=generate;generate=async function(input){const out=await g68(input)
+  try{const low=' '+String(input).toLowerCase()+' ',count=n=>low.split(new RegExp('\\b'+n+'\\b')).length-1,B=out.batch;let again=false
+   for(let i=0;i<B.length;i++)for(let j=B.length-1;j>i;j--){const a=B[i],b=B[j];if(!a||!b||a.blank||b.blank||!a.src||!b.src)continue
+    const fa=first(a.name),fb=first(b.name);if(!alike(fa,fb))continue
+    const ca=count(fa),cb=count(fb),keepA=ca!==cb?ca>cb:fa.length>=fb.length,k=keepA?a:b,d=keepA?b:a;if(Math.min(ca,cb)>1)continue
+    k.src.focus=[k.src.focus,d.src.focus].filter(Boolean).join('. ');for(const f of ['evidence','clips'])if(Array.isArray(d.src[f]))k.src[f]=[...(k.src[f]||[]),...d.src[f]]
+    k.src.soundNote='“'+d.name+'” sounded like '+k.name+', so those notes are on this label. If '+d.name+' is another swimmer, tap + and add them.'
+    if(!k.loading){k.stale=true;again=true}
+    B.splice(B.indexOf(d),1)}
+   if(again)setTimeout(()=>{try{startStale()}catch(e){}},500)}catch(e){}
+  return out}
+ const ww68=weakWhy;weakWhy=function(c){const w=ww68(c);if(w||!c||c.loading||c.blank||!c.src)return w;return c.src.soundNote||''}
+ window.decoFromNotes=function(c){const t=String(c.src.decoSaid||'');return t?wanted(t).slice(0,4):[]}
+})()
 </script>
 </html>
