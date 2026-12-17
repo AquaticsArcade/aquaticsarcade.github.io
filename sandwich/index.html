@@ -188,7 +188,7 @@ main .sand{display:inline-block}
 <div id=editResult><span id=feedback role=status></span><button id=undoEdit hidden>Undo</button></div>
 <div id=pages><div class=sheet id=sheet></div><p id=printHint></p></div>
 <div id=sheetTitle></div></section>
-<button class=plain id=clear>Clear</button><p id=version>Version 61</p>
+<button class=plain id=clear>Clear</button><p id=version>Version 62</p><p id=fbk style="text-align:center;margin:2px 0 10px;font:700 12px Nunito,Arial,sans-serif;color:#c2e9ff;opacity:.85">Send feedback to Coach Kay</p>
 <dialog id=docDialog><h2>Open in Google Docs</h2><p id=docStatus>Copy the comments, open a blank document, then paste. For the decorated sheet use Save PDF.</p><button id=copyDoc>Copy comments</button> <a href="https://docs.google.com/document/create" target=_blank rel=noreferrer>Open blank Doc</a><p><button id=closeDoc>Close</button></p></dialog>
 </main><script>
 
@@ -2088,7 +2088,7 @@ drawClasses()
 // Version 37. (1) The page updates itself: GitHub can hand out an old copy for up to ten minutes, so the page checks
 // a tiny version file and reloads when a newer one is out. (2) Every export button says what it did, right on screen.
 // (3) Email uses the device's share sheet when there is one (as the sister app does), else the mail app.
-const VERSION=61
+const VERSION=62
 const toastEl=document.createElement('div');toastEl.id='toast';toastEl.setAttribute('role','status');document.body.append(toastEl)
 const css37=document.createElement('style');css37.textContent='#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:min(92vw,520px);background:#06304f;color:#fff;border:2px solid #80e1f6;border-radius:14px;padding:10px 16px;font:700 15px Nunito,Arial,sans-serif;text-align:center;z-index:50;box-shadow:0 6px 20px #00182c99;display:none}#toast.on{display:block}#toast button{margin-left:8px;background:#ffd257;border:0;border-radius:9px;padding:5px 10px;font:800 14px Nunito,Arial,sans-serif;color:#12324d;cursor:pointer}@media print{#toast{display:none!important}}';document.head.append(css37)
 let toastTimer=0
