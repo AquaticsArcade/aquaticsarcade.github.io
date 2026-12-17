@@ -188,7 +188,7 @@ main .sand{display:inline-block}
 <div id=editResult><span id=feedback role=status></span><button id=undoEdit hidden>Undo</button></div>
 <div id=pages><div class=sheet id=sheet></div><p id=printHint></p></div>
 <div id=sheetTitle></div></section>
-<button class=plain id=clear>Clear</button><p id=version>Version 63</p><p id=fbk style="text-align:center;margin:2px 0 10px;font:700 12px Nunito,Arial,sans-serif;color:#c2e9ff;opacity:.85">Send feedback to Coach Kay</p>
+<button class=plain id=clear>Clear</button><p id=version>Version 64</p><p id=fbk style="text-align:center;margin:2px 0 10px;font:700 12px Nunito,Arial,sans-serif;color:#c2e9ff;opacity:.85">Send feedback to Coach Kay</p>
 <dialog id=docDialog><h2>Open in Google Docs</h2><p id=docStatus>Copy the comments, open a blank document, then paste. For the decorated sheet use Save PDF.</p><button id=copyDoc>Copy comments</button> <a href="https://docs.google.com/document/create" target=_blank rel=noreferrer>Open blank Doc</a><p><button id=closeDoc>Close</button></p></dialog>
 </main><script>
 
@@ -2088,7 +2088,7 @@ drawClasses()
 // Version 37. (1) The page updates itself: GitHub can hand out an old copy for up to ten minutes, so the page checks
 // a tiny version file and reloads when a newer one is out. (2) Every export button says what it did, right on screen.
 // (3) Email uses the device's share sheet when there is one (as the sister app does), else the mail app.
-const VERSION=63
+const VERSION=64
 const toastEl=document.createElement('div');toastEl.id='toast';toastEl.setAttribute('role','status');document.body.append(toastEl)
 const css37=document.createElement('style');css37.textContent='#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:min(92vw,520px);background:#06304f;color:#fff;border:2px solid #80e1f6;border-radius:14px;padding:10px 16px;font:700 15px Nunito,Arial,sans-serif;text-align:center;z-index:50;box-shadow:0 6px 20px #00182c99;display:none}#toast.on{display:block}#toast button{margin-left:8px;background:#ffd257;border:0;border-radius:9px;padding:5px 10px;font:800 14px Nunito,Arial,sans-serif;color:#12324d;cursor:pointer}@media print{#toast{display:none!important}}';document.head.append(css37)
 let toastTimer=0
@@ -3148,5 +3148,32 @@ const weakWhy59=weakWhy
 weakWhy=function(c){let w=weakWhy59(c);if(w||!c||c.loading||c.blank||!c.src||!c.text)return w
  try{let q=cueSwaps(c.src);if(q.length)return 'You said “'+q[0].said+'”. The current cue is “'+q[0].use+'”, so the label uses that. Type over it if you want something else.'}catch(e){}
  return ''}
+</script>
+<style>
+#beatDone{position:absolute;left:50%;top:46%;z-index:3;transform:translate(-50%,-50%) scale(.2);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.2,1.6,.4,1),opacity .25s;display:flex;flex-direction:column;align-items:center;gap:2px;background:linear-gradient(#fff6c9,#ffd76a);color:#06304f;border:0;border-radius:22px;padding:8px 22px 14px;font:900 20px Nunito,system-ui,sans-serif;box-shadow:0 6px 0 #c99a1e,0 12px 30px #00182c90;cursor:pointer}
+#beatDone.on{transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:auto}
+#beatDone small{font:800 13px Nunito,system-ui,sans-serif;opacity:.8}
+#beatDone canvas{width:130px;height:120px;display:block}
+</style>
+<script>
+// Version 64: when the labels finish while Stroke Beat is open, the octopus jumps up in the middle to say so.
+;(function(){
+ const wrap=$('beatWrap');if(!wrap)return
+ const b=document.createElement('button');b.id='beatDone';b.type='button'
+ b.innerHTML='<canvas width=260 height=240></canvas><span>Your labels are ready!</span><small>Tap to see them</small>';wrap.append(b)
+ const cv=b.querySelector('canvas'),oct=window.Emoji3D?Emoji3D.friend('\uD83D\uDC19'):null
+ let was=false,until=0,last=0,hopAt=0
+ b.onclick=()=>{until=0;b.classList.remove('on');$('beatClose').click()}
+ function draw(t){if(!b.classList.contains('on'))return;requestAnimationFrame(draw)
+  let dt=Math.min(.05,(t-last)/1000||0);last=t;const g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,260,240);g.setTransform(2,0,0,2,0,0)
+  if(oct){if(t>hopAt){oct.hop(1);hopAt=t+1300}oct.tick(dt,t/1000*3.2,'roof');g.setTransform(1,0,0,1,0,0);oct.draw(g,130,214,112,102,{ink:1.6});g.setTransform(2,0,0,2,0,0)}
+  else{g.font='64px system-ui';g.textAlign='center';g.fillText('\uD83D\uDC19',65,84+Math.sin(t/140)*8)}
+  g.font='22px '+(window.Emoji3D?Emoji3D.FONT:'system-ui');g.textAlign='center';g.fillText('\u2728',112,30+Math.cos(t/110)*4);g.fillText('\u2728',18,40+Math.sin(t/120)*4)}
+ setInterval(()=>{const open=wrap.classList.contains('on'),msg=$('beatMsg').textContent
+  if(!open){was=false;until=0;b.classList.remove('on');return}
+  if(/^Your labels are ready/.test(msg)&&was){until=Date.now()+7000;b.classList.add('on');requestAnimationFrame(draw)}
+  was=/writing/.test(msg)
+  if(until&&Date.now()>until){until=0;b.classList.remove('on')}},400)
+})()
 </script>
 </html>
