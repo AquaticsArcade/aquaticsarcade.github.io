@@ -188,7 +188,7 @@ main .sand{display:inline-block}
 <div id=editResult><span id=feedback role=status></span><button id=undoEdit hidden>Undo</button></div>
 <div id=pages><div class=sheet id=sheet></div><p id=printHint></p></div>
 <div id=sheetTitle></div></section>
-<button class=plain id=clear>Clear</button><p id=version>Version 70</p><p id=fbk style="text-align:center;margin:2px 0 10px;font:700 12px Nunito,Arial,sans-serif;color:#c2e9ff;opacity:.85">Send feedback to Coach Kay</p>
+<button class=plain id=clear>Clear</button><p id=version>Version 71</p><p id=fbk style="text-align:center;margin:2px 0 10px;font:700 12px Nunito,Arial,sans-serif;color:#c2e9ff;opacity:.85">Send feedback to Coach Kay</p>
 <dialog id=docDialog><h2>Open in Google Docs</h2><p id=docStatus>Copy the comments, open a blank document, then paste. For the decorated sheet use Save PDF.</p><button id=copyDoc>Copy comments</button> <a href="https://docs.google.com/document/create" target=_blank rel=noreferrer>Open blank Doc</a><p><button id=closeDoc>Close</button></p></dialog>
 </main><script>
 
@@ -2088,7 +2088,7 @@ drawClasses()
 // Version 37. (1) The page updates itself: GitHub can hand out an old copy for up to ten minutes, so the page checks
 // a tiny version file and reloads when a newer one is out. (2) Every export button says what it did, right on screen.
 // (3) Email uses the device's share sheet when there is one (as the sister app does), else the mail app.
-const VERSION=70
+const VERSION=71
 const toastEl=document.createElement('div');toastEl.id='toast';toastEl.setAttribute('role','status');document.body.append(toastEl)
 const css37=document.createElement('style');css37.textContent='#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:min(92vw,520px);background:#06304f;color:#fff;border:2px solid #80e1f6;border-radius:14px;padding:10px 16px;font:700 15px Nunito,Arial,sans-serif;text-align:center;z-index:50;box-shadow:0 6px 20px #00182c99;display:none}#toast.on{display:block}#toast button{margin-left:8px;background:#ffd257;border:0;border-radius:9px;padding:5px 10px;font:800 14px Nunito,Arial,sans-serif;color:#12324d;cursor:pointer}@media print{#toast{display:none!important}}';document.head.append(css37)
 let toastTimer=0
@@ -3193,7 +3193,7 @@ weakWhy=function(c){let w=weakWhy59(c);if(w||!c||c.loading||c.blank||!c.src||!c.
  function scan(c){const out=[],names=cards.filter(x=>x&&!x.blank&&x.name&&x.name!=='Name?').map(x=>String(x.name).toLowerCase().trim()),me=String(c.name||'').toLowerCase().trim()
   const has=(t,n)=>new RegExp('(?<![a-z])'+esc(n)+'(?![a-z])').test(t),add=l=>{for(const e of l)if(!out.includes(e))out.push(e)}
   if(me&&me!=='name?'){const segs=String(c.original||'').toLowerCase().split(/\s+(?:and so|and then|and|so|but)\s+|[.;!?]+\s+/)
-   for(let i=0;i<segs.length;i++){if(!has(segs[i],me))continue;add(cuesIn(segs[i]))
+   for(let i=0;i<segs.length;i++){if(!has(segs[i],me))continue;if(!/\bnames? (?:are|is)\b|\bdecorat/.test(segs[i]))add(cuesIn(segs[i]))
     for(let k=i+1;k<segs.length&&k<=i+2;k++){if(names.some(n=>has(segs[k],n)))break;if(!cueRe.test(segs[k]))break;add(cuesIn(segs[k]))}}}
   for(const l of c.log||[])add(cuesIn(String(l&&l.text||'')))
   try{add(cuesIn('likes '+String(c.src.decoSaid||'').split(/\s+/).slice(0,4).join(' ')));if(/decorat|background|emoji|sticker|border|theme/i.test(c.src.decoSaid||''))add(cuesIn(c.src.decoSaid))}catch(e){}
@@ -3267,10 +3267,31 @@ const placeWords={'brazil':['🦜','⚽','🌴'],'canad':['🍁','🏒','🦫'],
 // Version 70: a class level said late or as a Roman numeral ("but yes this is for a swimmer ii class") still names the class,
 // so new swimmers are not added to whichever class happens to be open.
 ;(function(){
- const h69=hearFix;hearFix=function(t){return h69(String(t||'').replace(/\b(swimmer|preschool|adult)\s+(iv|iii|ii)\b/gi,(m,a,r)=>a+' '+({ii:2,iii:3,iv:4})[r.toLowerCase()]))}
- const lateRe=/\b(?:this is|this was|it'?s|it is|they'?re in|they are in|that'?s|these are)\s+(?:for\s+)?(?:(?:a|my|the|like)\s+)*(?:(?:swimmer|preschool|adult)\s+a\s+)?((?:swimmer|preschool|adult)\s+(?:\d|one|two|three|four|five|six))\b/i
+ const h69=hearFix;hearFix=function(t){return h69(String(t||'').replace(/\b(swimmer|preschool|adult)\s+(iv|iii|ii)\b/gi,(m,a,r)=>a+' '+({ii:2,iii:3,iv:4})[r.toLowerCase()]).replace(/\b(swimmer|preschool|adult)\s+(?:too|tu)\b/gi,'$1 2').replace(/\b(swimmer|preschool|adult)\s+to(?=\s+(?:class|but|and|so|split|or)\b|\s*[.,;!?]|\s*$)/gi,'$1 2'))}
+ const lateRe=/\b(?:this is|this was|it'?s|it is|they'?re in|they are in|there in|their in|that'?s|these are)\s+(?:for\s+)?(?:(?:a|my|the|like)\s+)*(?:(?:swimmer|preschool|adult)\s+a\s+)?((?:swimmer|preschool|adult)\s+(?:\d|one|two|three|four|five|six))\b/i
  function lead(v){try{const t=hearFix(v);if(levelsIn(t.slice(0,50)).length)return v;const m=t.match(lateRe);if(!m)return v;const L=levelsIn(m[1])[0];return L?L+' class. '+t:v}catch(e){return v}}
  $('make').addEventListener('click',()=>{try{const n=$('notes'),v=n.value;if(v.trim()){const w=lead(v);if(w!==v)n.value=w}}catch(e){}},true)
+})()
+</script>
+<script>
+// Version 71: "their names are Mary, Bryan and James... I'm just trying to get the cards decorated". A first-day note with
+// names, a level and a decoration wish, and nothing noticed yet, still makes a label for every name and decorates them.
+;(function(){
+ const stop=new Set('and or the a an my their our they there in is are was were who that this it so but none all of them really just also then too to with for kids swimmers students class level swimmer preschool adult um uh like yes no not i we you he she his her one two three four five six seven eight nine ten'.split(' '))
+ function saidNames(t){const out=[];for(const m of String(t||'').matchAll(/\bnames? (?:are|is|were)\s+((?:[\p{L}’'-]+[,\s]*){1,14})/giu)){
+   for(const w of m[1].split(/[,\s]+/)){const k=w.toLowerCase();if(!k)continue;if(stop.has(k)&&k!=='and'){if(out.length)break;continue}if(k==='and')continue
+    if(k.length<2||out.length>=10)continue;const n=w[0].toUpperCase()+w.slice(1);if(!out.includes(n))out.push(n)}}
+  return out}
+ window.saidNames=saidNames
+ const decoSay=t=>{const m=String(t||'').match(/\b(?:decorate|decorated|decorations?|decorating)\b(?:\s+(?:with|of|like|as|in))?\s*((?:[\p{L}’'-]+\s*){0,8})/iu),b=String(t||'').match(/((?:[\p{L}’'-]+\s+){1,5})(?:decorations?|stickers|emojis|theme|background)\b/iu);return ((m&&m[1])||'')+' '+((b&&b[1])||'')}
+ const a70=ask;ask=async function(sys,data,schema,limit){
+  if(!String(sys).startsWith('Read the ENTIRE transcript'))return a70(sys,data,schema,limit)
+  const t=hearFix(String(data&&data.transcript||'')),names=saidNames(t);let r
+  try{r=await a70(sys,data,schema,limit)}catch(e){if(!names.length)throw e;r={swimmers:[],decoration:''}}
+  try{r.swimmers=r.swimmers||[];const lv=levelsIn(t)[0]||''
+   for(const n of names)if(!r.swimmers.some(s=>String(s.name).toLowerCase().split(/\s+/)[0]===n.toLowerCase()))r.swimmers.push({name:n,level:lv,evidence:[],skill:''})
+   if(!String(r.decoration||'').trim()&&/decorat|stickers|emojis|theme|background/i.test(t)){const d=decoSay(t);if(wanted(d).length)r.decoration=d.trim()}}catch(e){}
+  return r}
 })()
 </script>
 </html>
