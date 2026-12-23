@@ -47,11 +47,30 @@ game2: "OTTER HOTEL: The instructor is a fussy hotel manager who keeps bringing 
 
 If current_game and change_request are given, make only that change, fix whatever it affects, and return everything else word for word. If avoid is given, write a clearly different take on the same idea.`
 
+// The games get a request of their own. The small free writer is far more playful when that is its only job, and with
+// five to choose from, the page can drop any that break a rule.
+const PLAY=`Read the ENTIRE transcript and the finished card. You are the funniest swim instructor on deck. Dream up extras for this exact card. The core skill stays exactly as taught.
+
+games: FIVE different little games made out of this same activity, from playful to completely ridiculous. The last two are the WILDEST. Each has a silly situation, a role for the instructor and a role for the swimmers, and says exactly what swimmers do with the skill and what funny thing happens. Two or three full sentences an instructor can run from. All swimmers play at once. Names are short, funny and in capitals.
+No races, relays, teams against teams, points, or first one back. No turns where others wait. A class can win together, or fail in a funny way.
+reinforces: another swim skill the game sneaks in, in plain words, different for each game.
+Examples of the size and silliness wanted, never reuse them:
+SILLY TRAFFIC COP: The instructor directs traffic: "REVERSE!" (kick backwards), "PARALLEL PARK!" (sidestep along the wall), "CAR WASH!" (go under). Make the cop laugh and you get waved through.
+OTTER HOTEL: The instructor is a fussy hotel manager who keeps delivering the wrong pillow. Otters float through every silly delivery, then roll over and ring the front desk bell on the wall.
+easier: one sentence. Change the equipment or the help, such as a noodle, a flutter board out front, a lifejacket or a partner. Never the distance, time or speed.
+harder: one sentence. Change the task or the equipment, never the distance, time or speed.
+notes: two things an instructor would not guess: a trick that makes this card run well, or what to look for. Never obvious things like stay close, be safe or use the wall.
+
+Use only equipment on the card or things every pool deck has. Swimmers may not be able to stand, so nobody walks, hops, jumps over or crawls. A swimmer gliding in a streamline has empty hands. Beginners stay within reach and can always get to the wall. Never tape. No tethers, towing, swimming under people or through legs, breath-holding contests, blindfolds, chasing on the back, diving in shallow water, whistles or elimination. Kind to animals: no hunting, fishing, catching to eat. Nothing scary. Match the age. Say swimmer and stomach. Canadian spelling. Plain words, full sentences, no dashes, no markdown.`
+
 const S={type:'string'},obj=p=>({type:'object',properties:p,required:Object.keys(p),additionalProperties:false}),list=i=>({type:'array',items:i})
 const mini=obj({name:S,text:S,reinforces:S})
-const SCHEMA=obj({title:S,aka:S,skill:S,level:S,equipment:S,point:S,setup:S,explanation:list(S),demos:list(obj({move:S,how:S})),technique_label:S,technique:S,goal_type:{type:'string',enum:['Goal','Win Condition']},goal:S,why:S,notes:list(S),easier:S,harder:S,game1:mini,game2:mini,category:{type:'string',enum:CATEGORIES},emoji:S})
+const CORE={title:S,aka:S,skill:S,level:S,equipment:S,point:S,setup:S,explanation:list(S),demos:list(obj({move:S,how:S})),technique_label:S,technique:S,goal_type:{type:'string',enum:['Goal','Win Condition']},goal:S,why:S,category:{type:'string',enum:CATEGORIES},emoji:S}
+const FULL=obj({...CORE,notes:list(S),easier:S,harder:S,game1:mini,game2:mini}),EXTRAS=obj({games:list(mini),easier:S,harder:S,notes:list(S)})
+const packet=(rules,data,schema,limit)=>({model:'openai/gpt-oss-20b',messages:[{role:'system',content:rules},{role:'user',content:JSON.stringify(data)}],temperature:.2,reasoning_effort:'low',max_completion_tokens:limit,response_format:{type:'json_schema',json_schema:{name:'swimgame',strict:true,schema}}})
 
 /* ---------- hearing the notes ---------- */
+const CORE_RULES=RULES.split('\n').filter(l=>!/^(?:notes: 1 to 3|easier and harder|game1 is playful|notes: "|easier: "|game2: ")/.test(l)).join('\n').replace(' Your own ideas go only in easier, harder, game1 and game2.','')
 function hearFix(t){return String(t||'')
  .replace(/\b(swimmers?|adult|preschool|pre)\s+(?:fork|fore)\b/gi,'$1 4').replace(/\b(swimmers?|adult|preschool)\s+(?:too|tu)\b/gi,'$1 2')
  .replace(/\bfront\s+(?:cruel|crow|crawled|call)\b/gi,'front crawl').replace(/\bback\s+(?:cruel|crow|call)\b/gi,'back crawl').replace(/\b(?:wet|wit|web)\s+kick\b/gi,'whip kick').replace(/\bwhipkick\b/gi,'whip kick')}
@@ -78,18 +97,21 @@ const BANNED=[
 function canadian(t){return t
  .replace(/\b([Pp])racticing\b/g,'$1ractising').replace(/\b([Pp])racticed\b/g,'$1ractised').replace(/\b(to|can|could|will|should|please|let.s|you|we|then|swimmers|they) practice\b/gi,'$1 practise')
  .replace(/\b([Cc])olor/g,'$1olour').replace(/\b([Ff])avorite/g,'$1avourite').replace(/\b([Cc])enter(s|ed)?\b/g,(m,c,e)=>c+'entre'+(e==='ed'?'d':e||'')).replace(/\b(\d+|[a-z]+) meter(s?)\b/g,'$1 metre$2').replace(/\b([Hh])onor/g,'$1onour').replace(/\b([Bb])ehavior/g,'$1ehaviour')}
-function tidy(t){return canadian(String(t==null?'':t).replace(/\*\*|__|^#+\s*|^\s*[•●-]\s+/gm,'').replace(/\s*[—–]\s*(?=\d)/g,' to ').replace(/\s*[—–]\s*/g,', ')
+function tidy(t){return canadian(String(t==null?'':t).replace(/[\u2010\u2011]/g,'-').replace(/[\u202f\u00a0\u2009]/g,' ').replace(/\*\*|__|^#+\s*|^\s*[•●-]\s+/gm,'').replace(/\s*[—–]\s*(?=\d)/g,' to ').replace(/\s*[—–]\s*/g,', ')
  .replace(/\bkids\b(?!-)/g,'swimmers').replace(/\bKids\b(?!-)/g,'Swimmers').replace(/\bkid\b(?!-)/g,'swimmer').replace(/\b(?:children|students)\b/g,'swimmers').replace(/\b(?:Children|Students)\b/g,'Swimmers').replace(/\b(?:child|student)\b/g,'swimmer')
  .replace(/\b(?:tummy|belly)\b/g,'stomach').replace(/\b(?:Tummy|Belly)\b/g,'Stomach').replace(/\b(?:tummies|bellies)\b/g,'stomachs').replace(/\s+/g,' ').trim())}
+const stop=t=>t&&!/[.!?)”"]$/.test(t)?t+'.':t
 function clean(r){
  const g={};for(const k of ['title','aka','skill','level','equipment','point','setup','technique_label','technique','goal','why','easier','harder','category'])g[k]=tidy(r[k])
  g.category=String(r.category||'');g.goal_type=r.goal_type==='Win Condition'?'Win Condition':'Goal'
  g.title=g.title.replace(/^["“]|["”]$/g,'').toUpperCase();g.aka=g.aka.replace(/^["“]|["”]$/g,'');if(g.aka.toUpperCase()===g.title)g.aka=''
  for(const [k,re] of [['equipment',/^tools?\s*\/?\s*equipment:\s*/i],['skill',/^skills?:\s*/i],['level',/^level:\s*/i],['setup',/^set-?up:\s*/i],['easier',/^easier(?: version)?:\s*/i],['harder',/^harder(?: version)?:\s*/i],['goal',/^(?:goal|win condition):\s*/i],['technique_label',/:$/]])g[k]=g[k].replace(re,'')
  const arr=x=>Array.isArray(x)?x:[]
- g.explanation=arr(r.explanation).map(tidy).filter(Boolean).slice(0,16);g.notes=arr(r.notes).map(tidy).filter(Boolean).slice(0,4)
+ for(const k of ['level','equipment','point','setup','technique','goal','why','easier','harder'])g[k]=stop(g[k])
+ let open=false;g.explanation=arr(r.explanation).map(tidy).filter(Boolean).slice(0,16).map(x=>{if(!open&&!/^[("“]/.test(x))x='"'+x.replace(/["”]$/,'')+'"';if(!/^\(/.test(x)){const n=(x.match(/["“”]/g)||[]).length;if(n%2)open=!open}return x})
+ g.notes=arr(r.notes).map(x=>stop(tidy(x))).filter(Boolean).slice(0,4)
  g.demos=arr(r.demos).map(d=>({move:tidy(d&&d.move).replace(/\s*demo$/i,''),how:tidy(d&&d.how)})).filter(d=>d.move&&d.how).slice(0,6)
- for(const k of ['game1','game2']){const m=r[k]||{};g[k]={name:tidy(m.name).toUpperCase().replace(/:$/,''),text:tidy(m.text),reinforces:tidy(m.reinforces).replace(/^\[?reinforces:?\s*/i,'').replace(/[\].]+$/,'')}}
+ for(const k of ['game1','game2']){const m=r[k]||{};g[k]={name:tidy(m.name).toUpperCase().replace(/:$/,''),text:stop(tidy(m.text)),reinforces:tidy(m.reinforces).replace(/^\[?reinforces:?\s*/i,'').replace(/[\].]+$/,'')}}
  g.emoji=(String(r.emoji||'').match(/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*/u)||['🫧'])[0]
  return g}
 // Every sentence is checked alone, so "never pointy toes" is fine and "pointy toes!" is not.
@@ -98,7 +120,7 @@ function faults(g,said){const out=[]
  if(said!=null){const plainKick=/\bkick/i.test(said)&&!KICKS.test(said),raceOk=/\brac(?:e|es|ing)\b|first (?:one )?to|\bwins?\b/i.test(said)
   const see=(k,t,i)=>{for(const x of String(t||'').match(/[^.!?]+[.!?]*/g)||[]){const w=i==null?[k]:[k,i]
    if(plainKick&&KICKS.test(x))out.push({where:w,why:'The instructor only said kick, so it is flutter kick.',text:x.trim()})
-   else if(!raceOk&&/\brac(?:e|es|ing)\b|\bfirst (?:one |swimmer |rocket |team )?to\b[^.!?]*\bwins?\b/i.test(x)&&!no.test(x))out.push({where:w,why:'The instructor did not ask for a race. Make it a silly story or role.',text:x.trim()})}}
+   else if(!raceOk&&/\brac(?:e|es|ing)\b|\brelays?\b|\b(?:first|fastest|quickest)\b[^.!?]*\bwins?\b|\bwins?\b[^.!?]*\b(?:first|fastest|quickest)\b/i.test(x)&&!no.test(x))out.push({where:w,why:'The instructor did not ask for a race. Make it a silly story or role.',text:x.trim()})}}
   for(const k of ['skill','point','setup','technique','goal','why','easier','harder'])see(k,g[k]);for(const k of ['explanation','notes'])g[k].forEach((x,i)=>see(k,x,i));g.demos.forEach((d,i)=>see('demos',d.how,i))
   for(const k of ['game1','game2'])see(k,g[k].name+'. '+g[k].text)}
  if(/\b(?:swimmer|preschool|adult|parent and tot)\s+[1-6]\b/i.test(g.level))out.push({where:['level'],why:'Describe what they can do. Do not name a program level.',text:'',level:1})
@@ -116,37 +138,43 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms))
 async function post(body){
  const r=await fetch(HELPER,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:AbortSignal.timeout(90000)})
  return r.json()}
-async function ask(data,say,alive){
- const request={model:'openai/gpt-oss-20b',messages:[{role:'system',content:RULES},{role:'user',content:JSON.stringify(data)}],temperature:.2,reasoning_effort:'low',max_completion_tokens:3000,response_format:{type:'json_schema',json_schema:{name:'swimgame',strict:true,schema:SCHEMA}}}
+async function ask(rules,data,schema,limit,say,alive){
+ const request=packet(rules,data,schema,limit)
  let last=''
- for(const wait of [0,20,40]){
+ let slips=0;for(const wait of [0,20,40]){
   for(let s=wait;s>0;s--){if(!alive())return null;say('The free writer is busy. Trying again in '+s+' seconds, by itself.');await sleep(1000)}
   if(!alive())return null;if(wait)say('Trying the writer again…')
-  let v;try{v=await post({request})}catch(e){v={error:e.name==='TimeoutError'?'The writer took too long to answer.':'No connection to the writer.'}}
+  let v;do{try{v=await post({request})}catch(e){v={error:e.name==='TimeoutError'?'The writer took too long to answer.':'No connection to the writer.'}}}while(alive()&&v&&/returned [45]\d\d/.test(v.error||'')&&++slips<3) // now and then the writer trips on its own form
   if(v&&v.data)return v.data
   last=String(v&&v.error||'The writer sent back nothing.')
+  if(/returned [45]\d\d/.test(last))break
   if(!/busy|too long|No connection/i.test(last))throw Error(last)
   if(/per day|\bRPD\b|\bTPD\b/i.test(last))break}
  if(!alive())return null;say('Trying the backup writer…')
  try{const v=await post({request,fallback:true});if(v&&v.data)return v.data;last=String(v&&v.error||last)}catch(e){}
  throw Error(last)}
-// One request makes a game. A second is spent only when something in it breaks a rule; what still breaks one is cut or flagged.
+// Two requests make a game: the card, then its extras. A third is spent only when something breaks a rule; what still breaks one is cut or flagged.
 async function write(job,say,alive){
  const levels=job.levels||[],ref={},pick=levels.length?levels:Object.keys(IDEAS.bigIdeas).filter(l=>/Preschool|^Swimmer/.test(l))
  for(const l of pick)ref[l]=IDEAS.bigIdeas[l]
  const data={transcript:hearFix(job.notes),skills_by_level:ref};if(levels.length){data.level_said=levels;data.approved_cues=[...new Set(levels.flatMap(l=>IDEAS.smallIdeas[l]||[]))]}
  if(job.current){data.current_game=job.current;data.change_request=hearFix(job.change)}
  if(job.avoid)data.avoid=job.avoid
- const raw=await ask(data,say,alive);if(!raw)return null
  const said=[data.transcript,data.change_request,job.said].filter(Boolean).join(' ')
- let g=clean(raw),bad=faults(g,said)
+ const raw=await ask(job.current?RULES:CORE_RULES,data,job.current?FULL:obj(CORE),job.current?3000:1900,say,alive);if(!raw)return null
+ let g=clean(raw)
+ if(!job.current){say('Dreaming up the silly versions…');const {category,emoji,warn,notes,easier,harder,game1,game2,...card}=g
+  try{const x=await ask(PLAY,{transcript:data.transcript,card,...(job.avoid?{avoid:job.avoid}:{})},EXTRAS,1700,say,alive);if(!x)return null
+   const all=(Array.isArray(x.games)?x.games:[]).map(m=>clean({game1:m}).game1).filter(m=>m.name&&m.text.length>50),okay=all.filter(m=>!faults({...g,game1:m,game2:{name:'',text:'',reinforces:''}},said).some(f=>f.where[0]==='game1')),n=okay.length
+   const e=clean({easier:x.easier,harder:x.harder,notes:x.notes});Object.assign(g,{easier:e.easier,harder:e.harder,notes:e.notes.slice(0,3)})
+   if(n)g.game1=okay[0];if(n>1)g.game2=okay[n-1]}catch(e){}}
+ let bad=faults(g,said)
  if(bad.length&&alive()){say('Fixing a detail…')
-  try{const r=await post(reqFix(data,g,bad));if(r&&r.data){const g2=clean(r.data),b2=faults(g2,said);if(b2.length<=bad.length){g=g2;bad=b2}}}catch(e){}}
+  try{const r=await post({request:packet(RULES,{transcript:data.transcript,current_game:g,change_request:'Fix only these: '+bad.slice(0,6).map(f=>(f.text?'"'+f.text+'" ':'')+f.why).join(' | ')},FULL,3000)});if(r&&r.data){const g2=clean(r.data),b2=faults(g2,said);if(b2.length<=bad.length){g=g2;bad=b2}}}catch(e){}}
  const warn=[]
  for(const f of [...bad].reverse()){const [k,i]=f.where;if(f.level)g.level=g.level.replace(/\b(?:swimmer|preschool|adult|parent and tot)\s+[1-6]\b(?:\s+swimmers)?[,:]?\s*/i,'Swimmers who ').replace(/who\s+(?:who|that)\b/,'who');else if(i!=null)g[k][i]=null;else if(f.text&&typeof g[k]==='string'&&g[k].replace(f.text,'').trim().length>25)g[k]=g[k].replace(f.text,'').replace(/\s+/g,' ').trim();else if(f.text&&/^(?:easier|harder|game1|game2|why|aka)$/.test(k))g[k]=/^game/.test(k)?{name:'',text:'',reinforces:''}:'';else if(!warn.includes(f.why))warn.push(f.why)}
  for(const k of ['explanation','notes','demos'])g[k]=g[k].filter(Boolean)
  g.warn=warn;return g}
-function reqFix(data,g,bad){return {request:{model:'openai/gpt-oss-20b',messages:[{role:'system',content:RULES},{role:'user',content:JSON.stringify({transcript:data.transcript,current_game:g,change_request:'Fix only these: '+bad.slice(0,6).map(f=>(f.text?'"'+f.text+'" ':'')+f.why).join(' | ')})}],temperature:.2,reasoning_effort:'low',max_completion_tokens:3000,response_format:{type:'json_schema',json_schema:{name:'swimgame',strict:true,schema:SCHEMA}}}}}
 async function hear(audio,mime,prompt){const v=await post({transcribe:{audio,mime,prompt},fallback:'voice'});if(typeof v.text!=='string')throw Error(v.error||'The voice writer did not answer.');return v.text}
 return {write,hear,hearFix,levelsIn,clean,faults,tidy,RULES}
 })()

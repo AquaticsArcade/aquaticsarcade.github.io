@@ -74,7 +74,7 @@ async function make(job,done){
  for(const b of ['make','again','fix','bin'])$(b).disabled=true
  $('results').hidden=false;$('done').hidden=true;$('loading').hidden=false;$('loadMsg').firstElementChild.textContent=FISH[0][1];$('results').scrollIntoView({behavior:'smooth',block:'start'})
  let g=null,err=null
- try{g=await Writer.write(job,m=>{sayNow=/busy|Trying|Fixing/.test(m)?m:''},()=>my===run)}catch(e){err=e}
+ try{g=await Writer.write(job,m=>{sayNow=/busy|Trying|Fixing|Dreaming/.test(m)?m:''},()=>my===run)}catch(e){err=e}
  busy=false;for(const b of ['make','again','fix','bin'])$(b).disabled=false
  if(g){done(g);dance()}else{open(cur);const m=String(err&&err.message||'')
   $('warn').textContent=/busy/i.test(m)?'The free writer is full right now. Your words are saved. Wait a few minutes, then tap the yellow button again.':/connection|too long/i.test(m)?m+' Your words are saved. Check your internet and try again.':'Something went wrong, and your words are saved. Please try again. (Code: '+m.slice(0,140)+')'
@@ -97,7 +97,7 @@ $('fix').onclick=()=>{if(active){active.stop();return}$('fixPanel').hidden=false
 $('fixNo').onclick=()=>{after=null;if(active){active.quiet=true;active.stop()}$('fixPanel').hidden=true}
 $('fixGo').onclick=()=>{if(active){after=applyFix;active.stop()}else applyFix()}
 function applyFix(){const k=cur,t=$('fixText').value.trim();if(!k||!t||$('fixPanel').hidden)return
- const old=k.g,was=k.changes||[],lv=Writer.levelsIn(t);make({notes:k.notes,levels:lv.length?lv:levelsOf(k),current:{...old,warn:undefined},change:t},g=>{k.g=g;k.changes=[...was,t];keep();open(k,true);toast('Changed.',9000,'Undo',()=>{k.g=old;k.changes=was;keep();open(k)})}).then(ok=>{if(!ok){$('fixPanel').hidden=false;$('fixText').value=t}})}
+ const old=k.g,was=k.changes||[],lv=Writer.levelsIn(t);make({notes:k.notes,levels:lv.length?lv:levelsOf(k),current:{...old,warn:undefined},change:t,said:was.join(' ')},g=>{k.g=g;k.changes=[...was,t];keep();open(k,true);toast('Changed.',9000,'Undo',()=>{k.g=old;k.changes=was;keep();open(k)})}).then(ok=>{if(!ok){$('fixPanel').hidden=false;$('fixText').value=t}})}
 $('viewOriginal').onclick=()=>{const o=$('original');o.hidden=!o.hidden;$('viewOriginal').setAttribute('aria-expanded',!o.hidden);$('viewOriginal').textContent=o.hidden?'View original text':'Hide original text'}
 
 /* ---------- microphone: the browser's own speech-to-text, or a recording the helper writes down ---------- */
