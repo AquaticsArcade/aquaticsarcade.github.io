@@ -7,7 +7,7 @@ const CATEGORIES=['MULTI SKILL / Stroke Anatomy, Safety & Speed','PRESCHOOL and 
 
 const RULES=`Read the ENTIRE transcript before you write. A swim instructor talked out a messy idea for a swim game. Turn it into ONE activity card another instructor can read on deck in 30 seconds and run.
 
-STAY TRUE. It is the instructor's game. Keep their theme, moves, equipment, jokes and rules. Fix dictation slips by meaning ("wet kick" is whip kick). Work out the real swim skill under the theme. If they just say "kick", it is flutter kick. skills_by_level only shows how hard things should be; never swap in a skill from it that they did not describe. Picture each step before you write it: a swimmer in a streamline has empty hands, and equipment appears only at the moment it is used. Do not add equipment, scoring or steps they did not say; anything extra is marked "Optional:". Your own ideas go only in easier, harder, game1 and game2.
+STAY TRUE. It is the instructor's game. Keep their theme, moves, equipment, jokes and rules. Fix dictation slips by meaning ("wet kick" is whip kick). Work out the real swim skill under the theme. If they just say "kick", it is flutter kick. skills_by_level only shows how hard things should be; never swap in a skill from it that they did not describe. "Me" and "I" in the notes are always the instructor, never a swimmer. Picture each step before you write it: a swimmer in a streamline has empty hands, and equipment appears only at the moment it is used. Do not add equipment, scoring or steps they did not say; anything extra is marked "Optional:". Your own ideas go only in easier, harder, game1 and game2.
 
 FIELDS
 skill: plain words for what swimmers practise, with body position and help level.
@@ -32,7 +32,7 @@ Beginners stay within arms' reach and are helped in, out and back to the wall. A
 Never use tape. Clip or tie to the lane rope, float it on a flutter board, or put it on the deck or wall.
 Kind to animals: no fishing, hunting, catching to eat, selling or killing. Turn it into helping, feeding or finding. Nothing scary.
 No swimming under people or through legs. No breath-holding contests. No blindfolds, nothing across a face, nothing tied to a swimmer, no tethers or towing each other. No racing or chasing on the back; on the back one hand reaches first for the wall. No diving in shallow water. No whistles, push-ups or elimination. No races or scoring for beginners unless the instructor said so. The adult never looks away, even as a joke.
-Technique: use the approved cues given. Flutter kick from the hips with relaxed feet. Whip kick feet wider than knees. Treading is wide knees and circle feet, never bicycle. Never say pointy toes, windmill arms, cupped hands, zipper drill, frog kick, or lift your head to breathe.
+Technique: when correct_technique or approved_cues is given, use it for technique, demos and script, and say nothing that goes against it. Flutter kick from the hips with relaxed feet. Whip kick feet wider than knees. Treading is wide knees and circle feet, never bicycle. Never say pointy toes, windmill arms, cupped hands, zipper drill, frog kick, or lift your head to breathe.
 Match the age: nothing babyish for older swimmers, nothing fiddly for little ones.
 Say swimmer, stomach, Parent and Tot. Canadian spelling, practise as the verb. Plain words, full sentences, no dashes, no markdown. Never write about yourself or name a source.
 
@@ -69,6 +69,22 @@ const CORE={title:S,aka:S,skill:S,level:S,equipment:S,point:S,setup:S,explanatio
 const FULL=obj({...CORE,notes:list(S),easier:S,harder:S,game1:mini,game2:mini}),EXTRAS=obj({games:list(mini),easier:S,harder:S,notes:list(S)})
 const packet=(rules,data,schema,limit)=>({model:'openai/gpt-oss-20b',messages:[{role:'system',content:rules},{role:'user',content:JSON.stringify(data)}],temperature:.2,reasoning_effort:'low',max_completion_tokens:limit,response_format:{type:'json_schema',json_schema:{name:'swimgame',strict:true,schema}}})
 
+// How each skill is done, so the writer never makes up technique. Only the ones that fit the notes are sent.
+const HOW=[
+ [/streamline|glid|push.?off|rocket|torpedo|blast/i,'Streamline','Arms long past the head, hands stacked, arms squeezing behind the ears, face in, body long and still.'],
+ [/flutter|\bkick/i,'Flutter kick','Small, quick kicks from the hips, a slight knee bend, loose relaxed feet that stay in the water.'],
+ [/whip|breaststroke/i,'Whip kick','Heels draw up and out, feet flexed and wider than the knees, circle around and squeeze the feet together.'],
+ [/egg.?beater/i,'Eggbeater','In deep water. Sit wide, legs take turns making circles, feet flexed, head stays level.'],
+ [/tread/i,'Treading','In deep water. Sit wide in the water, wide knees, circle the feet, hands sweep side to side.'],
+ [/front crawl|freestyle|side breath/i,'Front crawl','One arm waits out front. Roll the whole body, breathe to the side with one goggle in the water, pull past the hip.'],
+ [/back crawl|backstroke/i,'Back crawl','Arm is straight on top and bent underneath, little finger in first at 11 and 1 on a clock. One hand goes up before the wall.'],
+ [/breaststroke/i,'Breaststroke','Pull, breathe, kick, glide. The pull is a small heart shape that ends under the chin, elbows higher than hands.'],
+ [/float|on (?:their|your) backs?|starfish|jelly/i,'Back float','Ears in, chin up, stomach up, calm breathing.'],
+ [/float|starfish|jelly/i,'Front float','Face in, arms and legs relaxed.'],
+ [/bubble|bob|blow|submer|under ?water/i,'Bubbles','Breathe in above the water, breathe out slowly with the face in. No rubbing the face after.'],
+ [/\bjump/i,'Jump entry','Jump out from the edge. Do not turn back to grab the wall.'],
+ [/\bdiv(?:e|ing)/i,'Dive','Deep water only. Arms tight by the ears, head between the arms.'],
+ [/sideways entry/i,'Sideways entry','Arms protect the head the whole way in.']]
 /* ---------- hearing the notes ---------- */
 const CORE_RULES=RULES.split('\n').filter(l=>!/^(?:notes: 1 to 3|easier and harder|game1 is playful|notes: "|easier: "|game2: ")/.test(l)).join('\n').replace(' Your own ideas go only in easier, harder, game1 and game2.','')
 function hearFix(t){return String(t||'')
@@ -89,6 +105,7 @@ const BANNED=[
  [/\b(?:fishing|hunters?|kill(?:s|ed|ing)?|slaughter|butcher|(?<!(?:treasure|scavenger|toy|ring|colour|egg)\s)hunt(?:s|ed|ing)?|catch(?:es|ing)?\s+(?:a |the |some |more |your )?(?:fish|animals?)|eat(?:s|en|ing)?\s+(?:up\s+)?(?:a |the |all |your )?(?:fish|animals?|swimmers?|minnows?))\b/i,'Keep it kind to animals: no hunting, fishing or eating them. Make it helping, feeding or finding.',0],
  [/\b(?:under|through|between)\s+(?:\w+.?s?\s+){0,3}legs\b/i,'No swimming through legs.',1],
  [/\b(?:who can hold|hold(?:ing)?\s+(?:your|their)\s+breath)\b[^.!?]*\b(?:longest|as long as|contest|record)\b/i,'No breath-holding contests.',0],
+ [/\barms?\s+(?:\w+\s+)?tucked\b|\btuck(?:ed|ing)?\s+(?:your\s+|the\s+)?arms?\b/i,'In a streamline the arms are long and squeeze behind the ears.',1],[/\b(?:swimmer|partner) is the instructor\b/i,'The instructor plays the instructor.',1],
  [/\bblindfold\w*/i,'Nothing across a face.',1],[/\bwhistles?\b/i,'No whistles. Lifeguards answer to them.',1],[/\bpush-?ups?\b/i,'No push-ups.',1],
  [/\b(?:eliminat\w+|(?:you.re|you are|swimmer is|they are|is) out of the game|last one (?:standing|left))\b/i,'Nobody is eliminated. Everyone keeps moving.',1],
  [/\bpoint(?:y|ed|ing)?\s+(?:your\s+|the\s+)?toes?\b|\bcup(?:ped|ping)?\s+(?:your\s+)?hands?\b|\bwindmill\s+arms?\b|\bzipper drill\b|\bfrog(?:gy)?\s+(?:legs?|kick)\b|\bbicycl\w+\s+(?:legs?|knees?|kick)\b|\blift(?:ing)?\s+(?:your|the)\s+(?:head|chin)\s+to\s+breathe\b/i,'That cue has to be unlearned later. Use relaxed feet, relaxed fingers, or roll to breathe.',1],
@@ -119,9 +136,10 @@ const KICKS=/\b(?:whip|eggbeater|egg beater|scissor|dolphin|breaststroke)\b/i
 function faults(g,said){const out=[]
  if(said!=null){const plainKick=/\bkick/i.test(said)&&!KICKS.test(said),raceOk=/\brac(?:e|es|ing)\b|first (?:one )?to|\bwins?\b/i.test(said)
   const see=(k,t,i)=>{for(const x of String(t||'').match(/[^.!?]+[.!?]*/g)||[]){const w=i==null?[k]:[k,i]
-   if(plainKick&&KICKS.test(x))out.push({where:w,why:'The instructor only said kick, so it is flutter kick.',text:x.trim()})
+   if(/tread|egg.?beater/i.test(said)&&/\bshallow\b/i.test(x)&&!no.test(x)&&!/shallow/i.test(said))out.push({where:w,why:'Treading and eggbeater need deep water.',text:x.trim()})
+   else if(plainKick&&KICKS.test(x))out.push({where:w,why:'The instructor only said kick, so it is flutter kick.',text:x.trim()})
    else if(!raceOk&&/\brac(?:e|es|ing)\b|\brelays?\b|\b(?:first|fastest|quickest)\b[^.!?]*\bwins?\b|\bwins?\b[^.!?]*\b(?:first|fastest|quickest)\b/i.test(x)&&!no.test(x))out.push({where:w,why:'The instructor did not ask for a race. Make it a silly story or role.',text:x.trim()})}}
-  for(const k of ['skill','point','setup','technique','goal','why','easier','harder'])see(k,g[k]);for(const k of ['explanation','notes'])g[k].forEach((x,i)=>see(k,x,i));g.demos.forEach((d,i)=>see('demos',d.how,i))
+  for(const k of ['skill','equipment','point','setup','technique','goal','why','easier','harder'])see(k,g[k]);for(const k of ['explanation','notes'])g[k].forEach((x,i)=>see(k,x,i));g.demos.forEach((d,i)=>see('demos',d.how,i))
   for(const k of ['game1','game2'])see(k,g[k].name+'. '+g[k].text)}
  if(/\b(?:swimmer|preschool|adult|parent and tot)\s+[1-6]\b/i.test(g.level))out.push({where:['level'],why:'Describe what they can do. Do not name a program level.',text:'',level:1})
  for(const k of ['easier','harder'])if(/\b(?:shorter|longer|faster|slower)\b/i.test(g[k]))out.push({where:[k],why:'Change the equipment or the task, not the distance, time or speed.',text:g[k]})
@@ -158,13 +176,14 @@ async function write(job,say,alive){
  const levels=job.levels||[],ref={},pick=levels.length?levels:Object.keys(IDEAS.bigIdeas).filter(l=>/Preschool|^Swimmer/.test(l))
  for(const l of pick)ref[l]=IDEAS.bigIdeas[l]
  const data={transcript:hearFix(job.notes),skills_by_level:ref};if(levels.length){data.level_said=levels;data.approved_cues=[...new Set(levels.flatMap(l=>IDEAS.smallIdeas[l]||[]))]}
+ {const t=data.transcript+' '+(job.change||''),h=HOW.filter(x=>x[0].test(t)&&!(x[1]==='Flutter kick'&&KICKS.test(t)&&!/flutter/i.test(t)));if(h.length)data.correct_technique=Object.fromEntries(h.map(x=>[x[1],x[2]]))}
  if(job.current){data.current_game=job.current;data.change_request=hearFix(job.change)}
  if(job.avoid)data.avoid=job.avoid
  const said=[data.transcript,data.change_request,job.said].filter(Boolean).join(' ')
  const raw=await ask(job.current?RULES:CORE_RULES,data,job.current?FULL:obj(CORE),job.current?3000:1900,say,alive);if(!raw)return null
  let g=clean(raw)
  if(!job.current){say('Dreaming up the silly versions…');const {category,emoji,warn,notes,easier,harder,game1,game2,...card}=g
-  try{const x=await ask(PLAY,{transcript:data.transcript,card,...(job.avoid?{avoid:job.avoid}:{})},EXTRAS,1700,say,alive);if(!x)return null
+  try{const x=await ask(PLAY,{transcript:data.transcript,card,...(data.correct_technique?{correct_technique:data.correct_technique}:{}),...(job.avoid?{avoid:job.avoid}:{})},EXTRAS,1700,say,alive);if(!x)return null
    const all=(Array.isArray(x.games)?x.games:[]).map(m=>clean({game1:m}).game1).filter(m=>m.name&&m.text.length>50),okay=all.filter(m=>!faults({...g,game1:m,game2:{name:'',text:'',reinforces:''}},said).some(f=>f.where[0]==='game1')),n=okay.length
    const e=clean({easier:x.easier,harder:x.harder,notes:x.notes});Object.assign(g,{easier:e.easier,harder:e.harder,notes:e.notes.slice(0,3)})
    if(n)g.game1=okay[0];if(n>1)g.game2=okay[n-1]}catch(e){}}
