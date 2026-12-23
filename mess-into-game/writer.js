@@ -7,11 +7,11 @@ const CATEGORIES=['MULTI SKILL / Stroke Anatomy, Safety & Speed','PRESCHOOL and 
 
 const RULES=`Read the ENTIRE transcript before you write. A swim instructor talked out a messy idea for a swim game. Turn it into ONE activity card another instructor can read on deck in 30 seconds and run.
 
-STAY TRUE. It is the instructor's game. Keep their theme, moves, equipment, jokes and rules. Fix dictation slips by meaning ("wet kick" is whip kick). Work out the real swim skill under the theme. Do not add equipment, scoring or steps they did not say; anything extra is marked "Optional:". Your own ideas go only in easier, harder, game1 and game2.
+STAY TRUE. It is the instructor's game. Keep their theme, moves, equipment, jokes and rules. Fix dictation slips by meaning ("wet kick" is whip kick). Work out the real swim skill under the theme. If they just say "kick", it is flutter kick. skills_by_level only shows how hard things should be; never swap in a skill from it that they did not describe. Picture each step before you write it: a swimmer in a streamline has empty hands, and equipment appears only at the moment it is used. Do not add equipment, scoring or steps they did not say; anything extra is marked "Optional:". Your own ideas go only in easier, harder, game1 and game2.
 
 FIELDS
 skill: plain words for what swimmers practise, with body position and help level.
-level: who it is for and what they can already do, in one human sentence. Do not stretch it.
+level: who it is for and what they can already do, in one human sentence, such as "Swimmers who can put their face in and push off alone." Never write a program level name like Swimmer 2 or Preschool 3.
 equipment: what to fetch, plus the space (wall, shallow, deep, deck).
 title: short, funny, says what swimmers do. Use the instructor's name for it if they gave one. aka: a nickname they said, or empty.
 point: "Practising X: what happens, in one or two sentences. One short hook sentence."
@@ -21,8 +21,8 @@ demos: every named move, float, animal or shape in the card, with what the body 
 technique_label and technique: name the main technique ("The Launch") and what good looks like, one or two sentences.
 goal_type: "Win Condition" only if there is a real way to win, else "Goal". goal: one sentence. why: one sentence on why it matters.
 notes: 1 to 3 things an instructor would not guess, such as a safety reason or a trick that makes it work.
-easier and harder: change the equipment or the task, never just shorter or longer.
-game1 is playful, game2 is WILDER: a silly story, a surprise role, a ridiculous rule. Each is a real little game made from the same activity in two or three sentences, with a name in capitals. reinforces: a different skill for each, in plain words.
+easier and harder: change the equipment or the task, never the distance, time or speed.
+game1 is playful, game2 is WILDER: a silly story, a surprise role, a ridiculous rule. Each is a real little game made from the same activity in two or three full sentences, with a name in capitals. Never a plain race. reinforces: a different skill for each, in plain words.
 category: the one shelf this belongs on, by what swimmers practise, not the theme.
 emoji: one emoji for the theme.
 
@@ -31,10 +31,19 @@ Everyone is moving. Nobody swims while the rest wait; give waiting swimmers a jo
 Beginners stay within arms' reach and are helped in, out and back to the wall. Ask before touching a swimmer and give a no-touch way.
 Never use tape. Clip or tie to the lane rope, float it on a flutter board, or put it on the deck or wall.
 Kind to animals: no fishing, hunting, catching to eat, selling or killing. Turn it into helping, feeding or finding. Nothing scary.
-No swimming under people or through legs. No breath-holding contests. No blindfolds, nothing across a face, nothing tied to a swimmer. No racing or chasing on the back; on the back one hand reaches first for the wall. No diving in shallow water. No whistles, push-ups or elimination. No races or scoring for beginners unless the instructor said so. The adult never looks away, even as a joke.
+No swimming under people or through legs. No breath-holding contests. No blindfolds, nothing across a face, nothing tied to a swimmer, no tethers or towing each other. No racing or chasing on the back; on the back one hand reaches first for the wall. No diving in shallow water. No whistles, push-ups or elimination. No races or scoring for beginners unless the instructor said so. The adult never looks away, even as a joke.
 Technique: use the approved cues given. Flutter kick from the hips with relaxed feet. Whip kick feet wider than knees. Treading is wide knees and circle feet, never bicycle. Never say pointy toes, windmill arms, cupped hands, zipper drill, frog kick, or lift your head to breathe.
 Match the age: nothing babyish for older swimmers, nothing fiddly for little ones.
 Say swimmer, stomach, Parent and Tot. Canadian spelling, practise as the verb. Plain words, full sentences, no dashes, no markdown. Never write about yourself or name a source.
+
+EXAMPLE of the voice and detail wanted. Never reuse its theme or words.
+point: "Practising back floats: swimmers are sleepy otters who float on their backs until the tide comes in. Nobody can nap like an otter."
+setup: "Swimmers along the wall in pairs. One floats, the other is the tide."
+explanation: "Otters, it is nap time!" / "Watch how I nap." / (Show a back float: ears in, stomach up, arms out.) / "Lie back, ears in, look at the ceiling," / "and nap until you feel the tide." / (The partner makes gentle ripples beside them.) / "Tide's in! Roll over and swim home to the wall." / (Trade jobs.)
+technique: "Ears are in and the stomach is up. The swimmer is calm enough to breathe normally."
+notes: "Ripples stay beside the swimmer, away from the face, so nobody lifts their head."
+easier: "Nap with a noodle under the arms." harder: "Hold a floating toy on the stomach like a clam and keep it dry."
+game2: "OTTER HOTEL: The instructor is a fussy hotel manager who keeps bringing the wrong pillow. Otters float through every silly delivery, then roll over to ring the front desk bell on the wall."
 
 If current_game and change_request are given, make only that change, fix whatever it affects, and return everything else word for word. If avoid is given, write a clearly different take on the same idea.`
 
@@ -64,6 +73,7 @@ const BANNED=[
  [/\bblindfold\w*/i,'Nothing across a face.',1],[/\bwhistles?\b/i,'No whistles. Lifeguards answer to them.',1],[/\bpush-?ups?\b/i,'No push-ups.',1],
  [/\b(?:eliminat\w+|(?:you.re|you are|swimmer is|they are|is) out of the game|last one (?:standing|left))\b/i,'Nobody is eliminated. Everyone keeps moving.',1],
  [/\bpoint(?:y|ed|ing)?\s+(?:your\s+|the\s+)?toes?\b|\bcup(?:ped|ping)?\s+(?:your\s+)?hands?\b|\bwindmill\s+arms?\b|\bzipper drill\b|\bfrog(?:gy)?\s+(?:legs?|kick)\b|\bbicycl\w+\s+(?:legs?|knees?|kick)\b|\blift(?:ing)?\s+(?:your|the)\s+(?:head|chin)\s+to\s+breathe\b/i,'That cue has to be unlearned later. Use relaxed feet, relaxed fingers, or roll to breathe.',1],
+ [/\btether\w*|\btow(?:s|ed|ing)?\s+(?:a|the|your|their|each)\s+(?:swimmer|partner|friend|other)/i,'Nothing ties swimmers together, and nobody tows anybody.',1],
  [/\brac(?:e|es|ing)\b[^.!?]{0,40}\bon (?:your|their|the) backs?\b|\bback crawl rac(?:e|es|ing)\b/i,'No racing on the back.',1]]
 function canadian(t){return t
  .replace(/\b([Pp])racticing\b/g,'$1ractising').replace(/\b([Pp])racticed\b/g,'$1ractised').replace(/\b(to|can|could|will|should|please|let.s|you|we|then|swimmers|they) practice\b/gi,'$1 practise')
@@ -83,7 +93,16 @@ function clean(r){
  g.emoji=(String(r.emoji||'').match(/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*/u)||['🫧'])[0]
  return g}
 // Every sentence is checked alone, so "never pointy toes" is fine and "pointy toes!" is not.
-function faults(g){const out=[]
+const KICKS=/\b(?:whip|eggbeater|egg beater|scissor|dolphin|breaststroke)\b/i
+function faults(g,said){const out=[]
+ if(said!=null){const plainKick=/\bkick/i.test(said)&&!KICKS.test(said),raceOk=/\brac(?:e|es|ing)\b|first (?:one )?to|\bwins?\b/i.test(said)
+  const see=(k,t,i)=>{for(const x of String(t||'').match(/[^.!?]+[.!?]*/g)||[]){const w=i==null?[k]:[k,i]
+   if(plainKick&&KICKS.test(x))out.push({where:w,why:'The instructor only said kick, so it is flutter kick.',text:x.trim()})
+   else if(!raceOk&&/\brac(?:e|es|ing)\b|\bfirst (?:one |swimmer |rocket |team )?to\b[^.!?]*\bwins?\b/i.test(x)&&!no.test(x))out.push({where:w,why:'The instructor did not ask for a race. Make it a silly story or role.',text:x.trim()})}}
+  for(const k of ['skill','point','setup','technique','goal','why','easier','harder'])see(k,g[k]);for(const k of ['explanation','notes'])g[k].forEach((x,i)=>see(k,x,i));g.demos.forEach((d,i)=>see('demos',d.how,i))
+  for(const k of ['game1','game2'])see(k,g[k].name+'. '+g[k].text)}
+ if(/\b(?:swimmer|preschool|adult|parent and tot)\s+[1-6]\b/i.test(g.level))out.push({where:['level'],why:'Describe what they can do. Do not name a program level.',text:'',level:1})
+ for(const k of ['easier','harder'])if(/\b(?:shorter|longer|faster|slower)\b/i.test(g[k]))out.push({where:[k],why:'Change the equipment or the task, not the distance, time or speed.',text:g[k]})
  const look=(v,where)=>{for(const x of String(v||'').match(/[^.!?]+[.!?]*/g)||[])for(const [re,why,neg] of BANNED)if(re.test(x)&&!(neg&&no.test(x)))out.push({where,why,text:x.trim()})}
  for(const k in g){const v=g[k];if(k==='category'||k==='emoji'||k==='warn')continue
   if(Array.isArray(v))v.forEach((x,i)=>look(typeof x==='string'?x:x.move+' '+x.how,[k,i]))
@@ -119,11 +138,12 @@ async function write(job,say,alive){
  if(job.current){data.current_game=job.current;data.change_request=hearFix(job.change)}
  if(job.avoid)data.avoid=job.avoid
  const raw=await ask(data,say,alive);if(!raw)return null
- let g=clean(raw),bad=faults(g)
+ const said=[data.transcript,data.change_request,job.said].filter(Boolean).join(' ')
+ let g=clean(raw),bad=faults(g,said)
  if(bad.length&&alive()){say('Fixing a detail…')
-  try{const r=await post(reqFix(data,g,bad));if(r&&r.data){const g2=clean(r.data),b2=faults(g2);if(b2.length<=bad.length){g=g2;bad=b2}}}catch(e){}}
+  try{const r=await post(reqFix(data,g,bad));if(r&&r.data){const g2=clean(r.data),b2=faults(g2,said);if(b2.length<=bad.length){g=g2;bad=b2}}}catch(e){}}
  const warn=[]
- for(const f of [...bad].reverse()){const [k,i]=f.where;if(i!=null)g[k][i]=null;else if(f.text&&typeof g[k]==='string'&&g[k].replace(f.text,'').trim().length>25)g[k]=g[k].replace(f.text,'').replace(/\s+/g,' ').trim();else if(f.text&&/^(?:easier|harder|game1|game2|why|aka)$/.test(k))g[k]=/^game/.test(k)?{name:'',text:'',reinforces:''}:'';else if(!warn.includes(f.why))warn.push(f.why)}
+ for(const f of [...bad].reverse()){const [k,i]=f.where;if(f.level)g.level=g.level.replace(/\b(?:swimmer|preschool|adult|parent and tot)\s+[1-6]\b(?:\s+swimmers)?[,:]?\s*/i,'Swimmers who ').replace(/who\s+(?:who|that)\b/,'who');else if(i!=null)g[k][i]=null;else if(f.text&&typeof g[k]==='string'&&g[k].replace(f.text,'').trim().length>25)g[k]=g[k].replace(f.text,'').replace(/\s+/g,' ').trim();else if(f.text&&/^(?:easier|harder|game1|game2|why|aka)$/.test(k))g[k]=/^game/.test(k)?{name:'',text:'',reinforces:''}:'';else if(!warn.includes(f.why))warn.push(f.why)}
  for(const k of ['explanation','notes','demos'])g[k]=g[k].filter(Boolean)
  g.warn=warn;return g}
 function reqFix(data,g,bad){return {request:{model:'openai/gpt-oss-20b',messages:[{role:'system',content:RULES},{role:'user',content:JSON.stringify({transcript:data.transcript,current_game:g,change_request:'Fix only these: '+bad.slice(0,6).map(f=>(f.text?'"'+f.text+'" ':'')+f.why).join(' | ')})}],temperature:.2,reasoning_effort:'low',max_completion_tokens:3000,response_format:{type:'json_schema',json_schema:{name:'swimgame',strict:true,schema:SCHEMA}}}}}
