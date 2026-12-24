@@ -43,7 +43,7 @@ const WORLDS=[
  [/\bpirates?\b|\btreasure\b|\bplank\b|\bparrot/i,'pirates','a pirate captain who has lost the map again','the treasure map that keeps wandering off','parrot','the pirate ship'],
  [/\brockets?\b|\bspace\w*\b|\bastronauts?\b|\baliens?\b|\bplanets?\b|\bmoon\b|\bblast/i,'astronauts','mission control, who spilled juice on the buttons','a rocket that only flies sideways','moon','the rocket'],
  [/\bpenguins?\b|\bicebergs?\b|\bpolar\b|\bantarctic\w*|\bseals?\b/i,'penguins','a very fancy penguin who hates cold feet','the iceberg hotel that has run out of ice','iceberg','the snow machine'],
- [/\bchefs?\b|\brestaurant\b|\bwaiters?\b|\bpizza\b|\bcook\w*|\bbak(?:e|ing|ery)\b|\bsoup\b|\bkitchen\b|\bcookies?\b|\bpancakes?\b/i,'kitchen helpers','a chef who tastes everything and hates all of it','a soup that will not stop growing','spicy','the giant mixer'],
+ [/\bchefs?\b|\brestaurant\b|\bwaiters?\b|\bpizza\b|\bcook\w*|\bbak(?:e|ing|ery)\b|\bsoup\b|\bkitchen\b|\bcookies?\b/i,'kitchen helpers','a chef who tastes everything and hates all of it','a soup that will not stop growing','spicy','the giant mixer'],
  [/\bmermaids?\b|\bmermen\b|\bmerfolk\b|\bneptune\b|\bocean\b|\bunder the sea\b|\bcoral\b/i,'merfolk','the ruler of the sea, who has misplaced the crown','a coral palace that is much too noisy','seaweed','the wave machine'],
  [/\bsuperhero\w*|\bheroes?\b|\bvillains?\b|\bcape\b/i,'superheroes','the mayor, who panics about everything','a city where all the ice cream is floating away','emergency','the hero signal'],
  [/\bprincess\w*|\bprinces?\b|\bknights?\b|\bcastle\b|\bkings?\b|\bqueens?\b|\broyal\w*|\bdragons?\b/i,'royal helpers','a very fussy monarch on a tiny throne','a castle with a sneezing dragon','tea','the drawbridge'],
