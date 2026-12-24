@@ -44,7 +44,7 @@ function facts(note,levels){
  const none=/\bno (?:equipment|gear|toys|props|noodles or boards)\b|\bwithout (?:any )?(?:equipment|gear)\b|\bnothing to use\b/.test(t)
  if(!none){const yes=W.ruledOut?W.ruledOut(said):said;for(const q of POOL.gearIn(yes)){const m=new RegExp('\\b(\\d{1,2}|a|an) '+ADJ+'(?:float(?:ing)? |flutter |kick ?|sinking |dive |pool |beach )?(?:'+q.re.source+')','i').exec(digits(yes));F.gear.push({name:q.name,re:q.re,count:m?(+m[1]||0):0})}
   const b=W.brought(said);if(b&&!F.gear.length)F.gear.push({name:b,re:new RegExp('\\b'+b.split(' ').pop().replace(/s$/,''),'i'),count:0})}
- F.noGear=none
+ F.noGear=none;F.open=W.openOf?W.openOf(said):null
  F.skills0=W.skillsIn(said)
  // in one place, unless the note says they go somewhere
  F.still=!TRAVEL.test(t.replace(/\bswimmers?\b/g,''))&&(F.hold||/\bstand(?:ing)?\b|\bchest.deep\b|\btread|\bfloat|\bstationary\b|\bon the spot\b|\bin (?:one|1) (?:place|spot)\b|\bhold\w* the wall\b/.test(t))
@@ -76,6 +76,7 @@ function told(F){const o=[],G=F.groups
  if(F.pairs&&!F.tot)o.push('They work in '+say(F.pairs)+' pairs.')
  o.push(F.noShallow||F.deep?'The water is deep. Nobody can stand, so nobody stands, walks or puts a little one down.':F.stand?'The water is shallow enough to stand.':'The depth was not said, so nobody is told to stand or walk.')
  o.push(F.gear.length?'Equipment: '+F.gear.map(q=>(q.count?say(q.count)+' ':'')+q.name).join(', ')+', and nothing else.':'Equipment: none. No boards, noodles, toys or anything else on any part of the card.')
+ {const O=F.open;if(O)o.push('The '+O.full+' pick the skill, like rolling dice: one swimmer '+(O.how==='open'?'opens':'picks')+' one, the instructor reads it out loud, and everyone does that skill. Then a different swimmer '+(O.how==='open'?'opens':'picks')+' the next one.')}
  for(const q of F.gear)if(q.count&&F.count&&q.count<F.count)o.push('Only '+say(q.count)+' of the '+say(F.count)+' can have '+q.name+' at once. The other '+say(F.count-q.count)+' do the same skill at the same time without. Say exactly who passes to whom, and where, so that after '+say(Math.ceil(F.count/q.count))+' trips everyone has had a turn.')
  if(F.hold)o.push((F.bothHands?'Both hands stay':'A hand stays')+' on the wall in every step. Nobody ever lets go, travels or pushes off.')
  if(F.still&&!F.hold)o.push('Swimmers stay in one place. Nobody swims, travels or goes to a wall as part of the job.')
