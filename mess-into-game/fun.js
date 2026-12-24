@@ -127,6 +127,21 @@ const heard=t=>FUN.filter(f=>f.re.test(t))
 const rule=k=>FUN.find(f=>f.key===k)
 const a=s=>s.replace(/^the /,''),cap=s=>s.replace(/^./,c=>c.toUpperCase())
 // What kind of skill it is, so a game is only used where it works.
+// A fixed start, middle and finish for every skill, so a card always plays the same clear way.
+const FRAME={
+ travel:{start:'hold the wall with one hand',go:'{do} to the far wall',finish:'Touch the far wall and hold it.',again:'Turn around. Same thing back home.'},
+ under:{start:'hold the wall',go:'{do}',finish:'Come up and hold the wall.',again:'Take a breath. We go again.'},
+ still:{start:'hold the wall with one hand',go:'let go and {do}',finish:'Reach for the wall and hold it.',again:'Shake it out. We go again.'},
+ entry:{start:'stand at the edge with your toes over',go:'{do}',finish:'Swim back to the wall and hold it.',again:'Climb out and line up along the edge.'},
+ talk:{start:'hold the wall',go:'{do}',finish:'Come back to the wall.',again:'We go again.'},
+ 'Picking up from the bottom':{go:'go under, grab your ring and come up',finish:'Hold your ring up high at the wall.',again:'Drop your ring back in beside the wall, and hold the wall.',setup:'One sinking ring for each swimmer lies on the bottom, right in front of them.',goal:'Every swimmer comes up with a ring.'},
+ Floats:{start:'hold the wall with both hands',go:'lie back with your ears in, and let your legs come up',does:'Everyone floats for three slow breaths.',finish:'After three slow breaths, bring your knees up and hold the wall.',again:'Stand tall or hold the wall. We go again.',goal:'Everyone floats for three slow breaths with the ears in, and gets back to the wall.'},
+ 'Rolling over':{start:'hold the wall',go:'lie on your front with your face in, roll over onto your back like a log, and float',finish:'Ears in, stomach up. Then reach for the wall.',again:'Next time, roll the other way.',goal:'Everyone rolls from front to back and finishes in a calm back float.'},
+ 'Treading water':{go:'let go and tread with wide knees',does:'Everyone treads for about fifteen seconds.',finish:'Grab the wall and take a breath.',again:'We go again.'},
+ 'Flutter kick':{again:'Turn around. This time, kick home.'},
+ Dives:{start:'stand at the edge in the deep end, toes curled over'},
+ 'Jump entries':{start:'stand at the edge with your toes over'}}
+const frame=n=>({...FRAME[kindOf(n)],...(FRAME[n]||{})})
 const KIND={still:['Floats','Treading water','Eggbeater','Sculling','Artistic swimming','Body position','Stroke stages','Water fitness'],under:['Bubbles and going under','Picking up from the bottom','Handstands','Somersaults','Underwater swim','Surface dives'],entry:['Jump entries','Sideways entry','Forward roll entry','Dives','Stride entry','Compact jump'],talk:['Rescue skills','Water safety','Listening and names','Ball skills']}
 const kindOf=n=>Object.keys(KIND).find(k=>KIND[k].includes(n))||'travel'
 // Finished little games made only from rules: what makes it fun, one pretend world, one real skill. Each says which kinds of skill it suits.
@@ -135,9 +150,9 @@ const BUILD=[
  {has:['team','sound'],make:(w,d)=>['POWER FOR '+w.machine.toUpperCase(),`${cap(w.machine)} has broken down, and only ${w.cast} can power it. They all ${d[0]} at the same time, while the instructor makes the engine noises. When ${d[1]}, it purrs. When things get wobbly, it coughs and sputters, and the instructor begs for more power.`]},
  {has:['boss','grow'],not:['entry'],make:(w,d)=>['NEVER GOOD ENOUGH',`The instructor is ${w.boss}. All the ${a(w.cast)} ${d[0]} together, and the instructor sighs, “No, no, sneakier!” Next it has to be fancier, then more like a robot. The instructor only claps when ${d[1]}, and then asks for something even stranger.`]},
  {has:['wrong','role'],not:['entry'],make:(w,d)=>['THE WORST ONE EVER',`The instructor is the newest and worst of the ${a(w.cast)}, and shows the skill hilariously badly. Swimmers call out what went wrong, then all ${d[0]} to show how it is really done. The instructor learns one thing each time, but only when ${d[1]}.`]},
- {has:['guess','role'],make:(w,d)=>['WHO ARE YOU SUPPOSED TO BE?',`Each swimmer secretly picks somebody from the story of ${w.trouble}. They all ${d[0]} as that character at the same time, and the instructor makes terrible guesses about who is who. It only counts when ${d[1]}.`]},
+ {has:['guess','role'],not:['entry'],make:(w,d)=>['WHO ARE YOU SUPPOSED TO BE?',`Each swimmer secretly picks somebody from the story of ${w.trouble}. They all ${d[0]} as that character at the same time, and the instructor makes terrible guesses about who is who. It only counts when ${d[1]}.`]},
  {has:['chance','lead'],not:['entry'],make:(w,d)=>['PICK A NUMBER',`Swimmers call out a number from one to four, but only the instructor knows what it means: sneaky, royal, robot or rock star. All the ${a(w.cast)} ${d[0]} that way together. After one round of each, swimmers invent what the numbers mean, and the instructor has to copy.`]},
- {has:['literal','lead'],make:(w,d)=>['THE ROBOT DOES WHAT YOU SAY',`The instructor is a brand new robot that obeys every word exactly. Swimmers tell it how to do the skill, and it gets everything hilariously wrong until the words are clear. Then everyone shows the robot, and they all ${d[0]} the way they described. The robot beeps happily when ${d[1]}.`]},
+ {has:['literal','lead'],not:['entry'],make:(w,d)=>['THE ROBOT DOES WHAT YOU SAY',`The instructor is a brand new robot that obeys every word exactly. Swimmers tell it how to do the skill, and it gets everything hilariously wrong until the words are clear. Then everyone shows the robot, and they all ${d[0]} the way they described. The robot beeps happily when ${d[1]}.`]},
  {has:['few','guess'],not:['entry'],make:(w,d)=>['THREE WORDS ONLY',`The instructor is ${w.boss}, and has only three words left today, such as “sneaky, giant, ${w.word}.” Everyone has to work out what that means and ${d[0]} that way, all at once. Then swimmers choose three words, and the instructor has to do it.`]},
  {has:['straight','role'],not:['under'],make:(w,d)=>['THE VERY SERIOUS CLUB',`Swimmers are the most serious ${a(w.cast)} in the world. They keep a perfectly straight face while they all ${d[0]}, and the instructor tells terrible jokes about ${w.trouble}. If anybody giggles, the whole club bows, says “How embarrassing,” and starts again.`]},
  {has:['bet','own'],not:['entry','talk','under'],make:(w,d)=>['PLACE YOUR BETS',`The instructor is a very loud game show host. Swimmers show a number on their fingers: how many slow counts will it take, or how long can they keep it tidy? Then they all ${d[0]}, counting their own. The closest guess earns a ridiculous pretend prize, and it only counts when ${d[1]}.`]},
@@ -167,5 +182,5 @@ function build(name,text,little,recent,rand){const d=DO[name];if(!d)return [];co
   .map(({b},i)=>{const [n,t]=b.make(worlds[(i+Math.floor(r()*worlds.length))%worlds.length],d);return {name:n,text:t,has:b.has,reinforces:REINFORCES[b.has[0]]}})}
 // How much of a game is there. Someone to be, something the instructor does, something said out loud, a surprise, and the real skill.
 function score(t,skillRe){let n=heard(t).length;if(/\binstructor\b/i.test(t))n+=2;if(/["“][^"”]{2,}["”]/.test(t))n+=1;if(/\b(?:every time|each time|suddenly|until|when|but)\b/i.test(t))n+=1;if(skillRe&&skillRe.some(r=>r.test(t)))n+=2;return n}
-return {FUN,WORLDS,MORE,DO,REINFORCES,inText,worldsIn,heard,rule,pick,build,kindOf,BUILD,score}
+return {FRAME,frame,FUN,WORLDS,MORE,DO,REINFORCES,inText,worldsIn,heard,rule,pick,build,kindOf,BUILD,score}
 })()
