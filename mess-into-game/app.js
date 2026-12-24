@@ -1,7 +1,7 @@
 // Turn My Mess Into a Swim Game: the page. Looks, bubbles and mini games match the sandwich page.
 ;(function(){
 'use strict'
-const VERSION=17
+const VERSION=18
 const $=id=>document.getElementById(id),notes=$('notes'),EMO=window.Emoji3D?Emoji3D.FONT:'sans-serif'
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 const store=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v))}catch(e){}}
@@ -193,7 +193,7 @@ $('print').onclick=$('pdf').onclick=e=>{toast(e.currentTarget.id==='pdf'?'Pick â
 /* ---------- bubbles in the background, with ideas on them ---------- */
 let bub=null,freeLevel=''
 try{bub=window.bub=Bubbles.create($('bubbles'),{background:false,sound:true,volume:.2,maxBubbles:30,tapToPop:false});bub.warm(20)
- addEventListener('pointerdown',e=>{const t=e.target;if(t.closest&&t.closest('button,a,input,textarea,.panel,#gameBar,#beatWrap,#toast,[contenteditable]'))return;bub.unlockAudio();popped(bub.popAt(e.clientX,e.clientY))})}catch(e){}
+ addEventListener('pointerdown',e=>{const t=e.target;if(t.closest&&!t.closest('#loading')&&t.closest('button,a,input,textarea,.panel,#gameBar,#beatWrap,#toast,[contenteditable]'))return;bub.unlockAudio();popped(bub.popAt(e.clientX,e.clientY))})}catch(e){}
 const levelsOf=k=>{if(k.levels)return k.levels;for(const t of [k.notes,...(k.changes||[])].reverse()){const l=Writer.levelsFor(t);if(l.length)return l}return []}
 function ideaLevels(){let o=Writer.levelsFor(notes.value);if(!o.length&&cur)o=levelsOf(cur);if(!o.length&&gameOn&&freeLevel)o=[freeLevel];return o}
 let turn=0
