@@ -10,3 +10,6 @@ A swim instructor talks out a messy game idea, and the page turns it into one re
 - `ideas.js`, `tune.js` and `nunito.woff` are built from the sandwich page. The bubbles, the octopus and Stroke Beat load from `../sandwich/`.
 - The page holds no keys.
 - For each release, raise the number in `version.txt`, `VERSION` in `app.js` and the `?v=` marks in `index.html`.
+
+
+This is Version 1 of two that are being compared. It keeps the cards of update 76. `guard.js` adds the later safety rules without changing how the cards read. The other one is in `../mess-into-game-2/`.

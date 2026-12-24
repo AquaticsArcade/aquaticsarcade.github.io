@@ -1,0 +1,113 @@
+<!doctype html><html lang=en-CA><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Version 2: Turn My Mess Into a Swim Game</title>
+<meta name=description content="Say your swim game idea out loud, messy is fine, and get a ready-to-teach game card.">
+<style>
+@font-face{font-family:N;src:url(nunito.woff)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#053162;color:#fff;font:16px N,Arial,sans-serif;min-height:100svh}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;border-radius:22px;padding:9px 15px;background:#00356985;transition:transform .15s,background .15s}
+button:hover{transform:translateY(-2px)}button:active{transform:translateY(2px)}button:disabled{opacity:.5;cursor:default;transform:none}
+button:focus-visible,[contenteditable]:focus-visible{outline:3px solid #ffe27b}p{margin:0}
+/* the water */
+#sea{position:fixed;inset:0;overflow:hidden;z-index:-2;background:radial-gradient(ellipse at 50% -18%,#45e1ed88,transparent 55%),linear-gradient(#098fbe,#0864a3 39%,#034481 70%,#032752)}
+#sea:before{content:'';position:absolute;inset:0;background:repeating-conic-gradient(from 130deg at 52% -30%,#b4ffff09 1deg,transparent 6deg 10deg,#caffff10 12deg 14deg,transparent 17deg 26deg);-webkit-mask-image:linear-gradient(black,transparent 80%);mask-image:linear-gradient(black,transparent 80%)}
+#bubbles{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:block}
+#ideaLayer{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#ideaLayer div{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;line-height:1.08;color:#fff;text-shadow:0 1px 3px #023a5c,0 0 8px #023a5c;will-change:transform}
+/* top of the page */
+main{width:min(684px,94%);margin:0 auto;padding:12px 0 24px;text-align:center;transition:opacity .35s}
+.badge{display:inline-block;width:46px;font:31px/46px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;background:linear-gradient(#c6faff,#21bbeb);border-radius:50%;transform:rotate(-9deg)}
+h1{font-size:clamp(25px,6.8vw,36px);line-height:1.06;letter-spacing:-.8px;margin:4px 0;font-weight:1000;text-shadow:0 2px 3px #044678}
+.sub{font:16px Arial,sans-serif;color:#d2faff}#status{font-size:14px;margin-top:8px;min-height:1.3em}
+#mic{display:grid;place-items:center;width:62px;height:62px;margin:5px auto 11px;padding:0;font-size:28px;border-radius:50%;border:4px solid #ffded3;background:linear-gradient(#ff947e,#ff5257);box-shadow:inset 0 3px #fff5,0 5px #bc3945,0 8px 14px #02326580,0 0 0 12px #89eaff2e,0 0 0 13px #b6faff59}
+#mic.on{font-size:0}#mic.on:after{content:'';width:24px;height:24px;background:#fff;border-radius:6px}
+.panel{margin-top:14px;border-radius:20px;background:linear-gradient(#043b72dc,#032c5be8);box-shadow:0 12px 34px #00244855,inset 0 1px #fff2;padding:12px 16px 15px;border:1px solid #8bdaff50;text-align:left}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cap{font-size:13px;letter-spacing:1.2px;text-transform:uppercase;color:#bceaff}.plain{padding:3px 5px;background:none;font-size:14px;color:#d0f2ff}
+textarea{width:100%;resize:vertical;background:#f7fcff;color:#123f61;border:2px solid #95e6ff;border-radius:15px;padding:10px 12px;margin:6px 0;display:block;line-height:1.35;font:16px Arial,sans-serif;color-scheme:light}
+textarea::placeholder{color:#55758d}textarea:focus{outline:3px solid #6deaff55}#notes{min-height:210px;max-height:60vh}
+.yellow{background:linear-gradient(#ffe88d,#ffcc42);border:2px solid #fff0af;color:#10395d;box-shadow:0 5px #d99423,inset 0 -2px #f8af33;font-size:18px;font-weight:900;padding:10px;border-radius:15px}.yellow:hover{filter:brightness(1.05)}
+#make{width:100%;margin-bottom:6px}#warn{color:#ffe694;margin-top:8px}#warn:empty{display:none}#captured{margin:8px 2px 0;color:#b9ffd0;font-weight:700;font-size:14px}
+#playRow{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:8px}
+#playRow button{display:flex;align-items:center;gap:7px;font-weight:800;font-size:13px;border-radius:12px;padding:5px 12px}
+#playBeat{background:linear-gradient(#8a5cff,#5b2fd6);box-shadow:0 3px 0 #3a1a99}
+#playPop{color:#06304f;background:linear-gradient(#fff6c9,#ffd76a);box-shadow:0 3px 0 #c99a1e;padding-left:6px!important}
+#playPop i{width:26px;height:26px;border-radius:50%;flex:none;background:radial-gradient(circle at 32% 28%,#fff 0 9%,#ffffff00 20%),radial-gradient(circle at 68% 74%,#ffffffb0 0 5%,#ffffff00 14%),conic-gradient(from 200deg,#ff9be8,#9bd6ff,#a8ffd8,#fff3a0,#ffb0c8,#b8a8ff,#ff9be8);box-shadow:inset 0 0 0 2px #ffffffc0,inset 0 0 9px #ffffffd0,0 0 0 1px #5aa9d6}
+/* saved games */
+#saved{display:flex;flex-wrap:wrap;gap:10px 14px;justify-content:center;margin:12px 0 4px}#saved:empty{display:none}
+#saved .tile{position:relative;width:88px}#saved .open{display:block;width:88px;padding:0;background:none;font-weight:800;font-size:12px;line-height:1.15;overflow-wrap:anywhere}
+#saved .mini{display:grid;place-items:center;width:58px;height:74px;margin:0 auto 4px;background:#fff;border-radius:4px;font-size:30px;box-shadow:0 2px 6px #00244877}#saved .cur .mini{outline:3px solid #ffb929}
+#saved .bin{position:absolute;right:4px;top:54px;width:26px;height:26px;padding:0;border-radius:50%;font-size:13px;background:#5f7485;border:2px solid #e3ecf2}
+/* the result */
+#results{background:linear-gradient(#043b72c4,#032c5bcc);padding:10px 12px;scroll-margin-top:6px}
+.tools{display:flex;align-items:center;gap:7px;margin-bottom:8px}.tools .gap{flex:1}
+.tools button{height:36px;font-size:13px;font-weight:700;padding:0 12px;background:#0d78b3;box-shadow:0 2px #064a73}
+.tools .round{width:36px;padding:0;border-radius:50%;display:grid;place-items:center}
+.round svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+#again{background:linear-gradient(#7fdc8a,#2fae4e);box-shadow:0 2px #1f7d38}#fix{background:linear-gradient(#ff947e,#ff5257);box-shadow:0 2px #bd3643}#bin{background:linear-gradient(#8fa3b3,#5f7485);box-shadow:0 2px #44576a}
+#listen[aria-pressed=true]{background:linear-gradient(#fff6c9,#ffd76a);color:#06304f}
+#card,#printCard{position:relative;background:#fff;color:#000;font:11pt/1.15 Arial,sans-serif;text-align:left;overflow:hidden}
+#card{border-radius:6px;padding:16px 16px 20px}#card h2,#printCard h2{font:bold 13pt/1.15 Arial,sans-serif;margin:0;padding:0}
+#card p,#printCard p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;position:relative}#card .li,#printCard .li{padding-left:.25in}.li:before{content:'●';position:absolute;left:.07in;font-size:.6em;line-height:2}
+#card .gapline,#printCard .gapline{height:.62em}#card [contenteditable]{border-radius:3px}#card [contenteditable]:hover{background:#e9f8ff}#card [contenteditable]:focus{background:#fff8d8;outline:none}
+.frame{position:absolute;left:0;top:0;pointer-events:none;line-height:1}.frame span{position:absolute;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+#card.framed{padding:40px 42px 44px}#printCard.framed{padding:.4in .42in}
+
+select{font:bold 14px Arial,sans-serif;color:#0b3f63;background:#f7fcff;border:2px solid #95e6ff;border-radius:11px;padding:6px 8px;color-scheme:light;cursor:pointer}
+.who{font:14px/1.32 Arial,sans-serif;text-align:left}.who p{margin:3px 0 0!important}.whoTop{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}.whoTop b{font-size:17px;flex:1;min-width:150px}
+#who .who{background:#c9effb;color:#0b3f63;border-radius:12px;padding:8px 11px;margin-bottom:8px}#who .tip{background:#ffe58a;color:#4d3a00;border-radius:8px;padding:5px 8px;margin-top:6px!important}#who select{padding:4px 6px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{font-size:13px;font-weight:700;border-radius:12px;padding:5px 10px;background:#0d78b3}.chips button[aria-pressed=true]{background:#ffd76a;color:#06304f}
+#card .reading{background:#ffe58a}
+.pics{float:right;width:78px;height:50px}.pics.low{float:none;width:auto;height:34px}.pics span{position:absolute;opacity:.32;font-size:34px;line-height:1;pointer-events:none;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+#heads{display:flex;gap:9px;align-items:flex-start;background:#ffe58a;color:#4d3a00;border-radius:12px;padding:8px 11px;margin-bottom:8px;font:14px/1.3 Arial,sans-serif}#heads b{flex:none;font-size:20px;line-height:1;animation:bob 2.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}
+#picks{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}#picks button{background:#fff;color:#0d5d8c;border-radius:12px;font-size:20px;line-height:1.2;padding:4px 9px;box-shadow:0 2px #9cc9dd;border:2px solid transparent}#picks button[aria-pressed=true]{background:#ffda60;box-shadow:0 2px #e29520}#picks .words{font:bold 13px Arial,sans-serif}
+#export{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}#export button{font-size:13px;font-weight:700;padding:8px 12px;background:#0d78b3;box-shadow:0 2px #064a73}
+#fixPanel,#original{background:#c9effb;color:#0b3f63;border-radius:12px;padding:8px 10px;margin-bottom:8px}#fixText{min-height:62px}#fixPanel button{background:#0d78b3;color:#fff;font-size:14px;padding:7px 14px}#fixPanel button.no{background:#fff;color:#0d5d8c}#fixMsg{flex:1;font:14px/1.25 Arial,sans-serif}
+#original{white-space:pre-wrap;font:14px/1.35 Arial,sans-serif;max-height:14em;overflow:auto}
+/* still writing: a window through to the water, with the octopus writing on it */
+#loading{position:relative;height:230px;touch-action:manipulation;cursor:pointer;overflow:hidden;border-radius:6px;outline:2px dashed #ffffffd0;background:linear-gradient(#0a77ad,#044a88)}
+#loading canvas{position:absolute;inset:0;width:100%;height:100%}#loadMsg{position:absolute;left:8px;right:8px;bottom:8px;text-align:center;font-weight:800;font-size:14px;z-index:2}#loadMsg span{display:inline-block;background:#06457ae0;border-radius:9px;padding:4px 10px;max-width:100%}
+/* mini games */
+#gameBar{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);width:max-content;max-width:min(94vw,560px);background:#06304f;border:2px solid #ffd76a;border-radius:14px;padding:9px 14px;font-weight:700;font-size:15px;text-align:center;z-index:49;box-shadow:0 6px 20px #00182c99;display:none;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+#gameBar.on{display:flex}#gameBar button{font-weight:800;font-size:14px;border-radius:10px;padding:6px 14px;background:#ffd76a;color:#06304f}#gameBar .no{background:#ffffff22;color:#fff}#gameBar .beat{background:#8a5cff;color:#fff}
+body.gaming main{opacity:.08;pointer-events:none}
+.spin{width:18px;height:18px;border-radius:50%;border:3px solid #ffffff55;border-top-color:#ffd76a;animation:gspin 1s linear infinite;flex:none}@keyframes gspin{to{transform:rotate(360deg)}}
+#beatWrap{position:fixed;inset:0;z-index:80;display:none}#beatWrap.on{display:block}#beatWrap iframe{position:absolute;left:0;top:36px;width:100%;height:calc(100% - 36px);border:0}
+#beatTop{position:absolute;left:0;right:0;top:0;height:36px;z-index:2;display:flex;align-items:center;gap:8px;background:#06304f;border-bottom:2px solid #ffd76a;padding:3px 8px 3px 12px;font-weight:700;font-size:13px}#beatClose{font-weight:800;padding:4px 12px;margin-left:auto;background:#ffd76a;color:#06304f}
+#beatDone{position:absolute;left:50%;top:96px;z-index:3;transform:translateX(-50%) scale(.2);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.2,1.6,.4,1),opacity .25s;display:flex;flex-direction:column;align-items:center;font-weight:900;font-size:15px;text-shadow:0 2px 6px #023a5c,0 0 2px #023a5c}#beatDone.on{transform:translateX(-50%) scale(1);opacity:1;pointer-events:auto;cursor:pointer}#beatDone canvas{width:100px;height:92px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:max-content;max-width:min(92vw,520px);background:#06304f;border:2px solid #80e1f6;border-radius:14px;padding:10px 16px;font-weight:700;font-size:15px;text-align:center;z-index:90;box-shadow:0 6px 20px #00182c99;display:none}#toast.on{display:block}#toast button{margin-left:8px;background:#ffd257;border-radius:9px;padding:5px 10px;font-weight:800;color:#12324d}
+#foot{font-size:12px;color:#c2e9ff;opacity:.85;margin-top:14px;line-height:1.6}#printCard{display:none}
+@media(max-width:480px){.panel{padding:11px 11px 13px}#results{padding:8px}#card{padding:12px 11px 16px}#card.framed{padding:30px 28px 34px}.tools{gap:5px}.tools button:not(.round){padding:0 9px;font-size:12px}h1{font-size:28px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@page{size:letter portrait;margin:.2in}
+@media print{html,body{background:#fff!important;min-height:0}body>*:not(#printCard){display:none!important}#printCard{display:block;width:8.1in;height:10.55in;print-color-adjust:exact;-webkit-print-color-adjust:exact}#printCard.long{height:auto;overflow:visible}}
+</style></head><body>
+<div id=sea aria-hidden=true></div><canvas id=bubbles aria-hidden=true></canvas><div id=ideaLayer aria-hidden=true></div>
+<main>
+<div class=badge aria-hidden=true>🐠</div><h1>Turn My Mess Into a Swim Game</h1><p id=which style="display:inline-block;margin:4px auto 6px;padding:3px 16px;border-radius:99px;font-weight:900;font-size:17px;background:#ff9ccf;color:#4a0f33">Version 2</p><p class=sub>Say it messy. We’ll turn it into something teachable.</p>
+<p id=status role=status>Tap the microphone and start talking.</p>
+<button id=mic aria-label="Start or stop talking">🎤</button>
+<div class=panel><div class=row><label for=notes class=cap>Your messy game idea</label><button id=example class=plain>Try an example</button></div>
+<textarea id=notes placeholder="Tell me anything, even if it’s messy.&#10;&#10;“Swimmers pretend they’re rockets and kick from the wall to me. Maybe we could make them blast off…”&#10;&#10;Just say it. We’ll work out the rest."></textarea>
+<button id=make class=yellow>🫧 Turn my mess into a swim game</button>
+<div id=playRow><button id=playBeat>🎵 Play Stroke Beat</button><button id=playPop><i aria-hidden=true></i>Play Bubble Pop</button></div>
+<p id=captured role=status hidden></p><p id=warn role=alert></p></div>
+<div id=saved></div>
+<section id=results class=panel hidden aria-label="Your swim game">
+<div id=loading hidden><canvas id=windowC aria-hidden=true></canvas><canvas id=octo aria-hidden=true></canvas><div id=loadMsg role=status><span></span></div></div>
+<div id=done>
+<div class=tools><button id=again class=round title="Try again" aria-label="Try this game again"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6M20 4v7h-7"/></svg></button><button id=fix class=round title="Edit by voice" aria-label="Edit by voice"><svg viewBox="0 0 24 24"><rect x=9 y=3 width=6 height=11 rx=3 fill=currentColor /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><button id=bin class=round title="Delete" aria-label="Delete this game"><svg viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7"/></svg></button><span class=gap></span><button id=listen aria-pressed=false>🔊 Listen</button><button id=viewOriginal aria-expanded=false>View original text</button></div>
+<div id=fixPanel hidden><textarea id=fixText aria-label="What to change" placeholder="Say what to change. “Make it for Swimmer 5.” “We only have noodles.” “Call it Rocket Launch.”"></textarea><div class=row><span id=fixMsg role=status></span><button id=fixGo>Apply</button><button id=fixNo class=no>Cancel</button></div></div>
+<div id=original hidden></div>
+<div id=heads hidden><b aria-hidden=true>⚠️</b><span></span></div>
+<div id=who></div>
+<div id=card></div>
+<div id=picks aria-label="Decorate the card"></div>
+<div id=export><button id=copy>Copy</button><button id=print>Print</button><button id=pdf>Save PDF</button><button id=email>Email</button></div>
+</div></section>
+<p id=foot><span id=version></span><br>Send feedback to Coach Kay</p>
+</main>
+<div id=gameBar role=status><span class=spin aria-hidden=true></span><span id=gameMsg></span><button id=gameYes>Bubble Pop</button><button id=gameBeat class=beat>Stroke Beat</button><button id=gameNo class=no>No</button><button id=gameSnd class=no aria-label="Music on or off"></button></div>
+<div id=beatWrap><div id=beatTop role=status><span class=spin aria-hidden=true></span><span id=beatMsg></span><button id=beatClose>Back to my game</button></div><div id=beatDone><canvas width=260 height=240></canvas><span>Your game is ready</span></div></div>
+<div id=toast role=status></div><div id=printCard aria-hidden=true></div>
+<script src="../sandwich/bubbles.js?v=1"></script><script src="../sandwich/emoji3d.js?v=1"></script><script src="ideas.js?v=96"></script><script src="tune.js?v=96"></script><script src="levels.js?v=96"></script><script src="fun.js?v=96"></script><script src="pool.js?v=96"></script><script src="writer.js?v=96"></script><script src="scene.js?v=96"></script><script src="app.js?v=96"></script>
+</body></html>
