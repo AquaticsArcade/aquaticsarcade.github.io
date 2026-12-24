@@ -60,7 +60,7 @@ const WORLDS=[
  [/\bbirthdays?\b|\bpart(?:y|ies)\b|\bcakes?\b|\bballoons?\b/i,'party guests','a party planner who is planning far too much','a cake that is taller than the lifeguard chair','surprise','the bubble machine'],
  [/\bjungle\b|\bmonkeys?\b|\bcrocodiles?\b|\bsafari\b|\bzoo\b|\blions?\b|\belephants?\b/i,'zoo animals','a zookeeper who mixes up every animal','a monkey who has the keys to everything','banana','the zoo train'],
  [/\bfrogs?\b|\bducks?\b|\bturtles?\b|\botters?\b|\bbeavers?\b|\bpond\b|\bswamp\b/i,'pond animals','a grumpy old frog who wants some quiet','a pond party that is getting out of hand','ribbit','the lily pad'],
- [/\bsharks?\b|\bdolphins?\b|\bfish(?:es|ies)?\b|\bwhales?\b|\bocto\w*|\bcrabs?\b|\bjelly ?fish\b|\bstarfish\b/i,'sea creatures','an octopus with eight jobs and no time','a whale who sings the same song all day','splash','the bubble engine'],
+ [/\bsharks?\b|\bdolphins?\b(?! ?kick)|\bfish(?:es|ies)?\b|\bwhales?\b|\bocto\w*|\bcrabs?\b|\bjelly ?fish\b|\bstarfish\b/i,'sea creatures','an octopus with eight jobs and no time','a whale who sings the same song all day','splash','the bubble engine'],
  [/\bmail\b|\bletters?\b|\bparcels?\b|\bpackages?\b|\bdeliver\w*|\bpost office\b/i,'letter carriers','a post office boss who stamps everything, even the snacks','a parcel that keeps giggling','fragile','the sorting machine'],
  [/\bspa\b|\bhotel\b|\bhair\b|\bsalon\b|\bshop\w*|\bstore\b|\bcustomers?\b|\bmanager\b/i,'the staff','the pickiest customer in the world','a hotel where every pillow is made of jelly','refund','the elevator'],
  [/\bconcert\b|\bband\b|\brock ?stars?\b|\borchestra\b|\bdanc\w*|\bdisco\b|\bmusic\w*/i,'the band','a conductor who gets carried away','a band whose drums float away','encore','the speaker'],
@@ -202,7 +202,7 @@ function note(said,o){const t=String(said||'').toLowerCase(),set=(n,d,fr)=>{if(d
  if(/\bback to (?:their |the |your )?(?:fronts?|tumm(?:y|ies)|stomachs?)\b/.test(t)&&!/\bfront to (?:their |the |your )?backs?\b/.test(t))set('Rolling over',['roll from back to front and settle','the roll stays long and flat'],{go:'lie on your back with your ears in, roll over onto your front like a log, and float',finish:'Face in, stretch out long. Then reach for the wall.',goal:'Everyone rolls from back to front and finishes in a calm front float.'})
  if(/\bkick\w*(?: \w+){0,2} on (?:the|their|your|one) sides?\b|\bside kick/.test(t))set('Flutter kick',['kick on one side with small, quick kicks','the bottom ear rests on the arm'])
  if(/\bbreaststroke (?:arms|pull)\b|\barms (?:of|for) (?:the )?breaststroke\b/.test(t)&&!/\bkick\b/.test(t))set('Breaststroke',['do breaststroke arms only','the hands stay in front of the shoulders'])
- const onback=/\bon (?:the|their|your) backs?\b/.test(t)
+ const onback=/\bon (?:the|their|your) backs?\b|\bback (?:flutter|whip) ?kick/.test(t)
  if(/\bback glid/.test(t)||(onback&&/\bglid/.test(t)&&!/\bkick/.test(t)))set('Glides',['glide on the back','the stomach stays up at the top'])
  if(onback&&/\bflutter kick|\bkick/.test(t)&&!/\bwhip|\bfrog/.test(t)&&!/\bkick\w*(?: \w+){0,2} on (?:the|their|your|one) sides?\b/.test(t)){set('Flutter kick',['kick on the back with small, quick kicks','the knees stay under the water']);note.sw.fback=true}
  if(onback&&/\bwhip kick/.test(t)){set('Whip kick',['whip kick on the back','the knees stay under the water']);note.sw.wback=true}
