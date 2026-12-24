@@ -7,6 +7,7 @@ const CATEGORIES=['MULTI SKILL / Stroke Anatomy, Safety & Speed','PRESCHOOL and 
 
 const RULES=`Read the ENTIRE transcript before you write. A swim instructor talked out a messy idea for a swim game. Turn it into ONE activity card another instructor can read on deck in 30 seconds and run.
 
+WHY IT IS FUN. The skill is the only way to win, and swimmers can see for themselves when it works. keep_this_fun lists what already makes this idea fun. Protect it and let it run the whole game.
 STAY TRUE. It is the instructor's game. Keep their theme, moves, equipment, jokes and rules. Fix dictation slips by meaning ("wet kick" is whip kick). Work out the real swim skill under the theme. If they just say "kick", it is flutter kick. skills_this_level_has only shows how hard things should be; never swap in a skill from it that they did not describe. "Me" and "I" in the notes are always the instructor, never a swimmer. Picture each step before you write it: a swimmer in a streamline has empty hands, and equipment appears only at the moment it is used. Do not add equipment, scoring or steps they did not say; anything extra is marked "Optional:". Your own ideas go only in easier, harder, game1 and game2.
 
 KNOW THE POOL. equipment_facts says what each thing really does. Use a thing only for what it does, and use nothing that is not listed there or said by the instructor. No towels, ropes, chalk or paper in the water. Things that sink are on the bottom, things that float are on top. Follow water. Have enough for every swimmer to go at the same time. If they pick up from the bottom, say how: go under first, arms by the ears, look, reach with a hand, push up to the surface.
@@ -15,7 +16,7 @@ Before you answer, run the game in your head with eight swimmers. Where is each 
 
 FIELDS
 skill: plain words for what swimmers practise, with body position and help level.
-level: who it is for and what they can already do, in one human sentence, such as "Swimmers who can put their face in and push off alone." Never write a program level name like Swimmer 2 or Preschool 3.
+level: what a swimmer can already do before trying this, in one human sentence, such as "Swimmers who can put their face in and push off alone." No ages, and never a program level name like Swimmer 2 or Preschool 3.
 equipment: what to fetch, plus the space (wall, shallow, deep, deck).
 title: short, funny, says what swimmers do. Use the instructor's name for it if they gave one. aka: a nickname they said, or empty.
 point: "Practising X: what happens, in one or two sentences. One short hook sentence."
@@ -37,7 +38,7 @@ Never use tape. Clip or tie to the lane rope, float it on a flutter board, or pu
 Kind to animals: no fishing, hunting, catching to eat, selling or killing. Turn it into helping, feeding or finding. Nothing scary.
 No swimming under people or through legs. No breath-holding contests. No blindfolds, nothing across a face, nothing tied to a swimmer, no tethers or towing each other. No racing or chasing on the back; on the back one hand reaches first for the wall. No diving in shallow water. No whistles, push-ups or elimination. No races or scoring for beginners unless the instructor said so. The adult never looks away, even as a joke.
 Technique: when correct_technique or approved_cues is given, use it for technique, demos and script, and say nothing that goes against it. Flutter kick from the hips with relaxed feet. Whip kick feet wider than knees. Treading is wide knees and circle feet, never bicycle. Never say pointy toes, windmill arms, cupped hands, zipper drill, frog kick, or lift your head to breathe.
-Match the age and the level: when written_for is given, follow its age_rules in every line, build only from skills that level has, and let look_for shape the technique. later_skills are ahead of that level: the instructor asked for them, so keep them, but teach only the easiest first step. Without written_for, write for school age beginners.
+Match the age and the level: when written_for is given, follow its age_rules in every line, build only from skills that level has, and let look_for shape the technique. later_skills are ahead of that level: the instructor asked for them, so keep them, but teach only the easiest first step. Without written_for, this card is for any swim program: name no age and no level, use words a child understands and jokes an adult enjoys, and let the skill set how hard it is.
 Say swimmer, stomach, Parent and Tot. Canadian spelling, practise as the verb. Plain words, full sentences, no dashes, no markdown. Never write about yourself or name a source.
 
 EXAMPLE of the voice and detail wanted. Never reuse its theme or words.
@@ -55,7 +56,7 @@ If current_game and change_request are given, make only that change, fix whateve
 // four to choose from, the page can drop any that break a rule.
 const PLAY=`Read the ENTIRE transcript and the finished card. You are the funniest swim instructor on deck. Dream up extras for this exact card. The core skill stays exactly as taught.
 
-games: FOUR different little games made out of this same activity. mechanics_to_use holds three proven ways to play. Game 1 uses the first one, game 2 the second, game 3 the third: keep how it works, and dress it in this card's theme, skill, equipment and water. Game 4 is your own, the most ridiculous of all. Each has a silly situation, a role for the instructor and a role for the swimmers, and says exactly what swimmers do with the skill and what funny thing happens. Two or three full sentences an instructor can run from. All swimmers play at once. Names are short, funny and in capitals.
+games: FOUR different little games made out of this same activity. recipes holds three. Game 1 follows the first, game 2 the second, game 3 the third. Keep the trick in how_it_plays and obey its fun_rules, but make everything else new: this card's theme, characters, equipment and water, and your own jokes, never the recipe's words. Game 4 is your own invention, the most ridiculous of all, and must obey surprise_rules. In all four, doing the skill well is what makes the funny thing happen or stop. Each has a silly situation, a role for the instructor and a role for the swimmers, and says exactly what swimmers do with the skill and what funny thing happens. Two or three full sentences an instructor can run from. All swimmers play at once. Names are short, funny and in capitals.
 No races, relays, teams against teams, points, or first one back. No turns where others wait. A class can win together, or fail in a funny way.
 reinforces: another swim skill the game sneaks in, in plain words, different for each game.
 Examples of the size and silliness wanted, never reuse them:
@@ -89,7 +90,8 @@ const HOW=[
  [/bubble|bob|blow|submer|under ?water/i,'Bubbles','Breathe in above the water, breathe out slowly with the face in. No rubbing the face after.'],
  [/\bjump/i,'Jump entry','Jump out from the edge. Do not turn back to grab the wall.'],
  [/\bdiv(?:e|ing)/i,'Dive','Deep water only. Arms tight by the ears, head between the arms.'],
- [/sideways entry/i,'Sideways entry','Arms protect the head the whole way in.']]
+ [/sideways entry/i,'Sideways entry','Arms protect the head the whole way in.'],
+ ...FUN.MORE.map(s=>[s.re,s.name,s.how])]
 /* ---------- hearing the notes ---------- */
 const CORE_RULES=RULES.split('\n').filter(l=>!/^(?:notes: 1 to 3|easier and harder|game1 is playful|notes: "|easier: "|game2: ")/.test(l)).join('\n').replace(' Your own ideas go only in easier, harder, game1 and game2.','')
 function hearFix(t){return String(t||'')
@@ -167,7 +169,9 @@ function mend(g,said){const same=(from,to)=>(m)=>m[0]===m[0].toUpperCase()?to[0]
  const o=walk(g);o.title=o.title&&o.title.toUpperCase();return o}
 const NIL={name:'',text:'',reinforces:''}
 // The shelf comes from the skill, not from the theme.
-const SHELF={'Bubbles and going under':4,Floats:5,Glides:6,'Rolling over':5,'Flutter kick':7,'Jump entries':15,'Side glide':6,'Picking up from the bottom':14,'Sideways entry':15,'Treading water':10,'Front crawl':9,'Back crawl':8,'Whip kick':11,'Forward roll entry':15,Handstands:14,Somersaults:14,Dives:15,Breaststroke:13,'Underwater swim':14,Eggbeater:10,'Head-up front crawl':9,'Scissor kick':10,'Stride entry':15,'Compact jump':15}
+const SHELF={'Bubbles and going under':4,Floats:5,Glides:6,'Rolling over':5,'Flutter kick':7,'Jump entries':15,'Side glide':6,'Picking up from the bottom':14,'Sideways entry':15,'Treading water':10,'Front crawl':9,'Back crawl':8,'Whip kick':11,'Forward roll entry':15,Handstands:14,Somersaults:14,Dives:15,Breaststroke:13,'Underwater swim':14,Eggbeater:10,'Head-up front crawl':9,'Scissor kick':10,'Stride entry':15,'Compact jump':15,Butterfly:0,Sculling:10,Turns:6,'Surface dives':14,'Rescue skills':16,'Water safety':16,'Stroke stages':0,'Ball skills':10,'Artistic swimming':3,'Water fitness':0,'Listening and names':0,'Body position':3}
+// Every skill in the words, and how far along it is. Some have no place on a level chart.
+const skillsIn=t=>[...new Set([...LEVELS.inText(t),...FUN.inText(t)].map(s=>s.name))],hard=n=>LEVELS.at(n)||({'Body position':.5,'Listening and names':.4,'Water fitness':.6,'Water safety':1})[n]||4
 function faults(g,said,levels,have){const out=[],LV=levels||[],older=LV.length&&LV.every(l=>/S2|S3|A/.test(LEVELS.bandOf(l))),little=LV.length&&LV.every(l=>/[TP]/.test(LEVELS.bandOf(l))),reach=LV.length?LEVELS.far(LV):0
  if(said!=null){const plainKick=/\bkick/i.test(said)&&!KICKS.test(said),raceOk=/\brac(?:e|es|ing)\b|first (?:one )?to|\bwins?\b/i.test(said)
   const see=(k,t,i)=>{for(const x of String(t||'').match(/[^.!?]+[.!?]*/g)||[]){const w=i==null?[k]:[k,i]
@@ -186,7 +190,7 @@ function faults(g,said,levels,have){const out=[],LV=levels||[],older=LV.length&&
  if(/\b(?:swimmer|preschool|adult|parent and tot)\s+[1-6]\b/i.test(g.level))out.push({where:['level'],why:'Describe what they can do. Do not name a program level.',text:'',level:1})
  for(const k of ['easier','harder'])if(/\b(?:shorter|longer|faster|slower)\b/i.test(g[k]))out.push({where:[k],why:'Change the equipment or the task, not the distance, time or speed.',text:g[k]})
  const look=(v,where)=>{for(const x of String(v||'').match(/[^.!?]+[.!?]*/g)||[])for(const [re,why,neg] of BANNED)if(re.test(x)&&!(neg&&no.test(x)))out.push({where,why,text:x.trim()})}
- for(const k in g){const v=g[k];if(k==='category'||k==='emoji'||k==='warn')continue
+ for(const k in g){const v=g[k];if(k==='category'||k==='emoji'||k==='warn'||k==='fun')continue
   if(Array.isArray(v))v.forEach((x,i)=>look(typeof x==='string'?x:x.move+' '+x.how,[k,i]))
   else if(v&&typeof v==='object')look(v.name+'. '+v.text,[k]);else look(v,[k])}
  for(const k of ['title','skill','setup','goal'])if(!g[k])out.push({where:[k],why:'The '+k+' is missing.',text:''})
@@ -216,14 +220,18 @@ async function ask(rules,data,schema,limit,say,alive){
 // Two requests make a game: the card, then its extras. A third is spent only when something breaks a rule; what still breaks one is cut or flagged.
 async function write(job,say,alive){
  const levels=job.levels||[],data={transcript:hearFix(job.notes)}
+ // "We only have noodles" is all it takes to say what is in the equipment room
+ {const m=[data.transcript,job.said,job.change].filter(Boolean).join('. ').match(/\b(?:(?:only|just)(?: really)? (?:have|got)|have only|all (?:I|we)(?:.ve)? (?:have|got) (?:is|are))\b([^.!?]*)/i),g=m?POOL.gearIn(m[1]).map(x=>x.name):[];job={...job,gear:g.length?g:undefined}}
  if(levels.length){const f=LEVELS.fit(levels,data.transcript+' '+(job.change||'')+' '+(job.current?job.current.skill:''))
   data.written_for={who:levels.join(' and ')+', '+f.age,age_rules:[...new Set(levels.map(l=>LEVELS.BANDS[LEVELS.bandOf(l)].rules))],skills_this_level_has:f.on.length?f.on.map(o=>o.name):[...new Set(levels.flatMap(l=>IDEAS.bigIdeas[l]))],...(f.on.length?{look_for:f.on.map(o=>o.name+': '+o.look)}:{}),...(f.late.length?{later_skills:f.late.map(o=>o.name)}:{})}
   data.approved_cues=[...new Set(levels.flatMap(l=>IDEAS.smallIdeas[l]||[]))].map(x=>x.replace(/tummy/g,'stomach'))
   {const on=LEVELS.inText(data.transcript+' '+(job.change||'')),fit=data.approved_cues.filter(c=>on.some(s=>s.re.test(c)));if(on.length)data.approved_cues=fit}}
- const words=data.transcript+' '+(job.change||''),known=LEVELS.inText(words).map(s=>s.name),water=job.water||POOL.depthSaid(words)
- Object.assign(data,{water:POOL.DEPTH[water==='both'?'':water],equipment_facts:POOL.facts(words,job.gear)});{const l=POOL.like(known,job.turn);if(l.length)data.games_like_this=l.map(x=>x.text)}
- const moves=POOL.like(known,job.turn,data.games_like_this||[])
- const world={water:data.water,equipment_facts:data.equipment_facts,mechanics_to_use:moves.map(x=>x.text)}
+ const words=data.transcript+' '+(job.change||''),known=skillsIn(words),water=POOL.depthFor(words,known),told=levels.length?LEVELS.bandOf(levels[0]):LEVELS.ageSaid(words+' '+(job.said||'')),band=told||LEVELS.sense(words),little=/[TP]/.test(band),recent=job.recent||[],opts={have:job.gear,shallow:water==='shallow',recent}
+ // nobody has to say who it is for: the skill and the way it is told say how hard and how grown up it should be
+ if(!levels.length&&band)data.written_for={who:told?LEVELS.BANDS[band].age.replace(/,.*/,''):'worked out from the skill, so do not mention an age or a level on the card',age_rules:[LEVELS.BANDS[band].rules]}
+ Object.assign(data,{water:POOL.DEPTH[water],equipment_facts:POOL.facts(words,job.gear)})
+ const alike=POOL.like(known,words,[],opts);if(alike.length)data.games_like_this=alike.slice(0,2).map(x=>x.text)
+ const loved=FUN.heard(data.transcript).filter(f=>!(little&&f.older)).slice(0,3);if(loved.length)data.keep_this_fun=loved.map(f=>f.name+': '+f.rule)
  {const t=words,h=HOW.filter(x=>x[0].test(t)&&!(x[1]==='Flutter kick'&&KICKS.test(t)&&!/flutter/i.test(t)));if(h.length)data.correct_technique=Object.fromEntries(h.map(x=>[x[1],x[2]]))}
  if(job.current){data.current_game=job.current;data.change_request=hearFix(job.change)}
  if(job.avoid)data.avoid=job.avoid
@@ -231,15 +239,22 @@ async function write(job,say,alive){
  const raw=await ask(job.current?RULES:CORE_RULES,data,job.current?FULL:obj(CORE),job.current?3000:1900,say,alive);if(!raw)return null
  let g=mend(clean(raw),said)
  // the skill this card is mainly about: the one named last among the hardest
- const main=known.filter(n=>POOL.WAYS[n]).sort((a,b)=>(LEVELS.at(b)-LEVELS.at(a)))[0],way=main&&POOL.WAYS[main]
- {const c=known.map(n=>CATEGORIES[SHELF[n]]).filter(Boolean);if(c.length)g.category=c.includes(g.category)?g.category:CATEGORIES[SHELF[known.slice().sort((a,b)=>LEVELS.at(b)-LEVELS.at(a))[0]]]||g.category}
+ const all=known.length?known:skillsIn(g.skill),top=all.slice().sort((a,b)=>hard(b)-hard(a)),main=top.find(n=>FUN.DO[n]),way=main&&POOL.WAYS[main]
+ // one game that is known to suit the skill, and two built from the rules of fun, then a line of spares
+ const built=main?FUN.build(main,words,little,recent):[],known1=POOL.like(all,words,data.games_like_this||[],opts).map(m=>({...m,has:FUN.heard(m.text).filter(f=>!(little&&f.older)).map(f=>f.key).slice(0,2)})),deck=[...known1.slice(0,1),...built],recipes=deck.slice(0,3)
+ const lucky=FUN.FUN.filter(f=>!(little&&f.older)&&!recipes.some(r=>r.has.includes(f.key))).sort(()=>Math.random()-.5).slice(0,2)
+ const world={water:data.water,equipment_facts:data.equipment_facts,recipes:recipes.map(r=>({how_it_plays:r.text,fun_rules:r.has.map(k=>FUN.rule(k).rule)})),surprise_rules:lucky.map(f=>f.rule)}
+ {const c=all.map(n=>CATEGORIES[SHELF[n]]).filter(Boolean);if(c.length)g.category=c.includes(g.category)?g.category:CATEGORIES[SHELF[top[0]]]||g.category}
  if(!job.current){say('Dreaming up the silly versions…');const {category,emoji,warn,notes,easier,harder,game1,game2,...card}=g
   try{const x=await ask(PLAY,{transcript:data.transcript,card,...world,...(data.written_for?{written_for:{who:data.written_for.who,age_rules:data.written_for.age_rules}}:{}),...(data.correct_technique?{correct_technique:data.correct_technique}:{}),...(job.avoid?{avoid:job.avoid}:{})},EXTRAS,1700,say,alive);if(!x)return null
-   const all=(Array.isArray(x.games)?x.games:[]).map(m=>mend(clean({game1:m}),said).game1).filter(m=>m.name&&m.name!==g.title&&m.text.length>90&&!/\b(?:I|I.m|I.ll|my|me|he|she|his|her)\b/.test(m.text.replace(/["“][^"”]*["”]/g,''))),okay=all.filter(m=>!faults({...g,game1:m,game2:{name:'',text:'',reinforces:''}},said,levels,job.gear).some(f=>f.where[0]==='game1')),n=okay.length;if(window.WRITER_LOG)WRITER_LOG({all,why:all.map(m=>faults({...g,game1:m,game2:NIL},said,levels,job.gear).filter(f=>f.where[0]==='game1').map(f=>f.why)),raw:x.games})
+   const re=[...LEVELS.SKILLS,...FUN.MORE].filter(k=>all.includes(k.name)).map(k=>k.re),fresh=(Array.isArray(x.games)?x.games:[]).map((m,i)=>({...mend(clean({game1:m}),said).game1,has:i<3?(recipes[i]||{has:[]}).has:lucky.map(f=>f.key)})).filter(m=>m.name&&m.name!==g.title&&m.text.length>90&&!/\b(?:I|I.m|I.ll|my|me|he|she|his|her)\b/.test(m.text.replace(/["“][^"”]*["”]/g,''))),okay=fresh.filter(m=>!faults({...g,game1:m,game2:{name:'',text:'',reinforces:''}},said,levels,job.gear).some(f=>f.where[0]==='game1')).map(m=>({m,s:FUN.score(m.text,re)})).filter(x=>x.s>=4).sort((a,b)=>b.s-a.s).map(x=>x.m),n=okay.length;if(window.WRITER_LOG)WRITER_LOG({all:fresh,recipes:recipes.map(r=>r.name),score:fresh.map(m=>FUN.score(m.text,re)),why:fresh.map(m=>faults({...g,game1:m,game2:NIL},said,levels,job.gear).filter(f=>f.where[0]==='game1').map(f=>f.why)),raw:x.games})
    const e=clean({easier:x.easier,harder:x.harder,notes:x.notes});g.notes=e.notes.filter((x,i)=>!faults({...g,notes:[x],game1:NIL,game2:NIL},said,levels,job.gear).some(f=>f.where[0]==='notes')).slice(0,way?1:2);if(!way)Object.assign(g,{easier:e.easier,harder:e.harder})
-   if(n)g.game1=okay[0];if(n>1)g.game2=okay[n>2?2:1]}catch(e){}}
+   if(n)g.game1=okay[0];if(n>1)g.game2=okay[1]}catch(e){}}
  // a proven game steps in when the writer's own did not pass
- if(!job.current){const spare=moves.filter(m=>![g.game1,g.game2].some(x=>x&&x.name===m.name));for(const k of ['game1','game2'])if(!(g[k]&&g[k].text)&&spare.length){const m=spare.shift();g[k]={name:m.name,text:m.text,reinforces:''}}}
+ if(!job.current){const spare=[...built.slice(0,1),...known1,...built.slice(1)].filter(m=>![g.game1,g.game2].some(x=>x&&x.name===m.name)&&!faults({...g,game1:{...m,reinforces:''},game2:NIL},said,levels,job.gear).some(f=>f.where[0]==='game1'));for(const k of ['game1','game2'])if(!(g[k]&&g[k].text)&&spare.length){const m=spare.shift();g[k]={name:m.name,text:m.text,reinforces:m.reinforces||'',has:m.has,own:1}}}
+ // what makes it fun, for the page, and what was used, so the next games are different
+ const fun=job.current?null:{why:[...new Set([...loved.map(f=>f.key),...((g.game1||{}).has||[]),...((g.game2||{}).has||[])])].map(k=>FUN.rule(k).name).slice(0,5),used:[...recipes.flatMap(r=>[r.name,r.has.join('+')]),...[g.game1,g.game2].flatMap(m=>m?[m.name,(m.has||[]).join('+')]:[])]}
+ for(const k of ['game1','game2'])if(g[k])g[k]={name:g[k].name,text:g[k].text,reinforces:g[k].reinforces||''}
  if(way&&!job.current){g.easier=way[0];g.harder=way[1];g.notes=[way[2],...(g.notes||[])]}
  for(const k of ['easier','harder'])g[k]=g[k]||''
  let bad=faults(g,said,levels,job.gear)
@@ -249,7 +264,7 @@ async function write(job,say,alive){
  for(const f of [...bad].reverse()){const [k,i]=f.where;if(f.level)g.level=g.level.replace(/\b(?:swimmer|preschool|adult|parent and tot)\s+[1-6]\b(?:\s+swimmers)?[,:]?\s*/i,'Swimmers who ').replace(/who\s+(?:who|that)\b/,'who');else if(i!=null&&(k!=='explanation'||g[k].filter(Boolean).length>5))g[k][i]=null;else if(f.text&&typeof g[k]==='string'&&g[k].replace(f.text,'').trim().length>25)g[k]=g[k].replace(f.text,'').replace(/\s+/g,' ').trim();else if(f.text&&/^(?:easier|harder|game1|game2|why|aka)$/.test(k))g[k]=/^game/.test(k)?{name:'',text:'',reinforces:''}:'';else if(!warn.includes(f.why))warn.push(f.why)}
  for(const k of ['explanation','notes','demos'])g[k]=g[k].filter(Boolean)
  for(const k of ['setup','point','technique','goal','why','easier','harder','equipment'])if(((g[k]||'').match(/["“”]/g)||[]).length%2)g[k]=g[k].replace(/^["”]\s*/,'').replace(/\s*["“]$/,'')
- g.warn=warn;return g}
+ g.warn=warn;if(fun)g.fun=fun;return g}
 async function hear(audio,mime,prompt){const v=await post({transcribe:{audio,mime,prompt},fallback:'voice'});if(typeof v.text!=='string')throw Error(v.error||'The voice writer did not answer.');return v.text}
-return {write,hear,hearFix,levelsIn,clean,faults,tidy,RULES}
+return {write,skillsIn,hear,hearFix,levelsIn,clean,faults,tidy,RULES}
 })()

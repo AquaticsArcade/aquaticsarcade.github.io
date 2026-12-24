@@ -45,19 +45,18 @@ const FAR={P:[3,5,5,7,10],S:[5,15,25,50,75,100],A:[15,50,100],T:[3,3,3]}
 const inText=t=>SKILLS.filter(s=>s.re.test(t)||(s.name==='Flutter kick'&&/(?<!\b(?:whip|scissors?|dolphin|butterfly|breaststroke|egg ?beater) )\bkick(?!board)/i.test(t)))
 const taught=(s,l)=>s.at[track(l)]!=null&&s.at[track(l)]<=num(l)
 const first=(s,l)=>{const t=track(l),k=s.at[t]!=null?t:s.at.S!=null?'S':null;return k?NAME[k]+s.at[k]:''}
-const said=t=>{const n=[...String(t).toLowerCase().replace(/\b(three|four|five|six|seven|eight|nine|ten)\b/g,w=>({three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10})[w]).matchAll(/\b(\d{1,2})(?:\s*(?:to|and|or|-|\/)\s*\d{1,2})?[ -]?(?:years?[ -]olds?|yrs?\b)|\bages?\s+(\d{1,2})\b/g)].map(m=>+(m[1]||m[2]))[0]
- if(/\b(?:parent and tot|babies|baby class|toddlers?)\b/i.test(t)||n<3)return 'T';if(/\bpre-?school\w*|\blittle ones\b/i.test(t)||n<6)return 'P';if(/\b(?:adults?|grown-?ups?|seniors?|teens?|teenagers?)\b/i.test(t)||n>12)return 'A';return 'S'}
-// No level in the notes: the hardest skill in them says the level, inside the age they gave.
-function guess(t){const s=inText(t);let k=said(t);if(!s.length||s.some(x=>x.name==='Butterfly'))return ''
- let hard=s.filter(x=>x.at[k]!=null);if(!hard.length){if(k==='P'||k==='T')return '';hard=s.filter(x=>x.at.S!=null);k='S';if(!hard.length)return ''}
- return NAME[k]+Math.max(...hard.map(x=>x.at[k]))}
+// An age only counts when somebody says one. Gives the band to write for, or nothing.
+function ageSaid(t){const n=[...String(t).toLowerCase().replace(/\b(three|four|five|six|seven|eight|nine|ten)\b/g,w=>({three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10})[w]).matchAll(/\b(\d{1,2})(?:\s*(?:to|and|or|-|\/)\s*\d{1,2})?[ -]?(?:years?[ -]olds?|yrs?\b)|\bages?\s+(\d{1,2})\b/g)].map(m=>+(m[1]||m[2]))[0]
+ if(/\b(?:parent and tot|babies|baby class|toddlers?)\b/i.test(t)||n<3)return 'T';if(/\bpre-?school\w*|\blittle ones\b/i.test(t)||n<6)return 'P';if(/\b(?:adults?|grown-?ups?|seniors?|teens?|teenagers?)\b/i.test(t)||n>12)return 'A';return n?'S2':''}
+// Nobody said an age or a level: the hardest skill says how far along they are, and very little-kid words say they are small.
+function sense(t){if(/\b(?:nap ?time|nursery|teddy|itsy|tot dock|twinkle|wheels on the bus)\b/i.test(t)&&!SKILLS.some(s=>s.at.S>2&&s.re.test(t)))return 'P';const n=Math.max(0,...inText(t).map(s=>s.at.S||0));return !n?'':n<=2?'S1':n<=4?'S2':'S3'}
 // What the card says about its level: age, the skills from the level's own list, what to look for, and a heads-up when it does not fit.
-function fit(levels,text,isGuess){if(!levels.length)return null
+function fit(levels,text){if(!levels.length)return null
  const mine=inText(text),low=levels[0],list=levels.flatMap(l=>(IDEAS.bigIdeas[l]||[])),on=[],late=[]
  for(const s of mine){const ok=levels.filter(l=>taught(s,l));if(ok.length){const hit=list.find(x=>s.find.test(x)&&!on.some(o=>o.skill===x));on.push({name:s.name,skill:hit||s.name,look:s.look})}
   else late.push({name:s.name,from:first(s,low)})}
- return {levels,age:[...new Set(levels.map(l=>BANDS[bandOf(l)].age))].join('; '),guess:!!isGuess,on:on.slice(0,3),late}}
+ return {levels,age:[...new Set(levels.map(l=>BANDS[bandOf(l)].age))].join('; '),on:on.slice(0,3),late}}
 const far=levels=>Math.max(...levels.map(l=>l==='Fitness Swimmer'?300:(FAR[track(l)]||[])[num(l)-1]||400))
 const at=n=>{const s=SKILLS.find(x=>x.name===n);return s&&s.at.S||0}
-return {at,BANDS,SKILLS,bandOf,track,inText,taught,first,guess,fit,far}
+return {at,BANDS,SKILLS,bandOf,track,inText,taught,first,ageSaid,sense,fit,far}
 })()
