@@ -618,7 +618,7 @@ function ruleGame(g,main,said,R){if(R.pick==='open')return openGame(g,said,R);co
  g.technique='The '+T.unit+' picks the job. '+(list?C(list)+', the way the instructor set it.':'')+(P==='dice'&&!eo&&said2.length<6?' The other numbers are skills this class is working on.':'');g.technique_label=P==='call'?'The call':'The '+T.thing
  g.demos=faces.map(f=>({move:P==='dice'&&!eo?'Roll a '+f[0]:C(f[0]),how:f[1]}))
  g.equipment=P==='cards'?C(faces.map(f=>f[0]).join(' and '))+' cards.':T.eq
- if(P==='dice'&&!eo){g.skill=hi?'Whip kick, '+(lv.includes('Swimmer 3')?'':'breaststroke arms, ')+' front crawl and back crawl':'Flutter kick, front crawl and back crawl';g.level=hi?'Swimmers who can swim a length of front crawl and back crawl.':'Swimmers who can kick across the pool on their front and back.'}
+ if(P==='dice'&&!eo){g.skill=hi?'Whip kick, '+(lv.includes('Swimmer 3')?'':'breaststroke arms, ')+'front crawl and back crawl':'Flutter kick, front crawl and back crawl';g.level=hi?'Swimmers who can swim a length of front crawl and back crawl.':'Swimmers who can kick across the pool on their front and back.'}
  g.easier='The class may vote once to '+(P==='dice'?'roll':P==='coin'?'flip':'pick')+' again for an easier '+T.unit+'. Everyone still does the same one.';g.harder=P==='dice'?'Roll two dice. Do the first number, come back and hold the wall, then do the second.':'Two in a row: do the first one there and the second one on the way back.'
  g.notes=['Say what was picked before anyone leaves the wall. Swimmers with their faces in the water cannot hear a change.']
  const act={dice:'rolls the dice',cards:'picks the card without looking',coin:'calls heads or tails before the flip',call:'calls the '+T.unit}[P==='lights'?'call':P]
