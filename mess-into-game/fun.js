@@ -203,7 +203,7 @@ function note(said,o){const t=String(said||'').toLowerCase(),set=(n,d,fr)=>{if(d
  if(/\bkick\w*(?: \w+){0,2} on (?:the|their|your|one) sides?\b|\bside kick/.test(t))set('Flutter kick',['kick on one side with small, quick kicks','the bottom ear rests on the arm'])
  if(/\bbreaststroke (?:arms|pull)\b|\barms (?:of|for) (?:the )?breaststroke\b/.test(t)&&!/\bkick\b/.test(t))set('Breaststroke',['do breaststroke arms only','the hands stay in front of the shoulders'])
  const onback=/\bon (?:the|their|your) backs?\b/.test(t)
- if(/\bback glid/.test(t)||(onback&&/\bglid/.test(t)&&!/\bkick/.test(t)))set('Glides',['push off and glide on the back','the stomach stays up at the top'])
+ if(/\bback glid/.test(t)||(onback&&/\bglid/.test(t)&&!/\bkick/.test(t)))set('Glides',['glide on the back','the stomach stays up at the top'])
  if(onback&&/\bflutter kick|\bkick/.test(t)&&!/\bwhip|\bfrog/.test(t)&&!/\bkick\w*(?: \w+){0,2} on (?:the|their|your|one) sides?\b/.test(t)){set('Flutter kick',['kick on the back with small, quick kicks','the knees stay under the water']);note.sw.fback=true}
  if(onback&&/\bwhip kick/.test(t)){set('Whip kick',['whip kick on the back','the knees stay under the water']);note.sw.wback=true}
  if(/\bkneeling dive|\bdiv\w+ from (?:one knee|kneeling|their knees)|\bkneel\w* (?:and )?div/.test(t))set('Dives',['dive in from one knee','the arms squeeze the ears'])
