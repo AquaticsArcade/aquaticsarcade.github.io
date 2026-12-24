@@ -190,5 +190,22 @@ function build(name,text,little,recent,rand,dd,big,own){const d=dd||DO[name];if(
   .map(({b},i)=>{let [n,t]=b.make(worlds[(i+Math.floor(r()*worlds.length))%worlds.length],d);if(kind==='entry')t=t.replace('They hold the wall and take a few easy breaths, then do it once more.','They climb out, line up, and wait for a clear space, then do it once more.');return {name:n,text:t,has:b.has,wild:b.wild,reinforces:REINFORCES[b.has[0]]}}).filter(m=>!(m.name+m.text).includes('§'))}
 // How much of a game is there. Someone to be, something the instructor does, something said out loud, a surprise, and the real skill.
 function score(t,skillRe){let n=heard(t).length;if(/\binstructor\b/i.test(t))n+=2;if(/["“][^"”]{2,}["”]/.test(t))n+=1;if(/\b(?:every time|each time|suddenly|until|when|but)\b/i.test(t))n+=1;if(skillRe&&skillRe.some(r=>r.test(t)))n+=2;return n}
-return {FRAME,frame,FUN,WORLDS,MORE,DO,REINFORCES,inText,worldsIn,heard,rule,pick,build,kindOf,BUILD,score}
+// A position or part word beside a skill changes what the card does: front float, back to front, on the side, arms only.
+const ORIG={DO:JSON.parse(JSON.stringify(DO)),FRAME:JSON.parse(JSON.stringify(FRAME))}
+function note(said,o){const t=String(said||'').toLowerCase(),set=(n,d,fr)=>{if(d)DO[n]=d;if(fr)FRAME[n]={...(FRAME[n]||{}),...fr}}
+ for(const k of Object.keys(DO))if(ORIG.DO[k])DO[k]=ORIG.DO[k].slice();for(const k of Object.keys(FRAME)){if(ORIG.FRAME[k])FRAME[k]={...ORIG.FRAME[k]};else delete FRAME[k]}
+ o=o||{}
+ const front=/\bfront floats?\b|\bfloat\w*(?: \w+){0,3} on (?:their |the |your |its )?(?:fronts?|tumm(?:y|ies)|stomachs?|bell(?:y|ies))\b|\b(?:tummy|stomach|face ?down|jellyfish|turtle|mushroom) floats?\b|\bfront and back floats?\b/.test(t),back=/\bback floats?\b|\bfloat\w*(?: \w+){0,3} on (?:their |the |your )?backs?\b|\bfront and back floats?\b/.test(t),jelly=/\bjellyfish\b/.test(t)
+ if(front&&back)set('Floats',['do a front float, then a back float','the body is soft in both floats'],{go:'take a breath, put your face in, and stretch out on your front. Then stand up, lie back with your ears in, and float on your back',does:'Everyone does a front float, then a back float.',finish:'After the back float, bring your knees up and hold the wall.',goal:'Everyone does a front float and a back float, and gets back to the wall.'})
+ else if(front)set('Floats',[jelly?'float face down with arms and legs dangling':'do a front float','the face is in and the body is soft'],{go:jelly?'take a breath, put your face in, and let your arms and legs dangle':'take a breath, put your face in, and stretch out on your front',does:'Everyone floats on their front for a slow count of three.',finish:'After the count of three, bring your knees up and hold the wall.',goal:'Everyone floats on their front for a slow count of three, and gets back to the wall.'})
+ if(/\bback to (?:their |the |your )?(?:fronts?|tumm(?:y|ies)|stomachs?)\b/.test(t)&&!/\bfront to (?:their |the |your )?backs?\b/.test(t))set('Rolling over',['roll from back to front and settle','the roll stays long and flat'],{go:'lie on your back with your ears in, roll over onto your front like a log, and float',finish:'Face in, stretch out long. Then reach for the wall.',goal:'Everyone rolls from back to front and finishes in a calm front float.'})
+ if(/\bkick\w*(?: \w+){0,2} on (?:the|their|your|one) sides?\b|\bside kick/.test(t))set('Flutter kick',['kick on one side with small, quick kicks','the bottom ear rests on the arm'])
+ if(/\bbreaststroke (?:arms|pull)\b|\barms (?:of|for) (?:the )?breaststroke\b/.test(t)&&!/\bkick\b/.test(t))set('Breaststroke',['do breaststroke arms only','the hands stay in front of the shoulders'])
+ if(/\bback(?:ward|wards)? (?:somersault|flip|roll)s?\b/.test(t))set('Somersaults',['do a back somersault','the knees stay tucked the whole way'])
+ const B='Bubbles and going under',times=(t.match(/\b(?:two|three|four|five|six|seven|eight|ten|\d+) times\b/)||[''])[0]
+ if(o.under&&/\b(?:open (?:their |your |the )?eyes|eyes open)\b/.test(t))set(B,['go under with eyes open','the eyes stay open under the water'])
+ else if(o.under)set(B,['go under and blow a long stream of bubbles','the bubbles last for the whole breath'])
+ if(times&&DO[B])DO[B]=[DO[B][0].replace(' a long stream of bubbles',' out')+', '+times,DO[B][1]]
+}
+return {FRAME,frame,FUN,WORLDS,MORE,DO,REINFORCES,inText,worldsIn,heard,rule,pick,build,kindOf,BUILD,score,note}
 })()
