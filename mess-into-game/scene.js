@@ -117,6 +117,7 @@ notes: one or two things an instructor would not guess.
 ALWAYS
 The instructor never looks away and never leaves the deck or their post to demonstrate a jump. Beginners stay beside the wall. Anyone tired may hold the wall at any time. Do not swim toward each other. No breath holding, no closed eyes, no going under people or mats, nothing tied on, no tape, no whistles, no pointed toes, no bicycle legs.
 Say swimmer, stomach, and Parent and Tot. Canadian spelling. No program level names. Plain words, full sentences, no dashes, no markdown. Match the words to the age.
+If do_not_repeat is given, an earlier plan made those mistakes: write a new plan without them.
 If your_plan and fix_these are given, fix every item and return the whole plan.`
 
 /* ---------- correct technique, matched to the side the swimmer is on ---------- */
@@ -167,7 +168,7 @@ function read(F,k,text){const out=[],bad=(why,x,unsafe)=>out.push({k,why,text:St
   // people, places and things that are not there
   for(const m of d.matchAll(new RegExp('\\b(\\d{1,2}) '+ADJ+'(?:'+PEOPLE+'|on the (?:left|right)|pairs)\\b','g'))){const n=+m[1],ok=[1,2,F.count,F.pairs,F.pairs*2,...F.groups.map(g=>g.count),...F.gear.flatMap(g=>[g.count,F.count-g.count])];if(!F.count&&!F.pairs?n>2:!ok.includes(n))bad(F.age===n?'"'+n+'" is their age, not how many there are':F.count?'There are '+say(F.count)+' swimmers, not '+say(n):'The number of swimmers was not said',x,true)}
   for(const g of POOL.gearIn(x))if(!q&&!F.gear.some(f=>f.name===g.name)&&!(g.name==='sinking toys'&&!/\btoys?|bricks?|pucks?/i.test(x)))bad('There '+(F.gear.length?'is no '+g.name+' in this lesson':'is no equipment in this lesson'),x)
-  for(const g of F.gear)if(g.count&&F.count>g.count&&/\b(?:each|every) swimmer\b[^.]*\b(?:has|holds|takes|gets)\b/i.test(x)&&g.re.test(x))bad('There are only '+say(g.count)+' '+g.name,x)
+  for(const g of F.gear)if(g.count&&F.count>g.count&&/\b(?:each|every) swimmer\b[^.]*\b(?:has|holds|takes|gets)\b|\bgive (?:each|every|all|everyone)\b/i.test(x)&&g.re.test(x))bad('There are only '+say(g.count)+' '+g.name,x)
   // events nobody asked for
   if(!q)for(const [re,w] of [[/\btag(?:s|ged|ging|gers?)?\b/i,'tag'],[/\brelays?\b/i,'a relay'],[/\bteams?\b/i,'teams'],[/\bpoints?\b(?! (?:to|at|your|the|down|up|out|forward))/i,'points'],[/\bpersonal best|\bown best|\bbeat your\b/i,'a personal best'],[/\bblindfold|\bwhistle/i,'that']])if(re.test(x)&&!new RegExp(re.source,'i').test(F.said))bad('Nobody asked for '+w,x)
   if(!F.race&&!q&&/\brac(?:e|es|ing)\b|\bfastest\b|\bwinners?\b|\b(?:you|who|swimmer|team|pair) wins?\b|\bfirst (?:one|swimmer|pair) (?:to|back)\b/i.test(x))bad('This is not a race',x)
@@ -190,7 +191,8 @@ function read(F,k,text){const out=[],bad=(why,x,unsafe)=>out.push({k,why,text:St
   if(/\b(?:instructor|I) (?:will )?(?:jump|dive|swim|glide|go under|push off)s?\b/i.test(x)||/\bwatch me (?:jump|dive|tuck|go under|swim)\b/i.test(x))bad('The instructor shows it from the deck with arms and words, and keeps watching the class',x,true)
   if(F.older&&/\b(?:motor ?boats?|choo|superstars?|little ones|buddies|teddy|froggy|splashy|yay|magic(?:al)?)\b/i.test(x)&&!/\bbuddies\b/i.test(F.said))bad('Too young for this class',x)
   if(/\bswim(?:s|ming)? toward(?:s)? (?:each other|your partner|one another)\b/i.test(x))bad('Swimmers never swim toward each other',x,true)
-  if(/\b(?:swimmer|preschool|adult|parent and tot) (?:[1-6]|one|two|three|four|five|six)\b/i.test(x)&&!/\bswimmer (?:one|two|1|2)\b/i.test(x))bad('Never name a program level',x)
+  if(/\b(?:swimmer|preschool|adult|parent and tot) (?:[1-6]|one|two|three|four|five|six)\b/i.test(x)&&!/\bswimmer (?:one|two|1|2)\b/i.test(x))bad(/^swimmer/i.test((x.match(/\b(?:swimmer|preschool|adult|parent and tot) (?:[1-6]|one|two|three|four|five|six)\b/i)||[''])[0])&&F.count?'Do not give swimmers numbers. Write "the next swimmers in line" instead':'Never name a program level',x)
+  if(/\bstand/i.test(x)&&/\bears in\b/i.test(x)&&!F.tot&&!q)bad('Nobody can stand with their ears in the water. Put the standing and the back position in two different steps',x)
   for(const [re,why,n2] of W.BANNED)if(re.test(x)&&!(n2&&NOT.test(x)))bad(why,x,true)
   const u=/[a-z]/.test(x)?W.unreal(x,F.said):'';if(u&&k!=='title')bad(typeof u==='string'&&u.length>3?u:'That is not real equipment',x)
  }
@@ -218,6 +220,9 @@ function walk(P,F){const out=[],bad=(why,k,unsafe)=>out.push({k:k||'steps',why,t
  // a start that is really given, before anybody moves
  {const sig=String(P.start_signal||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>1&&!/^(?:the|say|says|when|instructor|one|two|word|call|calls|called|signal|shout|and|or|single|quick)$/.test(w));if(!sig.length&&!/one|two|number|call/i.test(P.start_signal||''))bad('There is no start signal','start_signal')
   else if(sig.length&&!sig.some(w=>script.toLowerCase().includes(w.replace(/(?:s|ed|ping)$/,''))))bad('The start signal "'+P.start_signal+'" is never given in the steps','start_signal')}
+ for(const [i,x] of st.entries())if(!whoOf(F,x)&&/^(?:clap|call|say|show|point|demonstrate|signal|blow)\b/i.test(x.say))bad('Step '+(i+1)+': "'+x.say+'" is an order to the instructor. Put it in do, and put the words the swimmers hear in say')
+ {const go=st.findIndex(x=>whoOf(F,x)&&/\b(?:push(?:es)? off|kicks?|swims?|glides?|jumps?|blows?|pulls?|treads?)\b/i.test(x.do)&&!/\bready\b/i.test(x.do)),rule=/\brule\b|\bif i (?:say|call|clap)\b|\bdouble it\b|\btwice they\b/.test(F.t);if(rule&&go>0&&!st.slice(0,go).some(x=>/\b(?:if|when|same|twice|double)\b/i.test(x.say)&&/\b(?:double|twice|again|same|means|instead)\b/i.test(x.say)))bad('Say the whole rule to the swimmers before anybody moves')
+  if(/\bcall a number\b|\bcall(?:ing)? (?:out )?(?:a |the )?numbers?\b/.test(F.t)&&!st.some(x=>/^\W*(?:\w+\W+){0,3}$/.test(x.say)&&/\d/.test(digits(x.say))))bad('Really call the number in say, for example "Three!". Use the example numbers the instructor gave, in order, and in do say how many everyone does')}
  const lastSay=spoken.length?spoken[spoken.length-1].say:'';if(/^(?:ready|get ready|here we go)\W*$/i.test(lastSay))bad('The script stops at "'+lastSay+'"')
  // what the instructor asked for has to be there
  if(F.position==='back'&&!/\bbacks?\b/i.test(script))bad('They said on their backs. Say it in the steps','steps',true)
@@ -236,9 +241,10 @@ function walk(P,F){const out=[],bad=(why,k,unsafe)=>out.push({k:k||'steps',why,t
 /* ---------- 4. write ---------- */
 const quo=t=>t.replace(/“([^”]*)”|"([^"]*)"/g,(m,a,b)=>'‘'+(a||b||'')+'’').replace(/["“”]/g,'')
 const EXTRA=/^(?:easier|harder|variation[12]|notes|why|title|practising|ready_for|skill)$/
-function plan(r){const a=x=>Array.isArray(x)?x:[],T=Writer.tidy,s=x=>T(x==null?'':x),v=x=>({name:s(x&&x.name).toUpperCase().replace(/[.:]$/,''),text:end(s(x&&x.text))}),bare=x=>s(x).replace(/^["“(]+|["”)]+$/g,'').trim()
+function plan(r){const a=x=>Array.isArray(x)?x:[],T=Writer.tidy,s=x=>T(x==null?'':x).replace(/\b(?:his|her) (?=\w)/g,'their '),v=x=>({name:s(x&&x.name).toUpperCase().replace(/[.:]$/,''),text:end(s(x&&x.text))}),bare=x=>s(x).replace(/^["“(]+|["”)]+$/g,'').trim()
  const P={};for(const k of ['title','skill','practising','setup','start_signal','next_round','goal','watch','why','ready_for','easier','harder'])P[k]=s(r&&r[k])
  for(const k of ['practising','setup','goal','why','easier','harder','ready_for'])P[k]=Cap(end(P[k]))
+ if(P.practising&&!/^Practis/i.test(P.practising))P.practising='Practising '+(P.skill||'the skill').toLowerCase().replace(/\.$/,'')+': '+P.practising.replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase())
  P.title=P.title.replace(/^["“]|["”.]$/g,'').toUpperCase();P.next_round=bare(P.next_round);P.moves=a(r&&r.moves).filter(m=>m&&m.name).map(m=>({name:s(m.name),position:String(m.position||'other').toLowerCase(),how:Cap(end(s(m.how)))})).slice(0,5)
  P.steps=a(r&&r.steps).filter(x=>x&&(x.say||x.do)).map(x=>({who:s(x.who),say:end(Cap(bare(x.say))),do:end(Cap(bare(x.do))),from:String(x.from||'start wall').toLowerCase(),to:String(x.to||x.from||'start wall').toLowerCase(),hands:String(x.hands||'free').toLowerCase()})).slice(0,10)
  P.notes=a(r&&r.notes).map(x=>Cap(end(s(x)))).filter(Boolean).slice(0,3);P.variation1=v(r&&r.variation1);P.variation2=v(r&&r.variation2);return P}
@@ -267,7 +273,26 @@ function write(P,F,bag){const g={aka:'',goal_type:'Goal',explanation:[],warn:[]}
 const WALLJOBS=[[/bubbl|blow/,()=>['blow a long, slow stream of bubbles, then lift up for a breath','Bubbles','front','lips at the water, blowing slowly','bubbles']],
  [/whip kick/,b=>['whip kick '+(b?'on your back':'on your front'),b?'Whip kick on the back':'Whip kick',b?'back':'front','the feet go wider than the knees','whip kick']],
  [/kick/,b=>['flutter kick '+(b?'on your back':'on your front'),b?'Flutter kick on the back':'Flutter kick',b?'back':'front','the kick makes bubbles, not big splashes','flutter kick']]]
-function locked(note,levels){const F=facts(note,levels);if(F.groups.length!==2||!F.groups.every(g=>g.hold)||/\btag\b|\bpartner|\brelay\b/.test(F.t)||F.gear.length)return null
+// Fewer boards than swimmers: everybody travels every trip, and the boards move along the line.
+const TRIPS=[[/kick/,'side','side kick','Side kick','the ear rests on the long arm, and the kicks are small and quick'],[/whip kick/,'back','whip kick on your back','Whip kick on the back','the knees stay under the water'],[/whip kick/,'','whip kick','Whip kick','the feet go wider than the knees'],[/kick/,'back','kick on your back','Flutter kick on the back','the knees stay under the water'],[/kick/,'','kick on your front','Flutter kick','the kick makes bubbles, not big splashes']]
+function passing(F){const q=F.gear[0],n=F.count;if(F.gear.length!==1||!q.count||!n||q.count>=n||!/board|noodle/.test(q.name)||F.skills.length!==1||F.position==='rolling'||F.tot||F.hold||F.groups.length||F.nervous||/\btag\b|\bpartner|\bpairs?\b|\brelay|\bteams?\b|\brule\b|\bif i\b/.test(F.t)||F.levels.some(l=>/^(?:Pre|Parent|Swimmer 1|Adult 1)/.test(l))||/^P|T/.test(F.band))return null
+ const k=TRIPS.find(t=>t[0].test(F.t)&&(!t[1]||t[1]===F.position));if(!k)return null
+ const thing=q.name.split(' ').pop(),things=thing,b=q.count,m=F.amounts.find(a=>/^m/.test(a.unit)),far=m?say(m.n)+' metres':'',end1=m?'the '+far.replace('metres','metre')+' mark':'the far wall',trips=Math.ceil(n/b),B=say(b)+' '+(b===1?thing.replace(/s$/,''):things),mid=m?'marker':'far wall',who=b===1?'the first swimmer':'the first '+say(b)+' swimmers',next=b===1?'the next swimmer':'the next '+say(b)+' swimmers',rest=b===1?'the '+thing.replace(/s$/,''):b===2?'both '+things:'the '+things,wait=m?(F.stand?'stand up':'stay beside the wall and hold it'):'hold the wall',st=(w,sy,d,from,to,h)=>({who:w,say:sy,do:d,from,to,hands:h||'free'}),bodies=k[2].replace('your','their')
+ if(m&&!F.stand&&F.deep)return null
+ return {title:'pass the '+things,skill:k[3].toLowerCase()+' with and without a '+thing.replace(/s$/,''),practising:'Practising '+k[3].toLowerCase()+': everyone kicks on every trip, and the '+things+' move along the line so everybody gets a turn.',
+  setup:'All '+say(n)+' swimmers line up side by side at the wall, an arm’s length apart. '+Cap(who)+' in the line hold'+(b===1?'s':'')+' the '+(b===1?thing.replace(/s$/,''):B)+'. The other '+say(n-b)+' go without. The instructor stands to one side, where the whole line can be seen.',
+  moves:[{name:k[3],position:F.position||'front',how:''}],
+  steps:[st('everyone','Swimmers, line up at the wall. This order is your order the whole time.','Everyone lines up side by side, and '+who+' take'+(b===1?'s':'')+' the '+things+'.','start wall','start wall'),
+   st('everyone','With or without a '+thing.replace(/s$/,'')+', you do the same job: '+k[2]+'.','The instructor shows it once with a '+thing.replace(/s$/,'')+' and once without.','start wall','start wall'),
+   st('everyone','On “go”, '+k[2]+' to '+end1+' and '+wait+'.','Everyone gets ready.','start wall','start wall'),
+   st('everyone','Go!','All '+say(n)+' '+bodies+' to '+end1+' at the same time. '+Cap(say(n-b))+' go without.','start wall',mid),
+   st('everyone','Pass '+rest+' along to '+next+' in line.','The '+things+' go hand to hand along the line. Nobody throws one.',mid,mid),
+   st('everyone','Same job, back to the wall. Go!','All '+say(n)+' '+bodies+' back to the wall.',mid,'start wall'),
+   st('everyone','Hold the wall, and pass '+rest+' along again.',Cap(next)+' take'+(b===1?'s':'')+' the '+things+'. After the end of the line, the '+things+' go back to the start of it.','start wall','start wall')],
+  start_signal:'Go',next_round:'New hands on the '+things+'. We go again.',goal:'Everyone has a turn with a '+thing.replace(/s$/,'')+'. On every trip, with it and without it, '+k[4]+'.',watch:k[4],why:'Trying it with a '+thing.replace(/s$/,'')+' and then without shows swimmers what their own body has to do.',ready_for:'Swimmers who can '+(/side/.test(k[2])?'kick on their side':'kick')+' without help.',notes:['Everyone moves on every trip. Nobody sits out while they wait for a '+thing.replace(/s$/,'')+'.'],
+  easier:'For the first two trips, the instructor stays beside the swimmers who have no '+thing.replace(/s$/,'')+'.',harder:'On the trip right after a turn with the '+thing.replace(/s$/,'')+', keep the exact same body shape without it.',
+  variation1:{name:'SWIMMERS SAY GO',text:'Whoever is holding a '+thing.replace(/s$/,'')+' calls “go” together for that trip. The instructor checks that everyone is ready first.'},variation2:{name:'SAME OR DIFFERENT',text:'After a trip with a '+thing.replace(/s$/,'')+', the swimmer tells the person beside them one thing that felt different. Then the '+things+' pass along and everyone goes again.'}}}
+function locked(note,levels){const F=facts(note,levels);const ps=passing(F);if(ps)return ps;if(F.groups.length!==2||!F.groups.every(g=>g.hold)||/\btag\b|\bpartner|\brelay\b/.test(F.t)||F.gear.length)return null
  const js=F.groups.map(g=>{const j=WALLJOBS.find(w=>w[0].test(g.job)),others=Writer.skillsIn(g.job).length;return j&&others<=1?j[1](/\bbacks?\b/.test(g.job)):null});if(!js[0]||!js[1]||js[0][1]===js[1][1])return null
  const c=F.groups.map(g=>say(g.count)),st=(who,sy,d)=>({who,say:sy,do:d,from:'start wall',to:'start wall',hands:'one on the wall'}),both=t=>t.replace('your','their'),third=t=>both(t).replace(/^blow/,'blows').replace(/then lift/,'then lifts').replace(/^(whip|flutter) kick/,'does $1 kick')
  return {title:js.map(j=>j[4]).join(' and ').split(' ').slice(0,5).join(' '),skill:js.map(j=>j[1].toLowerCase()).join(' and ')+' at the wall',practising:'Practising two skills at one wall: group one works on '+js[0][4]+' and group two works on '+js[1][4]+', at the same time.',
@@ -284,7 +309,7 @@ async function make(note,levels,tools){const {ask,alive,tell,extra}=tools,F=fact
  let best=null
  if(tools.plan){const P=plan(tools.plan),bag=walk(P,F);if(window.WRITER_LOG)WRITER_LOG({F,P,bag});if(!bag.some(b=>!EXTRA.test(b.k)))best={P,bag,cost:0}}
  for(let i=0;i<3&&!(best&&best.cost<5)&&alive();i++){let r=null
-  try{r=await ask(RULES,best?{...data,your_plan:best.P,fix_these:best.bag.slice(0,9).map(b=>b.k+': '+b.why+(b.text?'. You wrote: '+b.text:''))}:data,PLAN,2600,i===2)}catch(e){if(!best)throw e;break}
+  try{r=await ask(RULES,best&&i===2?{...data,do_not_repeat:best.bag.slice(0,9).map(b=>b.why+(b.text?'. Never write: '+b.text:''))}:best?{...data,your_plan:best.P,fix_these:best.bag.slice(0,9).map(b=>b.k+': '+b.why+(b.text?'. You wrote: '+b.text:''))}:data,PLAN,2600,i===2)}catch(e){if(!best)throw e;break}
   if(!r)return null
   const P=plan(r),bag=walk(P,F),cost=bag.reduce((a,b)=>a+(b.unsafe&&!EXTRA.test(b.k)?20:EXTRA.test(b.k)?1:5),0);if(window.WRITER_LOG)WRITER_LOG({F,P,bag})
   if(!best||cost<best.cost)best={P,bag,cost}
