@@ -1,7 +1,7 @@
 // Turn My Mess Into a Swim Game: the page. Looks, bubbles and mini games match the sandwich page.
 ;(function(){
 'use strict'
-const VERSION=45
+const VERSION=46
 const $=id=>document.getElementById(id),notes=$('notes'),EMO=window.Emoji3D?Emoji3D.FONT:'sans-serif'
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 const store=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v))}catch(e){}}
@@ -37,7 +37,7 @@ function lines(g,age){const L=[],add=(label,text,path,li)=>{if(String(text||'').
  gap();add((g.technique_label||'What good looks like')+':',g.technique,['technique']);add(g.goal_type+':',g.goal,['goal']);add('',g.why,['why'])
  if(g.notes.length){gap();L.push({label:'Instructor Notes:',text:''});g.notes.forEach((x,i)=>add('',x,['notes',i],1))}
  const V=[];const had=L.length;add('Easier version:',g.easier,['easier'],1);add('Harder version:',g.harder,['harder'],1)
- for(const k of ['game1','game2'])if(g[k]&&g[k].text)L.push({label:(g[k].name||'GAME')+':',text:g[k].text,path:[k,'text'],li:1,after:g[k].reinforces?' [Reinforces '+g[k].reinforces+']':''})
+ for(const k of ['game1','game2'])if(g[k]&&g[k].text)L.push({label:(g[k].name||'GAME')+':',text:g[k].text,path:[k,'text'],li:1,after:g[k].reinforces?' [Reinforces '+String(g[k].reinforces).replace(/^reinforces\s+/i,'')+']':''})
  if(L.length>had)L.splice(had,0,{gap:1},{label:'Variations:',text:''})
  return L}
 const flat=x=>x.gap?'':(x.li?'• ':'')+[x.label,(x.pre||'')+(x.text||'')+(x.after||'')].filter(Boolean).join(' ')
