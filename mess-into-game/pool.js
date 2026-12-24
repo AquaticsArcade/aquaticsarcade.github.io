@@ -74,6 +74,32 @@ const G=[
  [['Underwater swim','Front crawl'],'The class is a ship’s engine. When the captain yells "hit the deck", everybody swims underwater for a few seconds, then finds a calm breathing rhythm again.'],
  [['Scissor kick','Whip kick'],'Swimmers deliver a package held dry above the water on their side. One good kick, then a long glide, and the count of kicks should go down each trip.'],
  [['Dives','Stride entry','Compact jump'],'Judges hold up fingers for control, not splash. Each entry has one job, such as staying shallow or keeping the hair dry.']]
+// Proven for each skill: an easier way, a harder way, and a tip an instructor would not guess.
+const WAYS={
+ 'Bubbles and going under':['Start with just the lips, then the chin, then the whole face, holding the wall.','Hum a tune underwater so the air comes out the whole time, and let a partner guess the song.','If a swimmer rubs their face every time, give the hands a job, such as holding a toy or a friend’s hands.'],
+ Floats:['Put a noodle under the arms, or wear a lifejacket, until the body goes soft.','Change shape slowly in the middle of the float without the hips sinking.','A stiff swimmer sinks. Ask for a sleepy jellyfish, not a statue.'],
+ Glides:['Hold a flutter board out front at the small curved end, arms long.','Squeeze a small flat toy between the hands and keep it there for the whole glide.','Have them go under before they push. A push from the top turns into a belly flop.'],
+ 'Rolling over':['Roll in a lifejacket, or with an instructor’s hand ready beside the shoulder.','Roll with the arms long past the ears and keep the legs quiet.','The head starts the roll. If they get stuck halfway, ask them to look at the wall, then the ceiling.'],
+ 'Flutter kick':['Hold the wall or lie on a noodle so the arms can rest.','Carry a small toy on the flutter board and keep it dry.','Big splashes usually mean bent knees. Ask for a small, bubbly kick with floppy feet.'],
+ 'Jump entries':['Start sitting on the edge and slide in, with the instructor’s hands out front to reach for.','Jump in, turn into a float before swimming back.','Give them something out front to reach for. It stops them from turning back to grab the wall.'],
+ 'Side glide':['Lay a noodle under the bottom arm.','Balance a small floating toy on the top hand and keep it above the water.','The ear rests on the arm like a pillow. If the head lifts, the hips sink.'],
+ 'Picking up from the bottom':['Put the rings on a step or in shallower water, close to the wall, and use the wall to push down.','Set each ring standing up, and pick it up on the way past without stopping the glide.','Let some air out on the way down. Swimmers with a big breath in float back up before they get there.'],
+ 'Sideways entry':['Sit on the edge first, with an instructor close by, and roll in from there.','Roll in, come up, and turn into a float straight away.','Practise the arms on deck first. The hands cover the head before anything else moves.'],
+ 'Treading water':['Tuck a noodle under the arms and work on the legs only.','Lift one hand out of the water and wave while the legs keep going.','Narrow knees are the usual trouble. Ask them to sit wide, like they are on an invisible pony.'],
+ 'Front crawl':['Hold a flutter board out front and swim with one arm at a time.','Leave one hand waiting out front until the other hand comes back to meet it.','Look for one goggle in the water when they breathe. Two goggles out means the head is lifting.'],
+ 'Back crawl':['Use one arm at a time, with a flutter board hugged to the stomach.','Balance a cup or small toy on the forehead for the whole swim.','Give them a line on the ceiling to follow. It keeps them straight and out of other swimmers’ way.'],
+ 'Whip kick':['Sit back on a noodle like a swing so they can watch their own feet.','Kick with the hands resting out of the water, so only the legs do the work.','Turn the toes out like a penguin on deck first. The feet learn it faster when they can see it.'],
+ 'Forward roll entry':['Start low, crouched at the edge, with an instructor in the water.','Roll in, then come up into a float.','Chin to chest and a look back through the legs starts the roll, and it carries them away from the wall.'],
+ Handstands:['Hold the instructor’s hand, or start with hands on a step.','Hold the handstand, then come down slowly into a float.','Blow a little air out of the nose so the water stays out.'],
+ Somersaults:['Tuck over a noodle at the surface and roll around it.','Finish in a streamline and push straight into a glide.','Chin stays tucked the whole way. If they open up early, they end up on their back.'],
+ Dives:['Start sitting or kneeling at the edge, in deep water only.','Glide in a streamline after the dive until the body slows down.','Arms squeeze the ears before they lean. The hands lead and the head follows.'],
+ Breaststroke:['Use a pull buoy and work on the arms only.','Take two kicks for every pull and hold the stretch.','Most trouble is a pull that is too big. If they can see their hands the whole time, it is the right size.'],
+ 'Underwater swim':['Swim just under the surface, beside the wall.','Swim through a hoop held underwater on the way.','A hard push off the wall does most of the work, so start under the water, not on top.'],
+ Eggbeater:['Tuck a noodle under the arms, or hold the wall with one hand, and work on one leg at a time.','Lift both hands out of the water so the legs do all the work.','If someone keeps sinking, check which way the feet circle, and that the feet are flexed.'],
+ 'Head-up front crawl':['Wear fins, or do it for just a few strokes at a time.','Keep the eyes on a target that the instructor moves.','The kick has to work harder when the head is up, so warm up the kick first.'],
+ 'Scissor kick':['Hold a noodle in the bottom hand for balance.','Carry something dry above the water with the top hand.','The glide is the rest. Ask for one good kick and a long wait.'],
+ 'Stride entry':['Practise the big step and the arm clap on deck first.','Keep the eyes on a target, and keep the hair dry.','The arms press down as the legs snap together. That is what stops them sinking.'],
+ 'Compact jump':['Practise the crossed legs and tight arms on deck first.','Hold the shape until the body stops going down, then come up beside the wall.','Protect the airway before the feet leave the edge.']}
 // Mechanics that work with any skill.
 const ANY=[
  'The instructor tells a ridiculous story. Every time one secret word is said, everyone does the skill at once. The word sneaks up on them.',
@@ -88,5 +114,5 @@ function like(names,turn,skip){const n=g=>g[0].filter(x=>names.includes(x)).leng
  const spin=l=>l.length?[...l.slice(t%l.length),...l.slice(0,t%l.length)]:l
  return [...spin(hit),...(skip?spin(ANY):[])].slice(0,skip?3:2)}
 function facts(text,have){const said=gearIn(text),rest=GEAR.filter(g=>have&&have.length?have.includes(g.name):g.common),all=[...new Set([...said,...rest])];return Object.fromEntries(all.map(g=>[g.name,g.does]))}
-return {GEAR,DEPTH,depthSaid,gearIn,like,facts}
+return {WAYS,GEAR,DEPTH,depthSaid,gearIn,like,facts}
 })()

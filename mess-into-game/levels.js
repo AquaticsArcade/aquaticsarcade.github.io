@@ -58,5 +58,6 @@ function fit(levels,text,isGuess){if(!levels.length)return null
   else late.push({name:s.name,from:first(s,low)})}
  return {levels,age:[...new Set(levels.map(l=>BANDS[bandOf(l)].age))].join('; '),guess:!!isGuess,on:on.slice(0,3),late}}
 const far=levels=>Math.max(...levels.map(l=>l==='Fitness Swimmer'?300:(FAR[track(l)]||[])[num(l)-1]||400))
-return {BANDS,SKILLS,bandOf,track,inText,taught,first,guess,fit,far}
+const at=n=>{const s=SKILLS.find(x=>x.name===n);return s&&s.at.S||0}
+return {at,BANDS,SKILLS,bandOf,track,inText,taught,first,guess,fit,far}
 })()
