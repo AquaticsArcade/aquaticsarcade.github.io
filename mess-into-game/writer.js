@@ -114,7 +114,7 @@ const BANNED=[
  [/\b(?:sushi|seafood|shrimps?|lobsters?|bacon|sausages?|hot ?dogs?|steaks?|chicken (?:nuggets?|dinner)|fish (?:sticks?|and chips|dinner|soup))\b/i,'Food in a game is never an animal. Make it soup, pizza, cake or ice cream.',0],
  [/\b(?:under|through|between)\s+(?:\w+.?s?\s+){0,3}legs\b/i,'No swimming through legs.',1],
  [/\b(?:who can hold|hold(?:ing)?\s+(?:your|their)\s+breath)\b[^.!?]*\b(?:longest|as long as|contest|record)\b/i,'No breath-holding contests.',0],
- [/\b(?:arms?|elbows?)\s+(?:\w+\s+)?tucked\b|\btuck(?:ed|ing)?\s+(?:your\s+|the\s+)?arms?\b/i,'In a streamline the arms are long and squeeze behind the ears.',1],[/\b(?:swimmer|partner) is the instructor\b/i,'The instructor plays the instructor.',1],
+ [/\b(?:arms?|elbows?)\s+(?:\w+\s+)?tucked\b|\btuck(?:ed|ing)?\s+(?:your\s+|the\s+|their\s+)?(?:arms?|elbows?)\b/i,'In a streamline the arms are long and squeeze behind the ears.',1],[/\b(?:swimmer|partner) is the instructor\b/i,'The instructor plays the instructor.',1],
  [/\bblindfold\w*/i,'Nothing across a face.',1],[/\bwhistles?\b/i,'No whistles. Lifeguards answer to them.',1],[/\bpush-?ups?\b/i,'No push-ups.',1],
  [/\b(?:eliminat\w+|(?:you.re|you are|swimmer is|they are|is) out of the game|last one (?:standing|left))\b/i,'Nobody is eliminated. Everyone keeps moving.',1],
  [/\bpoint(?:y|ed|ing)?\s+(?:your\s+|the\s+)?toes?\b|\bcup(?:ped|ping)?\s+(?:your\s+)?hands?\b|\bwindmill\s+arms?\b|\bzipper drill\b|\bfrog(?:gy)?\s+(?:legs?|kick)\b|\bbicycl\w+\s+(?:legs?|knees?|kick)\b|\blift(?:ing)?\s+(?:your|the)\s+(?:head|chin)\s+to\s+breathe\b/i,'That cue has to be unlearned later. Use relaxed feet, relaxed fingers, or roll to breathe.',1],
@@ -158,7 +158,7 @@ const SENSE=[
  [/\b(?:noodles?|(?<!diving )boards?|lifejackets?|floating toys?)\b[^.!?]*\b(?:from|on|at) the bottom\b/i,'Things that float are never on the bottom.',/$^/],
  [/\bhead.?first\b/i,'Nobody goes in head first unless diving is the skill.',/\bdiv(?:e|es|ing)\b|head.?first|\broll/i],
  [/\bfeet on (?:the|a|their) (?:flutter )?board/i,'Hands hold the board, not feet.',/$^/],
- [/\b(?:next|previous) swimmer\b|\bwhen the previous\b/i,'Everyone goes together. Nobody waits for the swimmer before them.',/next swimmer/i],
+ [/\b(?:next|previous) (?:swimmer|person|player|penguin|one in line)\b|\bwhen the previous\b/i,'Everyone goes together. Nobody waits for the swimmer before them.',/next swimmer/i],
  [/\brings?\b[^.!?]*\babove the bottom\b/i,'Sinking rings lie on the bottom.',/$^/],
  [/\b(?:keep|hold)(?:s|ing)? (?:their|your|the) (?:head|chin) (?:up|high)\b/i,'Lifting the head sinks the hips. Ears in on the back, face in on the front.',/head.?up|tread|egg/i]]
 // Small slips that can be put right on the spot, so a good line is not lost.
