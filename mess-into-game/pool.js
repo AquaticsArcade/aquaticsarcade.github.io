@@ -16,7 +16,8 @@ const GEAR=[
  ['sponges',/\bsponges?\b/i,'Soaks up water, floats, soft. For balancing on the forehead, washing, squeezing out rain.',0],
  ['mats',/\b(?:float(?:ing)? )?mats?\b/i,'Big and floating. For crawling onto, log rolls off the side, or a boat. Nobody goes under it and nobody stands on it.',0],
  ['tot dock',/\btot dock\b|\bplatform\b/i,'Gives small swimmers a place to stand and a rail to hold with long arms for kicking and bubbles.',0],
- ['watering can',/\bwatering cans?\b|\bbuckets?\b/i,'For pouring gentle rain on hands, shoulders or heads that are ready for it.',0],
+ ['bucket',/\bbuckets?\b/i,'For carrying water or collecting things. It sits on the deck or the edge.',0],
+ ['watering can',/\bwatering cans?\b/i,'For pouring gentle rain on hands, shoulders or heads that are ready for it.',0],
  ['reaching pole',/\bpole\b/i,'Held by the instructor. Swimmers go down it hand over hand to get to the bottom.',0],
  ['cones or kickboard signs',/\bcones?\b|\bpylons?\b/i,'Stands on the deck as a marker or a turning point. Never in the water.',0],
  ['ping-pong balls',/\bping.?pong\b/i,'Floats. For blowing across the water.',0]
