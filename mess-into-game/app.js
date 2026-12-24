@@ -1,7 +1,7 @@
 // Turn My Mess Into a Swim Game: the page. Looks, bubbles and mini games match the sandwich page.
 ;(function(){
 'use strict'
-const VERSION=14
+const VERSION=16
 const $=id=>document.getElementById(id),notes=$('notes'),EMO=window.Emoji3D?Emoji3D.FONT:'sans-serif'
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 const store=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v))}catch(e){}}
@@ -107,7 +107,7 @@ function keepFun(k,g){if(g.fun){k.fun=g.fun.why;k.used=[...(k.used||[]),...g.fun
 $('make').onclick=async()=>{if(active){after=()=>$('make').click();active.stop();return}
  const text=notes.value.trim();if(!text){$('status').textContent='Tell me your swim game idea first.';notes.focus();return}if(busy)return
  store('messPending1',text);$('captured').textContent='✔ We captured your words. They are saved while the writer works.';$('captured').hidden=false
- const levels=Writer.levelsIn(text)
+ const levels=Writer.levelsFor(text)
  const ok=await make({notes:text,levels},g=>{const k={id:Date.now()+'',notes:text,g,levels};keepFun(k,g);games.push(k);keep();if(notes.value.trim()===text)notes.value='';store('messPending1',null);open(k,true);$('status').textContent='Tap the microphone to make another one.'})
  $('captured').hidden=!!ok;if(!ok)$('captured').textContent='✔ Your words are saved and still in the box.'}
 $('again').onclick=()=>{const k=cur;if(!k)return;const old=k.g;make({notes:[k.notes,...(k.changes||[])].join('\n'),levels:levelsOf(k),avoid:[old.point,old.game1&&old.game1.name,old.game2&&old.game2.name].filter(Boolean).join(' / ')},g=>{const was=k.fun;k.g=g;keepFun(k,g);keep();open(k,true);toast('Here is another try.',9000,'Undo',()=>{k.g=old;k.fun=was;keep();open(k)})})}
@@ -122,7 +122,7 @@ $('fix').onclick=()=>{if(active){active.stop();return}$('fixPanel').hidden=false
 $('fixNo').onclick=()=>{after=null;if(active){active.quiet=true;active.stop()}$('fixPanel').hidden=true}
 $('fixGo').onclick=()=>{if(active){after=applyFix;active.stop()}else applyFix()}
 function applyFix(){const k=cur,t=$('fixText').value.trim();if(!k||!t||$('fixPanel').hidden)return
- const lv=Writer.levelsIn(t);change(k,t,lv.length?lv:levelsOf(k)).then(ok=>{if(!ok){$('fixPanel').hidden=false;$('fixText').value=t}})}
+ const lv=Writer.levelsFor(t);change(k,t,lv.length?lv:levelsOf(k)).then(ok=>{if(!ok){$('fixPanel').hidden=false;$('fixText').value=t}})}
 function change(k,t,levels){if(busy)return Promise.resolve(false)
  const old=k.g,was=k.changes||[],wl=k.levels;return make({notes:k.notes,levels,current:{...old,warn:undefined},change:t,said:was.join(' ')},g=>{Object.assign(k,{g,levels,changes:[...was,t]});keep();open(k,true);toast('Changed.',9000,'Undo',()=>{Object.assign(k,{g:old,changes:was,levels:wl});keep();open(k)})})}
 $('viewOriginal').onclick=()=>{const o=$('original');o.hidden=!o.hidden;$('viewOriginal').setAttribute('aria-expanded',!o.hidden);$('viewOriginal').textContent=o.hidden?'View original text':'Hide original text'}
@@ -194,8 +194,8 @@ $('print').onclick=$('pdf').onclick=e=>{toast(e.currentTarget.id==='pdf'?'Pick �
 let bub=null,freeLevel=''
 try{bub=window.bub=Bubbles.create($('bubbles'),{background:false,sound:true,volume:.2,maxBubbles:30,tapToPop:false});bub.warm(20)
  addEventListener('pointerdown',e=>{const t=e.target;if(t.closest&&t.closest('button,a,input,textarea,.panel,#gameBar,#beatWrap,#toast,[contenteditable]'))return;bub.unlockAudio();popped(bub.popAt(e.clientX,e.clientY))})}catch(e){}
-const levelsOf=k=>{if(k.levels)return k.levels;for(const t of [k.notes,...(k.changes||[])].reverse()){const l=Writer.levelsIn(t);if(l.length)return l}return []}
-function ideaLevels(){let o=Writer.levelsIn(notes.value);if(!o.length&&cur)o=levelsOf(cur);if(!o.length&&gameOn&&freeLevel)o=[freeLevel];return o}
+const levelsOf=k=>{if(k.levels)return k.levels;for(const t of [k.notes,...(k.changes||[])].reverse()){const l=Writer.levelsFor(t);if(l.length)return l}return []}
+function ideaLevels(){let o=Writer.levelsFor(notes.value);if(!o.length&&cur)o=levelsOf(cur);if(!o.length&&gameOn&&freeLevel)o=[freeLevel];return o}
 let turn=0
 // With no level said, the bubbles carry what makes a game fun.
 function funIdea(x){if(gameOn||x.k==='sm'||x.k==='blorp'||x.r<34||x.bad||(x.idea&&x.ideaLevel==='fun'))return;const shown=new Set(bub.bubbles.map(y=>y.idea));for(let n=0;n<6;n++){const w=FUN.FUN[turn++%FUN.FUN.length].name;if(!shown.has(w)){x.idea=w;x.ideaSmall=true;x.ideaLevel='fun';return}}}
