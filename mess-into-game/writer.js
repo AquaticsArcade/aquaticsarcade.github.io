@@ -110,6 +110,12 @@ function levelsIn(text){
 /* ---------- checks on what comes back ---------- */
 const no=/\b(?:no|not|never|without|instead of|rather than|avoid|don.?t|skip)\b/i
 const BANNED=[
+ [/\binstructor\b[^.!?]*\b(?:turns? (?:around|away)|turns? (?:their|his|her) back|back (?:is )?turned|(?:falls?|is|fast) asleep|(?<!pretend )snor(?:es|ing)\b(?! noise)|looks? away|covers? (?:their|his|her) eyes|hides? (?:their|his|her) (?:eyes|face)|not (?:looking|watching))|\bnobody is watching\b|\bwhen the (?:guard|boss|instructor) (?:turns|is not looking|looks away)/i,'The instructor never looks away from the swimmers, not even as a joke.',0],
+ [/\b(?:swim|swims|swimming|go|goes|going|pass|passes|duck|ducks|crawl|crawls|dive|dives)\b (?:right |straight )?(?:under|underneath|beneath) (?:the|a|your|their|each|another|someone)[a-z’' ]{0,14}(?:mat|partner|buddy|board|noodle|legs?|bridge|instructor|friend|swimmer|person|raft|boat)\b/i,'Nobody swims under a mat, a board or another person.',0],
+ [/\bstay(?:s|ing)? (?:down|under)\b[^.!?]*\b(?:as long as|until|longest)\b|\bhold(?:s|ing)? (?:your|their) breath\b|\bas long as (?:you|they) can\b[^.!?]*\bunder/i,'No breath-holding. Go under, do the job, come straight up.',0],
+ [/\b(?:tie[sd]?|tying|strap(?:s|ped)?|clip(?:s|ped)?|attach(?:es|ed)?|fasten(?:s|ed)?|loop(?:s|ed)?)\b[^.!?]*\b(?:wrists?|ankles?|waists?|necks?|arms?|legs?|swimmers?)\b/i,'Nothing is tied or clipped onto a swimmer.',0],
+ [/\b(?:in|between) (?:your|their|his|her|the) (?:teeth|mouths?)\b/i,'Nothing goes in a mouth.',0],
+ [/\b(?:close|closes|closing|shut|shuts|cover|covers) (?:your|their) eyes\b|\b(?:with )?eyes (?:closed|shut)\b(?![^.!?]*\b(?:instructor|badly|wrong))|\bblindfold\w*/i,'Eyes stay open. No blindfolds and no closed eyes.',1],
  [/\b(?:tape[sd]?|taping)\b(?!\s+measure)/i,'Tape does not hold in a pool. Clip or tie it to the lane rope, float it on a flutter board, or set it on the deck.',1],
  [/\b(?:fishing|hunters?|kill(?:s|ed|ing)?|slaughter|butcher|(?<!(?:treasure|scavenger|toy|ring|colour|egg)\s)hunt(?:s|ed|ing)?|catch(?:es|ing)?\s+(?:a |the |some |more |your )?(?:fish|animals?)|eat(?:s|en|ing)?\s+(?:up\s+)?(?:a |the |all |your )?(?:fish|animals?|swimmers?|minnows?))\b/i,'Keep it kind to animals: no hunting, fishing or eating them. Make it helping, feeding or finding.',0],
  [/\b(?:sushi|seafood|shrimps?|lobsters?|bacon|sausages?|hot ?dogs?|steaks?|chicken (?:nuggets?|dinner)|fish (?:sticks?|and chips|dinner|soup))\b/i,'Food in a game is never an animal. Make it soup, pizza, cake or ice cream.',0],
