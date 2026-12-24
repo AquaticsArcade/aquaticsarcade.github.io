@@ -177,6 +177,9 @@ const skillsIn=t=>[...new Set([...LEVELS.inText(t),...FUN.inText(t)].map(s=>s.na
 // Older and stronger swimmers love a contest. Set for each game that is written.
 let contestOk=false
 const PROPS=/\b(?:stickers?|snakes?|socks?|cups?|balls?|toys?|rings?|hoops?|(?:flutter|kick) ?boards?|noodles?|sponges?|mats?|buckets?|chests?|straws?|dice|cards?|paddles?|goggles|ducks?|bricks?)\b/i,OLDBABY=/\b(?:waddl\w+|penguins?|pirates?|fair(?:y|ies)|unicorns?|bunn(?:y|ies)|mermaids?|kitt(?:y|en|ens|ies)|pupp(?:y|ies)|parade)\b/i
+// "I've brought rubber snakes": a prop the instructor says they have is real, and the card must use it
+function brought(t){const m=String(t||'').match(/\b(?:I|we)(?:.ve| have)? ?(?:brought|am bringing|are bringing|.m bringing|.re bringing|bring|packed|made|printed)\s+(?:in |along |some |a bunch of |a bag of |a box of |lots of |my |our |the |these |those |a |an )*([a-z][a-z' -]{2,40}?)(?=\s*(?:[,.!?;]|$)|\s+(?:and|so|for|to|today|but|that|which|with|because|as)\b)/i);return m&&!/^(?:nothing|no |them|it|only)\b/i.test(m[1])?m[1].trim().toLowerCase():''}
+const stem=w=>w.split(' ').pop().replace(/(?:es|s)$/,'')
 function faults(g,said,levels,have){const out=[],LV=levels||[],older=contestOk||LV.length&&LV.every(l=>/S2|S3|A/.test(LEVELS.bandOf(l))),little=LV.length&&LV.every(l=>/[TP]/.test(LEVELS.bandOf(l))),reach=LV.length?LEVELS.far(LV):0
  if(said!=null){const plainKick=/\bkick/i.test(said)&&!KICKS.test(said),raceOk=contestOk||/\brac(?:e|es|ing)\b|first (?:one )?to|\bwins?\b/i.test(said)
   const see=(k,t,i)=>{for(const x of String(t||'').match(/[^.!?]+[.!?]*/g)||[]){const w=i==null?[k]:[k,i]
@@ -192,6 +195,7 @@ function faults(g,said,levels,have){const out=[],LV=levels||[],older=contestOk||
     if(little&&k==='explanation'&&x.split(/\s+/).length>20)out.push({where:w,why:'Too many words at once for this age. Break it into short lines.',text:x.trim()})}}}
   for(const k of ['skill','equipment','point','setup','technique','goal','why','easier','harder'])see(k,g[k]);for(const k of ['explanation','notes'])g[k].forEach((x,i)=>see(k,x,i));g.demos.forEach((d,i)=>see('demos',d.how,i))
   for(const k of ['game1','game2'])see(k,g[k].name+'. '+g[k].text)}
+ {const b=brought(said);if(b&&!new RegExp('\\b'+stem(b),'i').test([g.equipment,g.setup,g.point,...(g.explanation||[])].join(' ')))out.push({where:['equipment'],why:'The instructor brought '+b+'. They are real. The activity must use them, and the equipment line must list them.',text:String(g.equipment||'')})}
  if(/\b(?:swimmer|preschool|adult|parent and tot)\s+[1-6]\b/i.test(g.level))out.push({where:['level'],why:'Describe what they can do. Do not name a program level.',text:'',level:1})
  for(const k of ['easier','harder'])if(/\b(?:shorter|longer|faster|slower)\b/i.test(g[k]))out.push({where:[k],why:'Change the equipment or the task, not the distance, time or speed.',text:g[k]})
  const look=(v,where)=>{for(const x of String(v||'').match(/[^.!?]+[.!?]*/g)||[])for(const [re,why,neg] of BANNED)if(re.test(x)&&!(neg&&no.test(x)))out.push({where,why,text:x.trim()})}
@@ -226,7 +230,8 @@ async function ask(rules,data,schema,limit,say,alive){
 async function write(job,say,alive){
  const levels=job.levels||[],data={transcript:hearFix(job.notes)}
  // "We only have noodles" is all it takes to say what is in the equipment room
- {const m=[data.transcript,job.said,job.change].filter(Boolean).join('. ').match(/\b(?:(?:only|just)(?: really)? (?:have|got)|have only|all (?:I|we)(?:.ve)? (?:have|got) (?:is|are))\b([^.!?]*)/i),g=m?POOL.gearIn(m[1]).map(x=>x.name):[];const none=/\b(?:no (?:equipment|gear|toys|props)|without (?:any )?(?:equipment|gear|toys|props)|(?:have|got|with|brought) nothing|nothing (?:today|to use|at all))\b/i.test([data.transcript,job.said,job.change].filter(Boolean).join('. '));job={...job,gear:g.length?g:none?['nothing']:undefined};if(none&&!g.length)data.equipment_rule='There is NO equipment today. Every game uses only the swimmers, the wall and the water. No props of any kind.'}
+ {const m=[data.transcript,job.said,job.change].filter(Boolean).join('. ').match(/\b(?:(?:only|just)(?: really)? (?:have|got)|have only|all (?:I|we)(?:.ve)? (?:have|got) (?:is|are))\b([^.!?]*)/i),g=m?POOL.gearIn(m[1]).map(x=>x.name):[];const none=/\b(?:no (?:equipment|gear|toys|props)|without (?:any )?(?:equipment|gear|toys|props)|(?:have|got|with|brought) nothing|nothing (?:today|to use|at all))\b/i.test([data.transcript,job.said,job.change].filter(Boolean).join('. '));job={...job,gear:g.length?g:none?['nothing']:undefined};{const b=brought([data.transcript,job.said,job.change].filter(Boolean).join('. '));if(b)data.props_brought='The instructor brought '+b+'. They are real and they are the star: the main activity and at least two of the games use them, and they can be the prize. Use them the way that thing really behaves in water.'}
+ if(none&&!g.length)data.equipment_rule='There is NO equipment today. Every game uses only the swimmers, the wall and the water. No props of any kind.'}
  if(levels.length){const f=LEVELS.fit(levels,data.transcript+' '+(job.change||'')+' '+(job.current?job.current.skill:''))
   data.written_for={who:levels.join(' and ')+', '+f.age,age_rules:[...new Set(levels.map(l=>LEVELS.BANDS[LEVELS.bandOf(l)].rules))],skills_this_level_has:f.on.length?f.on.map(o=>o.name):[...new Set(levels.flatMap(l=>IDEAS.bigIdeas[l]))],...(f.on.length?{look_for:f.on.map(o=>o.name+': '+o.look)}:{}),...(f.late.length?{later_skills:f.late.map(o=>o.name)}:{})}
   data.approved_cues=[...new Set(levels.flatMap(l=>IDEAS.smallIdeas[l]||[]))].map(x=>x.replace(/tummy/g,'stomach'))
@@ -273,5 +278,5 @@ async function write(job,say,alive){
  for(const k of ['setup','point','technique','goal','why','easier','harder','equipment'])if(((g[k]||'').match(/["“”]/g)||[]).length%2)g[k]=g[k].replace(/^["”]\s*/,'').replace(/\s*["“]$/,'')
  g.warn=warn;if(fun)g.fun=fun;return g}
 async function hear(audio,mime,prompt){const v=await post({transcribe:{audio,mime,prompt},fallback:'voice'});if(typeof v.text!=='string')throw Error(v.error||'The voice writer did not answer.');return v.text}
-return {write,skillsIn,hear,hearFix,levelsIn,clean,faults,tidy,RULES}
+return {write,brought,skillsIn,hear,hearFix,levelsIn,clean,faults,tidy,RULES}
 })()
