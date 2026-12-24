@@ -39,7 +39,7 @@ function facts(note,levels){
  {const x=W.cutFaults?W.cutFaults(said):said,bk=/\bon(?:to)? (?:their|the|your) backs?\b|\bback (?:glide|float|crawl|kick)|\bbaby on (?:their|the) back\b/i.test(x),fr=/\bon(?:to)? (?:their|the|your) (?:fronts?|stomachs?|tumm(?:y|ies)|bell(?:y|ies))\b|\bfront (?:glide|float|crawl)|\bbreaststroke\b/i.test(x),sd=/\bon (?:their|the|your|one) sides?\b|\bside (?:kick|glide)/i.test(x)&&!/\broll\w* to the side\b/i.test(x),turn=/\broll\w*|\bflip|\bturn over/i.test(x);F.position=turn&&(bk&&fr||bk&&!sd)?'rolling':[bk,fr,sd].filter(Boolean).length===1?(bk?'back':fr?'front':'side'):''}
  // gear, with how many. "Absolutely no equipment" empties the list
  const none=/\bno (?:equipment|gear|toys|props|noodles or boards)\b|\bwithout (?:any )?(?:equipment|gear)\b|\bnothing to use\b/.test(t)
- if(!none){const yes=W.ruledOut?W.ruledOut(said):said;for(const q of POOL.gearIn(yes)){const m=new RegExp('\\b(\\d{1,2}|a|an) '+ADJ+'(?:float(?:ing)? |flutter |kick ?|sinking |dive |pool |beach )?(?:'+q.re.source+')','i').exec(digits(yes));F.gear.push({name:q.name,re:q.re,count:m?(+m[1]||1):0})}
+ if(!none){const yes=W.ruledOut?W.ruledOut(said):said;for(const q of POOL.gearIn(yes)){const m=new RegExp('\\b(\\d{1,2}|a|an) '+ADJ+'(?:float(?:ing)? |flutter |kick ?|sinking |dive |pool |beach )?(?:'+q.re.source+')','i').exec(digits(yes));F.gear.push({name:q.name,re:q.re,count:m?(+m[1]||0):0})}
   const b=W.brought(said);if(b&&!F.gear.length)F.gear.push({name:b,re:new RegExp('\\b'+b.split(' ').pop().replace(/s$/,''),'i'),count:0})}
  F.noGear=none
  // in one place, unless the note says they go somewhere
@@ -170,7 +170,7 @@ function read(F,k,text){const out=[],bad=(why,x,unsafe)=>out.push({k,why,text:St
  for(const x of sentences(text)){const d=digits(x),neg=NOT.test(x),q=neg&&k!=='title'
   // people, places and things that are not there
   for(const m of d.matchAll(new RegExp('\\b(\\d{1,2}) '+ADJ+'(?:'+PEOPLE+'|on the (?:left|right)|pairs)\\b','g'))){const n=+m[1],ok=[1,2,F.count,F.pairs,F.pairs*2,...F.groups.map(g=>g.count),...F.gear.flatMap(g=>[g.count,F.count-g.count])];if(!F.count&&!F.pairs?n>2:!ok.includes(n))bad(F.age===n?'"'+n+'" is their age, not how many there are':F.count?'There are '+say(F.count)+' swimmers, not '+say(n):'The number of swimmers was not said',x,true)}
-  for(const g of POOL.gearIn(x))if(!q&&!F.gear.some(f=>f.name===g.name)&&!(g.name==='sinking toys'&&!/\btoys?|bricks?|pucks?/i.test(x)))bad('There '+(F.gear.length?'is no '+g.name+' in this lesson':'is no equipment in this lesson'),x)
+  for(const g of POOL.gearIn(x.replace(/\bfloat(?:ing|s|y)?\b(?! ?(?:toy|mat|ring))/gi,' ')))if(!q&&!F.gear.some(f=>f.name===g.name)&&!(g.name==='sinking toys'&&!/\btoys?|bricks?|pucks?/i.test(x)))bad('There '+(F.gear.length?'is no '+g.name+' in this lesson':'is no equipment in this lesson'),x)
   for(const g of F.gear)if(g.count&&F.count>g.count&&/\b(?:each|every) swimmer\b[^.]*\b(?:has|holds|takes|gets)\b|\bgive (?:each|every|all|everyone)\b/i.test(x)&&g.re.test(x))bad('There are only '+say(g.count)+' '+g.name,x)
   // events nobody asked for
   if(!q)for(const [re,w] of [[/\btag(?:s|ged|ging|gers?)?\b/i,'tag'],[/\brelays?\b/i,'a relay'],[/\bteams?\b/i,'teams'],[/\bpoints?\b(?! (?:to|at|your|the|down|up|out|forward))/i,'points'],[/\bpersonal best|\bown best|\bbeat your\b/i,'a personal best'],[/\bblindfold|\bwhistle/i,'that']])if(re.test(x)&&!new RegExp(re.source,'i').test(F.said))bad('Nobody asked for '+w,x)
@@ -197,7 +197,7 @@ function read(F,k,text){const out=[],bad=(why,x,unsafe)=>out.push({k,why,text:St
   if(/\b(?:swimmer|preschool|adult|parent and tot) (?:[1-6]|one|two|three|four|five|six)\b/i.test(x)&&!/\bswimmer (?:one|two|1|2)\b/i.test(x))bad(/^swimmer/i.test((x.match(/\b(?:swimmer|preschool|adult|parent and tot) (?:[1-6]|one|two|three|four|five|six)\b/i)||[''])[0])&&F.count?'Do not give swimmers numbers. Write "the next swimmers in line" instead':'Never name a program level',x)
   if(/\bstand/i.test(x)&&/\bears in\b/i.test(x)&&!F.tot&&!q)bad('Nobody can stand with their ears in the water. Put the standing and the back position in two different steps',x)
   for(const [re,why,n2] of W.BANNED)if(re.test(x)&&!(n2&&NOT.test(x)))bad(why,x,true)
-  const u=/[a-z]/.test(x)?W.unreal(x,F.said):'';if(u&&k!=='title')bad(typeof u==='string'&&u.length>3?u:'That is not real equipment',x)
+  const u=/[a-z]/.test(x)?W.unreal(x,F.said):'';if(u&&/^(?:step|setup)/.test(k)&&!/close|caller|helps?\b|^(?:little|swimmers?|grown|partner|leader|pairs?)/.test(u))bad(typeof u==='string'&&u.length>3?u:'That is not real equipment',x)
  }
  const home=FUN.worldsIn(F.said);if(FUN.worldsIn(String(text).replace(/\bspaces?\b/gi,' ')).some(w=>!home.includes(w)))bad('No theme or pretend world was asked for',text)
  return out}
@@ -237,7 +237,7 @@ function walk(P,F){const out=[],bad=(why,k,unsafe)=>out.push({k:k||'steps',why,t
  if(F.mistake){const w=(F.mistake.match(/[a-z]{4,}/g)||[]).filter(x=>!/^(?:they|their|straight|instead|before|with|when|that|keep|just)$/.test(x)).map(x=>x.replace(/(?:ing|es|s)$/,'').slice(0,5));if(w.length&&!w.some(x=>String(P.goal).toLowerCase().includes(x)))bad('The goal has to catch the mistake: they '+F.mistake,'goal')}
  {const ent=/\bjump/i.test(F.said)&&/\bjump/i.test(script);if(ent&&!/\bclear\b/i.test(all))bad('Before every jump, swimmers check that their landing space is clear','steps',true)}
  {const mx=Math.min(...F.levels.map(l=>TREAD[l]||999));const m=/\b(\d{1,3}) (second|minute)/.exec(digits([P.goal,P.easier,P.harder,script].join(' ')));if(m&&/tread/i.test(F.said)&&!/second|minute/.test(F.t)&&(+m[1])*(m[2]==='minute'?60:1)>mx)bad('That is longer than this level treads','goal',true)}
- for(const k of ['easier','harder'])if(/^(?:\W*(?:take|have) (?:a|more|three|extra)\b[^.]*\b(?:rest|breath|break)s?|[^.]*\b(?:shorter|longer|faster|farther|further|(?:increase|raise|add to) the (?:speed|distance|number|time)|larger number|bigger number|more (?:kicks|lengths|laps|strokes|seconds))\b)/i.test(P[k]||''))bad('Change the help or the task, not the distance, time or speed',k)
+ for(const k of ['easier','harder'])if(!/\bblow|\bbreath|\bbubble/i.test(P[k]||'')&&/^(?:\W*(?:take|have) (?:a|more|three|extra)\b[^.]*\b(?:rest|breath|break)s?|[^.]*\b(?:shorter|longer|faster|farther|further|(?:increase|raise|add to) the (?:speed|distance|number|time)|larger number|bigger number|more (?:kicks|lengths|laps|strokes|seconds))\b)/i.test(P[k]||''))bad('Change the help or the task, not the distance, time or speed',k)
  for(const k of ['goal','watch','setup','practising'])if(!String(P[k]||'').trim())bad('The '+k+' is missing',k)
  {const t=String(P.title||'').trim();if(!t||t.split(/\s+/).length>5||/\b(?:or|and|the|of|to|a)$/i.test(t))bad('The title is two to four words that name the main action','title')}
  const seen=new Set();return out.filter(o=>{const k=o.why+o.text;if(seen.has(k))return false;seen.add(k);return true})}
