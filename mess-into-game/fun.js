@@ -85,7 +85,7 @@ const MORE=[
 ].map(([name,re,how])=>({name,re,how}))
 // What everyone does, and the detail that makes it count. "They ..., and it only counts when ..."
 const DO={
- 'Bubbles and going under':['go under and blow a long stream of bubbles','the bubbles last the whole way'],
+ 'Bubbles and going under':['blow a long stream of bubbles','the bubbles last for the whole breath'],
  Floats:['float calmly','the ears are in and the body is soft'],
  Glides:['push off and glide in a streamline','the arms stay behind the ears'],
  'Rolling over':['roll from front to back and settle','the roll stays long and flat'],
