@@ -86,6 +86,7 @@ const HOW=[
  [/streamline|glid|push.?off|rocket|torpedo|blast/i,'Streamline','Arms long past the head, hands stacked, arms squeezing behind the ears, face in, body long and still.'],
  [/flutter|\bkick/i,'Flutter kick','Small, quick kicks from the hips, a slight knee bend, loose relaxed feet that stay in the water.'],
  [/whip|breaststroke/i,'Whip kick','Heels draw up and out, feet flexed and wider than the knees, circle around and squeeze the feet together.'],
+ [/scissors? kick/i,'Scissor kick','On your side. Legs wide, one forward, one back. Both legs snap together at the same time, then glide.'],
  [/egg.?beater/i,'Eggbeater','In deep water. Sit wide, knees wide, feet flexed and wider than the knees. One leg, then the other: each foot goes back, side, front, like a letter D.'],
  [/tread/i,'Treading','In deep water. Sit wide in the water, wide knees, circle the feet, hands sweep side to side.'],
  [/front crawl|freestyle|side breath/i,'Front crawl','One arm waits out front. Roll the whole body, breathe to the side with one goggle in the water, pull past the hip.'],
