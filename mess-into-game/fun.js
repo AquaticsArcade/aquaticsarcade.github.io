@@ -134,7 +134,7 @@ const FRAME={
  still:{start:'hold the wall with one hand',go:'let go and {do}',finish:'Reach for the wall and hold it.',again:'Shake it out. We go again.'},
  entry:{start:'stand at the edge with your toes over',go:'{do}',finish:'Swim back to the wall and hold it.',again:'Climb out and line up along the edge.'},
  talk:{start:'hold the wall',go:'{do}',finish:'Come back to the wall.',again:'We go again.'},
- 'Picking up from the bottom':{go:'go under, grab your ring and come up',finish:'Hold your ring up high at the wall.',again:'Drop your ring back in beside the wall, and hold the wall.',setup:'One sinking ring for each swimmer lies on the bottom, right in front of them.',goal:'Every swimmer comes up with a ring.'},
+ 'Picking up from the bottom':{go:'go under, grab your ring and come up',finish:'Hold your ring up high at the wall.',again:'Drop your ring back in beside the wall, and hold the wall.',setup:'One ring for each swimmer lies on the bottom, right in front of them.',goal:'Every swimmer comes up with a ring.'},
  Floats:{start:'hold the wall with both hands',go:'lie back with your ears in, and let your legs come up',does:'Everyone floats for three slow breaths.',finish:'After three slow breaths, bring your knees up and hold the wall.',again:'Hold the wall. We go again.',goal:'Everyone floats for three slow breaths with the ears in, and gets back to the wall.'},
  'Rolling over':{start:'hold the wall',go:'lie on your front with your face in, roll over onto your back like a log, and float',finish:'Ears in, stomach up. Then reach for the wall.',again:'Next time, roll the other way.',goal:'Everyone rolls from front to back and finishes in a calm back float.'},
  'Treading water':{go:'let go and tread with wide knees',does:'Everyone treads for about fifteen seconds.',finish:'Grab the wall and take a breath.',again:'We go again.'},
@@ -176,7 +176,7 @@ const BUILD=[
 // The two or three fun elements a game should use: first what the instructor already hinted at, then what the game is built on.
 function pick(keys,text,little){const h=heard(text).filter(f=>!(little&&f.older)).map(f=>f.key);return [...new Set([...keys.filter(k=>h.includes(k)),...keys,...h])].slice(0,2)}
 // Every game this skill, these words and this age could use, shuffled. Games used lately go to the back, and what the instructor hinted at comes first.
-function build(name,text,little,recent,rand){const d=DO[name];if(!d)return [];const r=rand||Math.random,hints=heard(text).map(f=>f.key),kind=kindOf(name),w=worldsIn(text),worlds=w.length?w:PLAIN,old=recent||[]
+function build(name,text,little,recent,rand,dd){const d=dd||DO[name];if(!d)return [];const r=rand||Math.random,hints=heard(text).map(f=>f.key),kind=kindOf(name),w=worldsIn(text),worlds=w.length?w:PLAIN,old=recent||[]
  return BUILD.filter(b=>!(b.not||[]).includes(kind)&&(!b.only||b.only.includes(kind))&&!(little&&b.has.some(k=>rule(k).older)))
   .map(b=>({b,at:r()+(b.has.some(k=>hints.includes(k))?.45:0)-(old.includes(b.has.join('+'))?2:0)})).sort((x,y)=>y.at-x.at)
   .map(({b},i)=>{const [n,t]=b.make(worlds[(i+Math.floor(r()*worlds.length))%worlds.length],d);return {name:n,text:t,has:b.has,reinforces:REINFORCES[b.has[0]]}})}
