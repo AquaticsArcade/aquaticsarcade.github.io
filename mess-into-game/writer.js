@@ -65,7 +65,7 @@ easier: one sentence. Change the equipment or the help, such as a noodle, a flut
 harder: one sentence. Change the task or the equipment, never the distance, time or speed.
 notes: two things an instructor would not guess: a trick that makes this card run well, or what to look for. Never obvious things like stay close, be safe or use the wall.
 
-Obey equipment_facts and water: use a thing only for what it really does, and use nothing that is not on the card or in that list.  Every new game must change what swimmers DO, not only what the instructor shouts, and its name is never the card's title. Easier and harder must really change this skill: more or less help, floating aid, or a new job for the body. Swimmers may not be able to stand, so nobody walks, hops, jumps over or crawls. A swimmer gliding in a streamline has empty hands. Beginners stay within reach and can always get to the wall. When written_for is given, every game follows its age_rules and uses only skills that level has. Call the instructor "the instructor" and "they", never I or me outside quotation marks. Never tape. No tethers, towing, swimming under people or through legs, breath-holding contests, blindfolds, chasing on the back, diving in shallow water, whistles or elimination. Kind to animals: no hunting, fishing, catching to eat. Nothing scary. Say swimmer and stomach. Canadian spelling. Plain words, full sentences, no dashes, no markdown.`
+Obey equipment_facts and water: use a thing only for what it really does, and use nothing that is not on the card or in that list.  Every new game must change what swimmers DO, not only what the instructor shouts, and its name is never the card's title. Easier and harder must really change this skill: more or less help, floating aid, or a new job for the body. Swimmers may not be able to stand, so nobody walks, hops, jumps over or crawls. A swimmer gliding in a streamline has empty hands. Beginners stay within reach and can always get to the wall. When written_for is given, every game follows its age_rules and uses only skills that level has. Call the instructor "the instructor" and "they", never I or me outside quotation marks. Never tape. No tethers, towing, swimming under people or through legs, breath-holding contests, blindfolds, chasing on the back, diving in shallow water, whistles or elimination. Kind to animals: no hunting, fishing, catching to eat, and food is never fish or meat. Nothing scary. Say swimmer and stomach. Canadian spelling. Plain words, full sentences, no dashes, no markdown.`
 
 const S={type:'string'},obj=p=>({type:'object',properties:p,required:Object.keys(p),additionalProperties:false}),list=i=>({type:'array',items:i})
 const mini=obj({name:S,text:S,reinforces:S})
@@ -108,6 +108,7 @@ const no=/\b(?:no|not|never|without|instead of|rather than|avoid|don.?t|skip)\b/
 const BANNED=[
  [/\b(?:tape[sd]?|taping)\b(?!\s+measure)/i,'Tape does not hold in a pool. Clip or tie it to the lane rope, float it on a flutter board, or set it on the deck.',1],
  [/\b(?:fishing|hunters?|kill(?:s|ed|ing)?|slaughter|butcher|(?<!(?:treasure|scavenger|toy|ring|colour|egg)\s)hunt(?:s|ed|ing)?|catch(?:es|ing)?\s+(?:a |the |some |more |your )?(?:fish|animals?)|eat(?:s|en|ing)?\s+(?:up\s+)?(?:a |the |all |your )?(?:fish|animals?|swimmers?|minnows?))\b/i,'Keep it kind to animals: no hunting, fishing or eating them. Make it helping, feeding or finding.',0],
+ [/\b(?:sushi|seafood|shrimps?|lobsters?|bacon|sausages?|hot ?dogs?|steaks?|chicken (?:nuggets?|dinner)|fish (?:sticks?|and chips|dinner|soup))\b/i,'Food in a game is never an animal. Make it soup, pizza, cake or ice cream.',0],
  [/\b(?:under|through|between)\s+(?:\w+.?s?\s+){0,3}legs\b/i,'No swimming through legs.',1],
  [/\b(?:who can hold|hold(?:ing)?\s+(?:your|their)\s+breath)\b[^.!?]*\b(?:longest|as long as|contest|record)\b/i,'No breath-holding contests.',0],
  [/\barms?\s+(?:\w+\s+)?tucked\b|\btuck(?:ed|ing)?\s+(?:your\s+|the\s+)?arms?\b/i,'In a streamline the arms are long and squeeze behind the ears.',1],[/\b(?:swimmer|partner) is the instructor\b/i,'The instructor plays the instructor.',1],
@@ -151,7 +152,7 @@ const SENSE=[
  [/\bdiv(?:e|es|ing)\b(?!\s+(?:rings?|toys?|sticks?|tank))/i,'Say go under. Dive means a head first entry.',/\bdiv(?:e|es|ing)\b/i],
  [/\b(?:noodles?|flutter boards?|boards?|lifejackets?)\b[^.!?]*\bto the bottom\b/i,'Nobody can go to the bottom with something that floats.',/$^/],
  [/\b(?:noodles?|flutter boards?|lifejackets?)\b[^.!?]*\b(?:go(?:es|ing)?|swims?|dips?) under\b/i,'A floating aid stops them going under. Use a shallower spot, a step, or the instructor’s hand.',/$^/],
- [/\b(?:noodles?|flutter boards?|lifejackets?|floating toys?)\b[^.!?]*\b(?:from|on|at) the bottom\b/i,'Things that float are never on the bottom.',/$^/],
+ [/\b(?:noodles?|(?<!diving )boards?|lifejackets?|floating toys?)\b[^.!?]*\b(?:from|on|at) the bottom\b/i,'Things that float are never on the bottom.',/$^/],
  [/\bhead.?first\b/i,'Nobody goes in head first unless diving is the skill.',/\bdiv(?:e|es|ing)\b|head.?first|\broll/i],
  [/\bfeet on (?:the|a|their) (?:flutter )?board/i,'Hands hold the board, not feet.',/$^/],
  [/\b(?:next|previous) swimmer\b|\bwhen the previous\b/i,'Everyone goes together. Nobody waits for the swimmer before them.',/next swimmer/i],
@@ -159,7 +160,7 @@ const SENSE=[
  [/\b(?:keep|hold)(?:s|ing)? (?:their|your|the) (?:head|chin) (?:up|high)\b/i,'Lifting the head sinks the hips. Ears in on the back, face in on the front.',/head.?up|tread|egg/i]]
 // Small slips that can be put right on the spot, so a good line is not lost.
 function mend(g,said){const same=(from,to)=>(m)=>m[0]===m[0].toUpperCase()?to[0].toUpperCase()+to.slice(1):to
- const fix=t=>{let x=t;if(!/\bdiv(?:e|es|ing)\b/i.test(said))x=x.replace(/\bdiving\b(?!\s+(?:rings?|toys?|sticks?|boards?|tank))/gi,same('','going under')).replace(/\bdives\b/gi,same('','goes under')).replace(/\bdive\b(?!\s+(?:rings?|toys?|sticks?|tank))/gi,same('','go under')).replace(/\b(go(?:es|ing)? under) (?:down )?to the bottom\b/gi,'$1')
+ const fix=t=>{let x=t;if(!/\bdiv(?:e|es|ing)\b/i.test(said))x=x.replace(/\bdiving\b(?!\s+(?:rings?|toys?|sticks?|boards?|tank))/gi,same('','going under')).replace(/\bdives\b/gi,same('','goes under')).replace(/\bdive\b(?!\s+(?:rings?|toys?|sticks?|tank))/gi,same('','go under')).replace(/\b(go(?:es|ing)? under) (?:down )?to the bottom\b/gi,'$1').replace(/\bunder under\b/gi,'under')
   if(/\bbottom\b/i.test(said))x=x.replace(/\bfloating (?=(?:dive )?rings?\b)/gi,'sinking ').replace(/\bFloating (?=(?:dive )?rings?\b)/g,'Sinking ')
   return x}
  const walk=v=>typeof v==='string'?fix(v):Array.isArray(v)?v.map(walk):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,k==='category'||k==='emoji'?x:walk(x)])):v
