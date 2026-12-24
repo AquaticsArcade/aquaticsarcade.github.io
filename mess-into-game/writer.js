@@ -176,7 +176,8 @@ const SHELF={'Bubbles and going under':4,Floats:5,Glides:6,'Rolling over':5,'Flu
 const skillsIn=t=>[...new Set([...LEVELS.inText(t),...FUN.inText(t)].map(s=>s.name))],hard=n=>LEVELS.at(n)||({'Body position':.5,'Listening and names':.4,'Water fitness':.6,'Water safety':1})[n]||4
 // Older and stronger swimmers love a contest. Set for each game that is written.
 let contestOk=false
-function faults(g,said,levels,have){const out=[],LV=levels||[],older=LV.length&&LV.every(l=>/S2|S3|A/.test(LEVELS.bandOf(l))),little=LV.length&&LV.every(l=>/[TP]/.test(LEVELS.bandOf(l))),reach=LV.length?LEVELS.far(LV):0
+const PROPS=/\b(?:stickers?|snakes?|socks?|cups?|balls?|toys?|rings?|hoops?|(?:flutter|kick) ?boards?|noodles?|sponges?|mats?|buckets?|chests?|straws?|dice|cards?|paddles?|goggles|ducks?|bricks?)\b/i,OLDBABY=/\b(?:waddl\w+|penguins?|pirates?|fair(?:y|ies)|unicorns?|bunn(?:y|ies)|mermaids?|kitt(?:y|en|ens|ies)|pupp(?:y|ies)|parade)\b/i
+function faults(g,said,levels,have){const out=[],LV=levels||[],older=contestOk||LV.length&&LV.every(l=>/S2|S3|A/.test(LEVELS.bandOf(l))),little=LV.length&&LV.every(l=>/[TP]/.test(LEVELS.bandOf(l))),reach=LV.length?LEVELS.far(LV):0
  if(said!=null){const plainKick=/\bkick/i.test(said)&&!KICKS.test(said),raceOk=contestOk||/\brac(?:e|es|ing)\b|first (?:one )?to|\bwins?\b/i.test(said)
   const see=(k,t,i)=>{for(const x of String(t||'').match(/[^.!?]+[.!?]*/g)||[]){const w=i==null?[k]:[k,i]
    if(/tread|egg.?beater/i.test(said)&&/\bshallow\b/i.test(x)&&!no.test(x)&&!/shallow/i.test(said))out.push({where:w,why:'Treading and eggbeater need deep water.',text:x.trim()})
@@ -184,10 +185,10 @@ function faults(g,said,levels,have){const out=[],LV=levels||[],older=LV.length&&
    else if(plainKick&&KICKS.test(x))out.push({where:w,why:'The instructor only said kick, so it is flutter kick.',text:x.trim()})
    else if(!raceOk&&/\brac(?:e|es|ing)\b|\brelays?\b|\b(?:first|fastest|quickest)\b[^.!?]*\bwins?\b|\bwins?\b[^.!?]*\b(?:first|fastest|quickest)\b/i.test(x)&&!no.test(x))out.push({where:w,why:'The instructor did not ask for a race. Make it a silly story or role.',text:x.trim()})
    for(const [re,why,okay] of SENSE)if(re.test(x)&&!no.test(x)&&!okay.test(said)){out.push({where:w,why,text:x.trim()});break}
-   if(have&&have.length&&!no.test(x)){const o=POOL.gearIn(x).find(q=>!have.includes(q.name)&&!q.re.test(said));if(o)out.push({where:w,why:'There are no '+o.name+' at this pool.',text:x.trim()})}
+   if(have&&have.length&&!no.test(x)){const o=POOL.gearIn(x).find(q=>!have.includes(q.name)&&!q.re.test(said));if(o)out.push({where:w,why:'There are no '+o.name+' at this pool.',text:x.trim()});else if(have[0]==='nothing'&&PROPS.test(x)&&!PROPS.test(said))out.push({where:w,why:'There is no equipment today. Use only the swimmers, the wall and the water.',text:x.trim()})}
    if(LV.length&&!no.test(x)){const s=LEVELS.SKILLS.find(s=>s.re.test(x)&&!s.re.test(said)&&!LV.some(l=>LEVELS.taught(s,l)));if(s)out.push({where:w,why:s.name+' comes later than '+LV.join(' and ')+'. Use a skill this level has.',text:x.trim()})
     const m=[...x.matchAll(/\b(\d{1,3})\s*(?:m\b|metres?\b)/gi)].find(m=>+m[1]>reach&&!said.includes(m[1]));if(m)out.push({where:w,why:'That is farther than '+LV.join(' and ')+' swims.',text:x.trim()})
-    if(older&&BABY.test(x)&&!BABY.test(said))out.push({where:w,why:'Too babyish for this age. Use drier, older humour.',text:x.trim()})
+    if(older&&(BABY.test(x)&&!BABY.test(said)||OLDBABY.test(x)&&!OLDBABY.test(said)))out.push({where:w,why:'Too babyish for this age. Use drier, older humour.',text:x.trim()})
     if(little&&k==='explanation'&&x.split(/\s+/).length>20)out.push({where:w,why:'Too many words at once for this age. Break it into short lines.',text:x.trim()})}}}
   for(const k of ['skill','equipment','point','setup','technique','goal','why','easier','harder'])see(k,g[k]);for(const k of ['explanation','notes'])g[k].forEach((x,i)=>see(k,x,i));g.demos.forEach((d,i)=>see('demos',d.how,i))
   for(const k of ['game1','game2'])see(k,g[k].name+'. '+g[k].text)}
@@ -225,7 +226,7 @@ async function ask(rules,data,schema,limit,say,alive){
 async function write(job,say,alive){
  const levels=job.levels||[],data={transcript:hearFix(job.notes)}
  // "We only have noodles" is all it takes to say what is in the equipment room
- {const m=[data.transcript,job.said,job.change].filter(Boolean).join('. ').match(/\b(?:(?:only|just)(?: really)? (?:have|got)|have only|all (?:I|we)(?:.ve)? (?:have|got) (?:is|are))\b([^.!?]*)/i),g=m?POOL.gearIn(m[1]).map(x=>x.name):[];job={...job,gear:g.length?g:undefined}}
+ {const m=[data.transcript,job.said,job.change].filter(Boolean).join('. ').match(/\b(?:(?:only|just)(?: really)? (?:have|got)|have only|all (?:I|we)(?:.ve)? (?:have|got) (?:is|are))\b([^.!?]*)/i),g=m?POOL.gearIn(m[1]).map(x=>x.name):[];const none=/\b(?:no (?:equipment|gear|toys|props)|without (?:any )?(?:equipment|gear|toys|props)|(?:have|got|with|brought) nothing|nothing (?:today|to use|at all))\b/i.test([data.transcript,job.said,job.change].filter(Boolean).join('. '));job={...job,gear:g.length?g:none?['nothing']:undefined};if(none&&!g.length)data.equipment_rule='There is NO equipment today. Every game uses only the swimmers, the wall and the water. No props of any kind.'}
  if(levels.length){const f=LEVELS.fit(levels,data.transcript+' '+(job.change||'')+' '+(job.current?job.current.skill:''))
   data.written_for={who:levels.join(' and ')+', '+f.age,age_rules:[...new Set(levels.map(l=>LEVELS.BANDS[LEVELS.bandOf(l)].rules))],skills_this_level_has:f.on.length?f.on.map(o=>o.name):[...new Set(levels.flatMap(l=>IDEAS.bigIdeas[l]))],...(f.on.length?{look_for:f.on.map(o=>o.name+': '+o.look)}:{}),...(f.late.length?{later_skills:f.late.map(o=>o.name)}:{})}
   data.approved_cues=[...new Set(levels.flatMap(l=>IDEAS.smallIdeas[l]||[]))].map(x=>x.replace(/tummy/g,'stomach'))
@@ -248,7 +249,7 @@ async function write(job,say,alive){
  const all=known.length?known:skillsIn(g.skill),top=all.slice().sort((a,b)=>hard(b)-hard(a)),main=top.find(n=>FUN.DO[n]),way=main&&POOL.WAYS[main]
  // one game that is known to suit the skill, and two built from the rules of fun, then a line of spares
  const built=main?FUN.build(main,words,little,recent):[],known1=POOL.like(main?[main]:all,words,data.games_like_this||[],opts).map(m=>({...m,has:FUN.heard(m.text).filter(f=>!(little&&f.older)).map(f=>f.key).slice(0,2)})),deck=[...known1.slice(0,1),...built],recipes=deck.slice(0,3)
- const lucky=FUN.FUN.filter(f=>!(little&&f.older)&&!recipes.some(r=>r.has.includes(f.key))).sort(()=>Math.random()-.5).slice(0,2)
+ const lucky=FUN.FUN.filter(f=>!(little&&f.older)&&!(f.key==='prize'&&job.gear&&job.gear[0]==='nothing')&&!recipes.some(r=>r.has.includes(f.key))).sort(()=>Math.random()-.5).slice(0,2)
  const world={water:data.water,equipment_facts:data.equipment_facts,contests:contestOk?'yes':'no',recipes:recipes.map(r=>({how_it_plays:r.text,fun_rules:r.has.map(k=>FUN.rule(k).rule)})),surprise_rules:lucky.map(f=>f.rule)}
  {const c=all.map(n=>CATEGORIES[SHELF[n]]).filter(Boolean);if(c.length)g.category=c.includes(g.category)?g.category:CATEGORIES[SHELF[top[0]]]||g.category}
  if(!job.current){say('Dreaming up the silly versions…');const {category,emoji,warn,notes,easier,harder,game1,game2,...card}=g
