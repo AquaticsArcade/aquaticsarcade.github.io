@@ -1,7 +1,7 @@
 // Turn My Mess Into a Swim Game: the page. Looks, bubbles and mini games match the sandwich page.
 ;(function(){
 'use strict'
-const VERSION=71
+const VERSION=72
 const $=id=>document.getElementById(id),notes=$('notes'),EMO=window.Emoji3D?Emoji3D.FONT:'sans-serif'
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 const store=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v))}catch(e){}}

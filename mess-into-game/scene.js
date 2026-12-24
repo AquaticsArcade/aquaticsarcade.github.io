@@ -43,7 +43,8 @@ function facts(note,levels){
  // gear, with how many. "Absolutely no equipment" empties the list
  const none=/\bno (?:equipment|gear|toys|props|noodles or boards)\b|\bwithout (?:any )?(?:equipment|gear)\b|\bnothing to use\b/.test(t)
  if(!none){const yes=W.ruledOut?W.ruledOut(said):said;for(const q of POOL.gearIn(yes)){const m=new RegExp('\\b(\\d{1,2}|a|an) '+ADJ+'(?:float(?:ing)? |flutter |kick ?|sinking |dive |pool |beach )?(?:'+q.re.source+')','i').exec(digits(yes));F.gear.push({name:q.name,re:q.re,count:m?(+m[1]||0):0})}
-  const O=W.openOf&&W.openOf(said,true),b=W.brought(said)||O&&(O.box?O.full+' in '+(/^[aeiou]/.test(O.box)?'an ':'a ')+O.box:O.full);if(b&&!F.gear.length)F.gear.push({name:b,re:new RegExp('\\b'+(O&&!W.brought(said)?O.item:b).split(' ').pop().replace(/s$/,''),'i'),count:0})}
+  const O=W.openOf&&W.openOf(said,true),sp=(/\bspin\w* (?:the|a|my|our) ([a-z]+)/i.exec(said)||[])[1],b=W.brought(said)||sp||O&&(O.box?O.full+' in '+(/^[aeiou]/.test(O.box)?'an ':'a ')+O.box:O.full);if(b&&!F.gear.length)F.gear.push({name:b,re:new RegExp('\\b'+(O&&!sp&&!W.brought(said)?O.item:b).split(' ').pop().replace(/s$/,''),'i'),count:0})}
+ {const P=W.pointOf?W.pointOf(said):{said};F.point=W.skillsIn(P.said).filter(n=>FUN.DO[n]);F.turns=P.turns;F.anyGear=!!P.gear&&!none}
  F.noGear=none;F.open=W.openOf?W.openOf(said,true):null
  F.skills0=W.skillsIn(said)
  // in one place, unless the note says they go somewhere
@@ -68,6 +69,9 @@ const holds=x=>/\bhold(?:s|ing)? (?:on(?:to| to)? )?(?:the |that )?(?:same )?(?:
 
 // The facts, in plain sentences. The writer reads these, and the checks below read the same ones.
 function told(F){const o=[],G=F.groups
+ if(F.point.length)o.push('THE POINT of this game is '+F.point.join(' and ').toLowerCase()+'. That is the skill, the title, the goal and what swimmers do in the steps. Nothing else is being taught, and no other stroke or skill appears anywhere.')
+ if(F.turns)o.push('The class takes turns: '+(F.turns.first?'one group goes, then the other group':'half the class goes, then the other half')+'. Call them group one and group two. The group that is waiting holds the wall and always has a small job that belongs to the same skill.')
+ if(F.anyGear&&!F.gear.length)o.push('The pool has the usual equipment. Use a piece only if the skill needs it, and list it.')
  if(F.levels.length)o.push('Class: '+F.levels.join(' and ')+' ('+LEVELS.fit(F.levels,F.said).age+').')
  if(F.age)o.push('Their AGE is '+F.age+'. That is an age, not how many there are.')
  if(F.tot)o.push('Each grown-up holds their own little one with both hands the entire time, through every step and between rounds. It is the LITTLE ONE who floats, kicks or moves on their back, held in front of the grown-up. A little one never rides on a grown-up and is never put down or passed.'+(F.count?' There are '+say(F.count)+' pairs.':''))
@@ -75,7 +79,7 @@ function told(F){const o=[],G=F.groups
  else o.push(F.count?'There are exactly '+say(F.count)+' swimmers.':'The number of swimmers was not said, so never write a number of swimmers.')
  if(F.pairs&&!F.tot)o.push('They work in '+say(F.pairs)+' pairs.')
  o.push(F.noShallow||F.deep?'The water is deep. Nobody can stand, so nobody stands, walks or puts a little one down.':F.stand?'The water is shallow enough to stand.':'The depth was not said, so nobody is told to stand or walk.')
- o.push(F.gear.length?'Equipment: '+F.gear.map(q=>(q.count?say(q.count)+' ':'')+q.name).join(', ')+', and nothing else.':'Equipment: none. No boards, noodles, toys or anything else on any part of the card.')
+ if(!F.anyGear||F.gear.length)o.push(F.gear.length?'Equipment: '+F.gear.map(q=>(q.count?say(q.count)+' ':'')+q.name).join(', ')+', and nothing else.':'Equipment: none. No boards, noodles, toys or anything else on any part of the card.')
  {const O=F.open;if(O)o.push('The '+O.full+' pick the skill, like rolling dice: one swimmer '+(O.how==='open'?'opens':'picks')+' one, the instructor reads it out loud, and everyone does that skill. Then a different swimmer '+(O.how==='open'?'opens':'picks')+' the next one.')}
  for(const q of F.gear)if(q.count&&F.count&&q.count<F.count)o.push('Only '+say(q.count)+' of the '+say(F.count)+' can have '+q.name+' at once. The other '+say(F.count-q.count)+' do the same skill at the same time without. Say exactly who passes to whom, and where, so that after '+say(Math.ceil(F.count/q.count))+' trips everyone has had a turn.')
  if(F.hold)o.push((F.bothHands?'Both hands stay':'A hand stays')+' on the wall in every step. Nobody ever lets go, travels or pushes off.')
@@ -254,6 +258,9 @@ function walk(P,F){const out=[],bad=(why,k,unsafe)=>out.push({k:k||'steps',why,t
  if(st.length<4)bad('Give at least five steps. The instructor needs the whole script')
  const script=st.map(s=>s.say+' '+s.do).join(' '),all=script+' '+P.setup+' '+P.goal+' '+P.next_round,dAll=digits(all),spoken=st.filter(s=>String(s.say||'').trim().split(/\s+/).length>1)
  if(spoken.length<3)bad('Too few lines to say out loud. Each swimmer step needs the exact words to say')
+ // the skill the instructor named is what the steps practise, and nothing they did not name takes its place
+ for(const [re,n] of [[/\bfront crawl\b|\bfreestyle\b/i,'front crawl'],[/\bback crawl\b|\bbackstroke\b/i,'back crawl'],[/\bbreaststroke\b/i,'breaststroke'],[/\bbutterfly\b/i,'butterfly'],[/\begg ?beater\b/i,'eggbeater'],[/\bsomersault/i,'somersaults'],[/\bhandstand/i,'handstands']])if(F.point.length&&re.test(all+' '+P.title+' '+P.skill)&&!re.test(F.said)&&!F.point.some(k=>re.test(k)))bad('The point is '+F.point.join(' and ').toLowerCase()+'. Nobody asked for '+n+'. Take it out')
+ if(/\bclap/i.test(all)&&!/\bclap|\bsong|\bmusic|\brhythm|\bbeat\b/i.test(F.said))bad('Nobody asked for clapping. Take it out')
  // two rounds: every step starts where that swimmer already is, and the last one ends where the first began
  const start={},pos={},names=[...new Set(st.map(s=>whoOf(F,s)).filter(w=>w&&w!=='*'))];if(!names.length)names.push('*')
  for(const r of [1,2]){st.forEach((s,i)=>{const w=whoOf(F,s);if(!w)return
