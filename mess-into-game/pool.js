@@ -36,7 +36,7 @@ const G=[
  [['Picking up from the bottom','Bubbles and going under'],'I SPY','The instructor tosses in a sinking toy and says "I spy something red". Everyone looks under with eyes open, stays flat and calm, and comes up to name it.'],
  [['Glides'],'ONE PUSH WONDER','Each swimmer pushes off once, no kicking, and lets a ring drop where the glide ends. Next time they try to glide past their own ring.'],
  [['Glides'],'GOOFY GLIDES','Swimmers pick a goofy pose and push off in it, then push off in a real streamline. The silly shapes stop dead and the streamline flies, so they feel the difference.'],
- [['Glides'],'TORPEDO TARGET','Swimmers are torpedoes. The instructor holds a flutter board underwater as the target, a little farther each time, and torpedoes glide to touch it with stacked hands.'],
+ [['Glides'],'TORPEDO TARGET','Swimmers are torpedoes. The instructor holds a hand underwater as the target, a little farther each time, and torpedoes glide to touch it with stacked hands.'],
  [['Glides','Flutter kick'],'STUNT PLANES','A small squad pushes off side by side as a stunt plane team, and kicks to hold the formation all the way to the marker.'],
  [['Glides','Flutter kick'],'LEAPFROG LANES','Partners leapfrog. One pushes off, glides and kicks, and the other starts from the wall and tries to pass where they stopped, until the pair has crossed the pool.'],
  [['Side glide','Front crawl'],'PERISCOPE','Swimmers glide on their side with a small floating toy riding on the back of the top hand like a periscope. The hand must stay up or the toy sails away.'],
@@ -74,7 +74,7 @@ const G=[
  [['Breaststroke'],'THREE TO ONE','Three pulls to one kick, then three kicks to one pull. The half that is resting must hold a perfect line.'],
  [['Somersaults','Handstands'],'WASHING MACHINE','Everyone is laundry in the machine. The instructor calls wash, rinse and spin, and swimmers tuck and turn over a noodle, then without it.'],
  [['Underwater swim','Front crawl'],'HIT THE DECK','The class is a ship’s engine. When the captain yells "hit the deck", everybody swims underwater for a few seconds, then finds a calm breathing rhythm again.'],
- [['Scissor kick','Whip kick'],'SPECIAL DELIVERY','Swimmers deliver a package held dry above the water on their side. One good kick, then a long glide, and the count of kicks should go down each trip.'],
+ [['Scissor kick','Whip kick'],'SPECIAL DELIVERY','Swimmers swim on their side with one hand held dry above the water, carrying a pretend parcel. One good kick, then a long glide, and the count of kicks should go down each trip.'],
  [['Dives','Stride entry','Compact jump'],'THE JUDGES','Judges hold up fingers for control, not splash. Each entry has one job, such as going far, not deep, or keeping the hair dry.'],
  // skills any program may teach, and more ways to use what is in the equipment room
  [['Sculling'],'SKI SLOPE','Swimmers lie on their backs and steer with their hands only, feet first, weaving around floating flutter boards like a ski run. Small quiet hands steer. Big paddling hands crash into a snowbank.'],
