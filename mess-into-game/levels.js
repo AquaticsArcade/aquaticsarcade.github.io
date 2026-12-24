@@ -16,7 +16,7 @@ const NAME={T:'Parent and Tot ',P:'Preschool ',S:'Swimmer ',A:'Adult '}
 const SKILLS=[
  ['Bubbles and going under',/\bbubbles?\b|\bbobs?\b|\bbobbing\b|\bblow(?:s|ing)?\b|\bsubmerg\w*|\bface in\b|\bgo(?:es|ing)? under\b|\bopen (?:their|your|his|her) eyes\b|\beyes (?:open )?under ?water/i,{T:1,P:1,S:1,A:1},'the face goes right in and the air comes out underwater, calmly',/bubbles|bobs|under$|face/i],
  ['Floats',/\bfloat(?:s|ing)?\b(?! toy| ring| object)|\bstarfish\b|\bjellyfish\b/i,{T:1,P:1,S:1,A:1},'face in on the front, ears in on the back, relaxed, and they recover by themselves',/float/i],
- ['Glides',/\bstreamlin\w*|(?<!side )\bglid(?:e|es|ing)\b|\bpush(?:es|ing)? off\b|\btorpedo\w*/i,{P:1,S:1,A:1},'long body, arms past the head, face in, and they travel before they kick',/glide/i],
+ ['Glides',/\bstreamlin\w*|(?<!side )\bglid(?:e|es|ing)\b|\bpush(?:es|ing)? off\b|\btorpedo\w*/i,{P:1,S:1,A:1},'long body, arms past the head, face in on the front or ears in on the back, and they travel before they kick',/glide/i],
  ['Rolling over',/\broll(?:s|ing)? ?-?(?:overs?|to|onto|from)\b|\bpancake flip|\bflip over\b/i,{P:2,S:1,A:1},'a calm roll that stays flat on the water, front to back and back to front',/^roll|, roll/i],
  ['Flutter kick',/\bflutter kick\w*|\bflutter\b(?! ?board)/i,{T:2,P:2,S:1,A:1},'legs take turns, a steady rhythm from the hips, relaxed feet',/flutter|kick sets|kicking/i],
  ['Jump entries',/\bjump(?:s|ing)? (?:in|off|into|from)\b|\bjump entr\w*/i,{T:3,P:1,S:1,A:1},'feet go first and they come back up in control',/jump/i],
