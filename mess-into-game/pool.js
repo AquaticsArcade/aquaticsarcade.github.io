@@ -16,7 +16,8 @@ const GEAR=[
  ['sponges',/\bsponges?\b/i,'Soaks up water, floats, soft. For balancing on the forehead, washing, squeezing out rain.',0],
  ['mats',/\b(?:float(?:ing)? )?mats?\b/i,'Big and floating. For crawling onto, log rolls off the side, or a boat. Nobody goes under it and nobody stands on it.',0],
  ['tot dock',/\btot dock\b|\bplatform\b/i,'Gives small swimmers a place to stand and a rail to hold with long arms for kicking and bubbles.',0],
- ['watering can',/\bwatering cans?\b|\bbuckets?\b/i,'For pouring gentle rain on hands, shoulders or heads that are ready for it.',0],
+ ['bucket',/\bbuckets?\b/i,'For carrying water or collecting things. It sits on the deck or the edge.',0],
+ ['watering can',/\bwatering cans?\b/i,'For pouring gentle rain on hands, shoulders or heads that are ready for it.',0],
  ['reaching pole',/\bpole\b/i,'Held by the instructor. Swimmers go down it hand over hand to get to the bottom.',0],
  ['cones or kickboard signs',/\bcones?\b|\bpylons?\b/i,'Stands on the deck as a marker or a turning point. Never in the water.',0],
  ['ping-pong balls',/\bping.?pong\b/i,'Floats. For blowing across the water.',0]
@@ -135,7 +136,7 @@ const WAYS={
  Dives:['Start sitting or kneeling at the edge, in deep water only.','Glide in a streamline after the dive until the body slows down.','Arms squeeze the ears before they lean. The hands lead and the head follows.'],
  Breaststroke:['Use a pull buoy and work on the arms only.','Take two kicks for every pull and hold the stretch.','Most trouble is a pull that is too big. If they can see their hands the whole time, it is the right size.'],
  'Underwater swim':['Swim just under the surface, beside the wall.','Swim through a hoop held underwater on the way.','A hard push off the wall does most of the work, so start under the water, not on top.'],
- Eggbeater:['Tuck a noodle under the arms, or hold the wall with one hand, and work on one leg at a time.','Lift both hands out of the water so the legs do all the work.','If someone keeps sinking, check which way the feet circle, and that the feet are flexed.'],
+ Eggbeater:['Tuck a noodle under the arms, or hold the wall with one hand, and work on one leg at a time.','Lift both hands out of the water so the legs do all the work.','If someone keeps sinking, check that the legs stay wide, one forward and one back, and that the feet are flexed.'],
  'Head-up front crawl':['Wear fins, or do it for just a few strokes at a time.','Keep the eyes on a target that the instructor moves.','The kick has to work harder when the head is up, so warm up the kick first.'],
  'Scissor kick':['Hold a noodle in the bottom hand for balance.','Carry something dry above the water with the top hand.','The glide is the rest. Ask for one good kick and a long wait.'],
  'Stride entry':['Practise the big step and the arm clap on deck first.','Keep the eyes on a target, and keep the hair dry.','The arms press down as the legs snap together. That is what stops them sinking.'],
