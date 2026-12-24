@@ -31,7 +31,7 @@ const SKILLS=[
  ['Handstands',/\bhand ?stand\w*/i,{S:3,A:2},'hands on the bottom, feet off the bottom, head all the way under',/handstand/i],
  ['Somersaults',/\bsomersault\w*/i,{S:3,A:2},'a full head over heels turn',/somersault/i],
  ['Dives',/\b(?:kneeling|standing|shallow) div\w*|\bdiv(?:e|es|ing) (?:in|entry|off)\b/i,{S:3,A:2},'a controlled head first entry in deep water, and back up to the surface',/dive/i],
- ['Breaststroke',/\bbreast ?stroke\b/i,{S:4,A:2},'elbows higher than hands, both sides match, then pull, breathe, kick and stretch',/breaststroke/i],
+ ['Breaststroke',/\bbreast ?stroke\b/i,{S:4,A:2},'elbows higher than hands, both sides match, then kick, stretch, pull and breathe',/breaststroke/i],
  ['Underwater swim',/\bswim\w* under ?water\b|\bunderwater swim\w*/i,{S:4,A:2},'the whole body stays under the whole way',/underwater/i],
  ['Eggbeater',/\begg ?beat\w*/i,{S:5,A:3},'knees apart, feet wider than knees, and the legs take turns: back, side, front',/eggbeater|legs-only/i],
  ['Head-up front crawl',/(?<!\b(?:lift|pick|pok|pull|bring|rais|pop|com)\w* (?:\w+ ){0,2})\bheads?[- ]up\b[^.!?]{0,20}\b(?:crawl|swim(?!mers?\b))/i,{S:5,A:3},'eyes stay above the water',/head-up/i],
