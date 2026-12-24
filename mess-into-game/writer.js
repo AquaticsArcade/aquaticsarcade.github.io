@@ -1265,12 +1265,19 @@ async function write1(job,say,alive){
  if(g&&outSkills(raw).has('Kick')){const f=x=>String(x||'').replace(/, kicking gently at the wall,/g,', holding the wall,').replace(/hold the wall, kick gently and watch/g,'hold the wall and watch').replace(/kicks or arms/g,'arm pulls').replace(/(front crawl|back crawl) and pull\b/gi,'$1 with just the arms');for(const k of ['demos','demo'])if(Array.isArray(g[k]))g[k]=g[k].map(x=>typeof x==='string'?f(x):x&&typeof x==='object'?Object.fromEntries(Object.entries(x).map(([a,b])=>[a,typeof b==='string'?f(b):b])):x);else if(typeof g[k]==='string')g[k]=f(g[k]);g.explanation=(g.explanation||[]).map(f);for(const k of ['game1','game2'])if(g[k])g[k].text=f(g[k].text)}
  if(g&&!job.current)g=safer(g,raw,levels)
  if(g){pullBuoy(g,raw);lifejackets(g,raw,levels);if(g.fun&&!job.current&&!nokit)suggest(g,raw,levels)}
- if(g&&!job.current){library(g,raw,levels,job.avoid);twoSkills(g,raw,levels);aim(g,[raw,job._raw].filter(Boolean).join('. '),levels,job._fix)}
+ if(g&&!job.current){library(g,raw,levels,job.avoid);twoSkills(g,raw,levels);aim(g,[raw,job._raw].filter(Boolean).join('. '),levels,job._fix)
+  if(g.title==='EARS IN, STOMACH UP'&&/back crawl/i.test((g.explanation||[]).join(' '))){g.easier='Kick on the back first, with the arms by the sides and the ears in. Then add the arms.';g.harder='Swim it more slowly, and keep the stomach at the top the whole way.'}
+  alsoAsked(g,job._raw||raw)}
  if(g&&/whip kick on (?:your|their|the) backs?/i.test((g.explanation||[]).join(' '))&&!/whip kick on (?:your|their|the) front/i.test((g.explanation||[]).join(' ')))for(const k of ['demos'])g[k]=(g[k]||[]).map(d=>d&&/^whip kick/i.test(d.move||'')?{...d,how:String(d.how).replace(/^Heels draw up and out/,'On your back, ears in, stomach up. Heels drop down and out')}:d)
  if(g&&!openOf(raw))g.emoji=picFor(raw,main||mainOf(raw)||'')
  return g}
 
 // THE MISTAKE the instructor describes becomes what the whole card is about (POOL.FIXES)
+// "I want straight arms brushing the ears": a body detail the instructor asked for, that is not on the card, is never dropped silently
+function alsoAsked(g,raw){const card=cardText(g),BODY=/\b(?:arms?|legs?|heads?|knees?|elbows?|toes?|hands?|ears?|hips?|fingers?|feet|chins?|eyes?|shoulders?)\b/i
+ for(const m of String(raw).matchAll(/\b(?:i|we)(?:.d| would)? (?:really |just )?(?:want|need|like|am looking for)(?: to see| them to have| their)? ([^.,;!?]{6,70})/gi)){if(!BODY.test(m[1]))continue
+  const k=(m[1].toLowerCase().match(/[a-z]{4,}/g)||[]).filter(x=>!/^(?:them|their|they|have|with|that|this|more|some|make|keep|kids?|swimmers?|work\w*|really|when|just|teach|water|pool|time|always|practi\w+)$/.test(x)),lost=k.filter(x=>!card.includes(x.replace(/(?:ing|ed|es|s)$/,'').slice(0,6)))
+  if(lost.length&&lost.length*2>=k.length)(g.warn=g.warn||[]).push('You also said “'+m[0].trim()+'”. This card does not cover that yet, so remind the swimmers yourself.')}}
 function aim(g,raw,levels,id){
  const n=[...new Set(skillsIn0(cutPast(pointOf(raw).said)).filter(k=>FUN.DO[k]))],k=mainOf(cutPast(pointOf(raw).said))||n[0]||'',sk=String(g.skill||''),script=(g.explanation||[]).join(' ')
  if(!k||(g.explanation||[]).length<4||tot(raw)||ruleOf(raw)||openOf(raw)||/group one/i.test(script)||/^Practising (?:the|a) first (?:step|roll)/.test(g.point||'')||/first step/.test((g.warn||[]).join(' ')))return
