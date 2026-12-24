@@ -34,7 +34,7 @@ const SKILLS=[
  ['Breaststroke',/\bbreast ?stroke\b/i,{S:4,A:2},'elbows higher than hands, both sides match, then pull, breathe, kick and stretch',/breaststroke/i],
  ['Underwater swim',/\bswim\w* under ?water\b|\bunderwater swim\w*/i,{S:4,A:2},'the whole body stays under the whole way',/underwater/i],
  ['Eggbeater',/\begg ?beat\w*/i,{S:5,A:3},'legs wide, one forward and one back, knees apart, feet wider than knees',/eggbeater|legs-only/i],
- ['Head-up front crawl',/\bheads?[- ]up\b[^.!?]{0,20}\b(?:crawl|swim)/i,{S:5,A:3},'eyes stay above the water',/head-up/i],
+ ['Head-up front crawl',/(?<!\b(?:lift|pick|pok|pull|bring|rais|pop|com)\w* (?:\w+ ){0,2})\bheads?[- ]up\b[^.!?]{0,20}\b(?:crawl|swim(?!mers?\b))/i,{S:5,A:3},'eyes stay above the water',/head-up/i],
  ['Scissor kick',/\bscissors? kick\w*/i,{S:6,A:3},'on the side, one leg forward and one back, then squeeze together',/scissor/i],
  ['Stride entry',/\bstride (?:entr|jump)\w*/i,{S:6,A:3},'feet first, and the head stays above the water',/stride/i],
  ['Compact jump',/\bcompact jump\w*/i,{S:6,A:3},'straight up and down, legs crossed, arms tight, airway protected',/compact/i],
