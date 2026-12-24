@@ -75,6 +75,7 @@ const packet=(rules,data,schema,limit)=>({model:'openai/gpt-oss-20b',quality:'be
 
 // How each skill is done, so the writer never makes up technique. Only the ones that fit the notes are sent.
 const HOW=[
+ [/\b(?:to|on|off|from) the bottom\b/i,'Picking up from the bottom','Go under first with the arms by the ears, look with eyes open, let a little air out, grab it with a hand, push up off the bottom and swim back to the wall.'],
  [/streamline|glid|push.?off|rocket|torpedo|blast/i,'Streamline','Arms long past the head, hands stacked, arms squeezing behind the ears, face in, body long and still.'],
  [/flutter|\bkick/i,'Flutter kick','Small, quick kicks from the hips, a slight knee bend, loose relaxed feet that stay in the water.'],
  [/whip|breaststroke/i,'Whip kick','Heels draw up and out, feet flexed and wider than the knees, circle around and squeeze the feet together.'],
@@ -129,7 +130,7 @@ function clean(r){
  for(const [k,re] of [['equipment',/^tools?\s*\/?\s*equipment:\s*/i],['skill',/^skills?:\s*/i],['level',/^level:\s*/i],['setup',/^set-?up:\s*/i],['easier',/^easier(?: version)?:\s*/i],['harder',/^harder(?: version)?:\s*/i],['goal',/^(?:goal|win condition):\s*/i],['technique_label',/:$/]])g[k]=g[k].replace(re,'')
  const arr=x=>Array.isArray(x)?x:[]
  for(const k of ['level','equipment','point','setup','technique','goal','why','easier','harder'])g[k]=stop(g[k])
- let open=false;g.explanation=arr(r.explanation).map(tidy).filter(Boolean).slice(0,16).map(x=>{if(!open&&!/^[("“]/.test(x))x='"'+x.replace(/["”]$/,'')+'"';if(!/^\(/.test(x)){const n=(x.match(/["“”]/g)||[]).length;if(n%2)open=!open}return x}).filter((x,i,a)=>!/^\(/.test(x)||a.indexOf(x)===i) // a repeated stage direction is dropped
+ let open=false;g.level=g.level.replace(/[,;]?\s*\(?about ages[^.]*/i,'').trim();g.explanation=arr(r.explanation).map(tidy).filter(Boolean).slice(0,16).map(x=>{if(!open&&!/^[("“]/.test(x))x='"'+x.replace(/["”]$/,'')+'"';if(!/^\(/.test(x)){const n=(x.match(/["“”]/g)||[]).length;if(n%2)open=!open}return x}).filter((x,i,a)=>!/^\(/.test(x)||a.indexOf(x)===i) // a repeated stage direction is dropped
  // quotation marks inside a spoken line become single ones
  g.explanation=g.explanation.map(x=>/^["“].*["”]$/.test(x)&&(x.match(/["“”]/g)||[]).length===4?x[0]+x.slice(1,-1).replace(/["“]([^"“”]*)["”]/g,'‘$1’')+x.slice(-1):x)
  g.notes=arr(r.notes).map(x=>stop(tidy(x))).filter(Boolean).slice(0,4)
@@ -162,7 +163,7 @@ function faults(g,said,levels,have){const out=[],LV=levels||[],older=LV.length&&
  if(said!=null){const plainKick=/\bkick/i.test(said)&&!KICKS.test(said),raceOk=/\brac(?:e|es|ing)\b|first (?:one )?to|\bwins?\b/i.test(said)
   const see=(k,t,i)=>{for(const x of String(t||'').match(/[^.!?]+[.!?]*/g)||[]){const w=i==null?[k]:[k,i]
    if(/tread|egg.?beater/i.test(said)&&/\bshallow\b/i.test(x)&&!no.test(x)&&!/shallow/i.test(said))out.push({where:w,why:'Treading and eggbeater need deep water.',text:x.trim()})
-   else if(/tread|egg.?beater/i.test(said)&&/\bstand(?:s|ing)?\b/i.test(x)&&!no.test(x)&&!/\bon (?:the )?deck\b/i.test(x))out.push({where:w,why:'Nobody can stand in deep water. They hold the wall or the edge.',text:x.trim()})
+   else if(/tread|egg.?beater/i.test(said)&&/(?<!rings? )\bstand(?:s|ing)?\b/i.test(x)&&!no.test(x)&&!/\bon (?:the )?deck\b/i.test(x))out.push({where:w,why:'Nobody can stand in deep water. They hold the wall or the edge.',text:x.trim()})
    else if(plainKick&&KICKS.test(x))out.push({where:w,why:'The instructor only said kick, so it is flutter kick.',text:x.trim()})
    else if(!raceOk&&/\brac(?:e|es|ing)\b|\brelays?\b|\b(?:first|fastest|quickest)\b[^.!?]*\bwins?\b|\bwins?\b[^.!?]*\b(?:first|fastest|quickest)\b/i.test(x)&&!no.test(x))out.push({where:w,why:'The instructor did not ask for a race. Make it a silly story or role.',text:x.trim()})
    for(const [re,why,okay] of SENSE)if(re.test(x)&&!no.test(x)&&!okay.test(said)){out.push({where:w,why,text:x.trim()});break}
@@ -207,12 +208,13 @@ async function ask(rules,data,schema,limit,say,alive){
 async function write(job,say,alive){
  const levels=job.levels||[],data={transcript:hearFix(job.notes)}
  if(levels.length){const f=LEVELS.fit(levels,data.transcript+' '+(job.change||'')+' '+(job.current?job.current.skill:''))
-  data.written_for={who:levels.join(' and ')+', '+f.age,age_rules:[...new Set(levels.map(l=>LEVELS.BANDS[LEVELS.bandOf(l)].rules))],skills_this_level_has:f.on.length?f.on.map(o=>o.skill):[...new Set(levels.flatMap(l=>IDEAS.bigIdeas[l]))],...(f.on.length?{look_for:f.on.map(o=>o.name+': '+o.look)}:{}),...(f.late.length?{later_skills:f.late.map(o=>o.name)}:{})}
+  data.written_for={who:levels.join(' and ')+', '+f.age,age_rules:[...new Set(levels.map(l=>LEVELS.BANDS[LEVELS.bandOf(l)].rules))],skills_this_level_has:f.on.length?f.on.map(o=>o.name):[...new Set(levels.flatMap(l=>IDEAS.bigIdeas[l]))],...(f.on.length?{look_for:f.on.map(o=>o.name+': '+o.look)}:{}),...(f.late.length?{later_skills:f.late.map(o=>o.name)}:{})}
   data.approved_cues=[...new Set(levels.flatMap(l=>IDEAS.smallIdeas[l]||[]))].map(x=>x.replace(/tummy/g,'stomach'))
   {const on=LEVELS.inText(data.transcript+' '+(job.change||'')),fit=data.approved_cues.filter(c=>on.some(s=>s.re.test(c)));if(on.length)data.approved_cues=fit}}
  const words=data.transcript+' '+(job.change||''),known=LEVELS.inText(words).map(s=>s.name),water=job.water||POOL.depthSaid(words)
- Object.assign(data,{water:POOL.DEPTH[water==='both'?'':water],equipment_facts:POOL.facts(words,job.gear)});{const l=POOL.like(known,job.turn);if(l.length)data.games_like_this=l}
- const world={water:data.water,equipment_facts:data.equipment_facts,mechanics_to_use:POOL.like(known,job.turn,data.games_like_this||[])}
+ Object.assign(data,{water:POOL.DEPTH[water==='both'?'':water],equipment_facts:POOL.facts(words,job.gear)});{const l=POOL.like(known,job.turn);if(l.length)data.games_like_this=l.map(x=>x.text)}
+ const moves=POOL.like(known,job.turn,data.games_like_this||[])
+ const world={water:data.water,equipment_facts:data.equipment_facts,mechanics_to_use:moves.map(x=>x.text)}
  {const t=words,h=HOW.filter(x=>x[0].test(t)&&!(x[1]==='Flutter kick'&&KICKS.test(t)&&!/flutter/i.test(t)));if(h.length)data.correct_technique=Object.fromEntries(h.map(x=>[x[1],x[2]]))}
  if(job.current){data.current_game=job.current;data.change_request=hearFix(job.change)}
  if(job.avoid)data.avoid=job.avoid
@@ -227,6 +229,8 @@ async function write(job,say,alive){
    const all=(Array.isArray(x.games)?x.games:[]).map(m=>clean({game1:m}).game1).filter(m=>m.name&&m.name!==g.title&&m.text.length>90&&!/\b(?:I|I.m|I.ll|my|me|he|she|his|her)\b/.test(m.text.replace(/["“][^"”]*["”]/g,''))),okay=all.filter(m=>!faults({...g,game1:m,game2:{name:'',text:'',reinforces:''}},said,levels,job.gear).some(f=>f.where[0]==='game1')),n=okay.length
    const e=clean({easier:x.easier,harder:x.harder,notes:x.notes});g.notes=e.notes.filter((x,i)=>!faults({...g,notes:[x],game1:NIL,game2:NIL},said,levels,job.gear).some(f=>f.where[0]==='notes')).slice(0,way?1:2);if(!way)Object.assign(g,{easier:e.easier,harder:e.harder})
    if(n)g.game1=okay[0];if(n>1)g.game2=okay[n>2?2:1]}catch(e){}}
+ // a proven game steps in when the writer's own did not pass
+ if(!job.current){const spare=moves.filter(m=>![g.game1,g.game2].some(x=>x&&x.name===m.name));for(const k of ['game1','game2'])if(!(g[k]&&g[k].text)&&spare.length){const m=spare.shift();g[k]={name:m.name,text:m.text,reinforces:''}}}
  if(way&&!job.current){g.easier=way[0];g.harder=way[1];g.notes=[way[2],...(g.notes||[])]}
  for(const k of ['easier','harder'])g[k]=g[k]||''
  let bad=faults(g,said,levels,job.gear)
