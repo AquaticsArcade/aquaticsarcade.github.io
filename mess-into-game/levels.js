@@ -14,12 +14,12 @@ const track=l=>/^Parent/.test(l)?'T':/^Pre/.test(l)?'P':/^(?:Adult|Fitness)/.tes
 const NAME={T:'Parent and Tot ',P:'Preschool ',S:'Swimmer ',A:'Adult '}
 // name, how it is said, first level in each track, what to look for, words that find it in the level's skill list
 const SKILLS=[
- ['Bubbles and going under',/\bbubbles?\b|\bbobs?\b|\bbobbing\b|\bblow(?:s|ing)?\b|\bsubmerg\w*|\bface in\b|\bgo(?:es|ing)? under\b/i,{T:1,P:1,S:1,A:1},'the face goes right in and the air comes out underwater, calmly',/bubbles|bobs|under$|face/i],
+ ['Bubbles and going under',/\bbubbles?\b|\bbobs?\b|\bbobbing\b|\bblow(?:s|ing)?\b|\bsubmerg\w*|\bface in\b|\bgo(?:es|ing)? under\b|\bopen (?:their|your|his|her) eyes\b|\beyes (?:open )?under ?water/i,{T:1,P:1,S:1,A:1},'the face goes right in and the air comes out underwater, calmly',/bubbles|bobs|under$|face/i],
  ['Floats',/\bfloat(?:s|ing)?\b(?! toy| ring| object)|\bstarfish\b|\bjellyfish\b/i,{T:1,P:1,S:1,A:1},'face in on the front, ears in on the back, relaxed, and they recover by themselves',/float/i],
  ['Glides',/\bstreamlin\w*|\bglid(?:e|es|ing)\b|\bpush(?:es|ing)? off\b|\btorpedo\w*/i,{P:1,S:1,A:1},'long body, arms past the head, face in, and they travel before they kick',/glide/i],
  ['Rolling over',/\broll(?:s|ing)? (?:over|to|onto|from)\b|\bpancake flip|\bflip over\b/i,{P:2,S:1,A:1},'a calm roll that stays flat on the water, front to back and back to front',/^roll|, roll/i],
  ['Flutter kick',/\bflutter kick\w*|\bflutter\b(?! ?board)/i,{T:2,P:2,S:1,A:1},'legs take turns, a steady rhythm from the hips, relaxed feet',/flutter|kick sets|kicking/i],
- ['Jump entries',/\bjump(?:s|ing)? in\b|\bjump entr\w*/i,{T:3,P:1,S:1,A:1},'feet go first and they come back up in control',/jump/i],
+ ['Jump entries',/\bjump(?:s|ing)? (?:in|off|into|from)\b|\bjump entr\w*/i,{T:3,P:1,S:1,A:1},'feet go first and they come back up in control',/jump/i],
  ['Side glide',/\bside glid\w*/i,{P:4,S:1,A:1},'on the side, bottom arm long, top arm along the body, head resting on the arm',/side glide|glides/i],
  ['Picking up from the bottom',/\b(?:pick\w*|grab\w*|collect\w*|get\w*|fetch\w*)[^.!?]{0,30}(?:off|from) the bottom\b|\b(?:to|on) the bottom\b/i,{T:3,P:3,S:2,A:1},'face in, hands do the grabbing, and it comes up to the surface',/bottom|pick up/i],
  ['Sideways entry',/\bsideways entr\w*/i,{P:3,S:2,A:1},'arms protect the head and they come back up in control',/sideways/i],
