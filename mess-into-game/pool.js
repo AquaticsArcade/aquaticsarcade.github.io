@@ -74,7 +74,7 @@ const G=[
  [['Breaststroke'],'ICE CREAM ARMS','Ice cream arms: hands go forward, take two scoops, bring them together under the chin and shoot forward for seconds.'],
  [['Breaststroke'],'THREE TO ONE','Three pulls to one kick, then three kicks to one pull. The half that is resting must hold a perfect line.'],
  [['Somersaults','Handstands'],'WASHING MACHINE','Everyone is laundry in the machine. The instructor calls wash, rinse and spin, and swimmers tuck and turn over a noodle, then without it.'],
- [['Underwater swim','Front crawl'],'HIT THE DECK','The class is a ship’s engine. When the captain yells "hit the deck", everybody swims underwater for a few seconds, then finds a calm breathing rhythm again.'],
+ [['Underwater swim','Front crawl'],'HIT THE DECK','Swimmers agree on the plan before they leave the wall: after every five arms, everybody swims underwater for a few seconds, then finds a calm breathing rhythm again.'],
  [['Scissor kick','Whip kick'],'SPECIAL DELIVERY','Swimmers swim on their side with one hand held dry above the water, carrying a pretend parcel. One good kick, then a long glide, and the count of kicks should go down each trip.'],
  [['Dives','Stride entry','Compact jump'],'THE JUDGES','Judges hold up fingers for control, not splash. Each entry has one job, such as going far, not deep, or making the smallest splash.'],
  // skills any program may teach, and more ways to use what is in the equipment room
@@ -113,7 +113,7 @@ const G=[
  [['Jump entries','Sideways entry'],'SURVIVE!','The instructor rambles about something silly and why this skill could save the day. With no warning at all they shout “Survive!”, and everyone goes in and gets back to the wall while the instructor counts slowly out loud.'],
  [['Jump entries'],'THE VILLAIN IS THE WALL','The instructor gives a furious speech about the villain of the pool. “Who do we stay away from?” Swimmers shout “The wall!” and jump out far, away from it, with a great deal of drama.'],
  [['Treading water','Floats'],'WHERE IS THE DUCK GOING','Partners float or tread and use only little waves from their hands to send a floating toy toward each other. The toy goes somewhere else entirely, and the instructor announces it like breaking news.'],
- [['Front crawl'],'FREEZE FRAME','Swimmers move in a slow disco front crawl. When the instructor calls freeze, everyone holds that part of the arm and says what it is, then carries on dancing across.'],
+ [['Front crawl'],'FREEZE FRAME','Swimmers move in a slow disco front crawl. After every five arms, everyone holds that part of the arm for a moment and says what it is, then carries on dancing across.'],
  [['Whip kick','Breaststroke'],'GET THE GUARDS','The instructor is a guard who only lets quiet feet past. Swimmers kick once, then glide as long as they can, and the guard counts the kicks out loud and looks very hurt when the number is small.']]
 // Proven for each skill: an easier way, a harder way, and a tip an instructor would not guess.
 const WAYS={
