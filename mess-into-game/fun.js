@@ -195,7 +195,8 @@ const ORIG={DO:JSON.parse(JSON.stringify(DO)),FRAME:JSON.parse(JSON.stringify(FR
 function note(said,o){const t=String(said||'').toLowerCase(),set=(n,d,fr)=>{if(d)DO[n]=d;if(fr)FRAME[n]={...(FRAME[n]||{}),...fr}}
  for(const k of Object.keys(DO))if(ORIG.DO[k])DO[k]=ORIG.DO[k].slice();for(const k of Object.keys(FRAME)){if(ORIG.FRAME[k])FRAME[k]={...ORIG.FRAME[k]};else delete FRAME[k]}
  o=o||{}
- const front=/\bfront floats?\b|\bfloat\w*(?: \w+){0,3} on (?:their |the |your |its )?(?:fronts?|tumm(?:y|ies)|stomachs?|bell(?:y|ies))\b|\b(?:tummy|stomach|face ?down|jellyfish|turtle|mushroom) floats?\b|\bfront and back floats?\b/.test(t),back=/\bback floats?\b|\bfloat\w*(?: \w+){0,3} on (?:their |the |your )?backs?\b|\bfront and back floats?\b/.test(t),jelly=/\bjellyfish\b/.test(t)
+ const front=/\b(?:front|prone)(?: star| starfish)? floats?\b|\bfloat\w*(?: \w+){0,3} on (?:their |the |your |its )?(?:fronts?|tumm(?:y|ies)|stomachs?|bell(?:y|ies))\b|\b(?:tummy|stomach|face ?down|jellyfish|turtle|mushroom) floats?\b|\bfront and back floats?\b/.test(t),back=/\bback floats?\b|\bfloat\w*(?: \w+){0,3} on (?:their |the |your )?backs?\b|\bfront and back floats?\b/.test(t),jelly=/\bjellyfish\b/.test(t)
+ note.sw={front,back,arms:/\bbreaststroke (?:arms|pull)\b/.test(t)&&!/\bkick\b/.test(t)}
  if(front&&back)set('Floats',['do a front float, then a back float','the body is soft in both floats'],{go:'take a breath, put your face in, and stretch out on your front. Then stand up, lie back with your ears in, and float on your back',does:'Everyone does a front float, then a back float.',finish:'After the back float, bring your knees up and hold the wall.',goal:'Everyone does a front float and a back float, and gets back to the wall.'})
  else if(front)set('Floats',[jelly?'float face down with arms and legs dangling':'do a front float','the face is in and the body is soft'],{go:jelly?'take a breath, put your face in, and let your arms and legs dangle':'take a breath, put your face in, and stretch out on your front',does:'Everyone floats on their front for a slow count of three.',finish:'After the count of three, bring your knees up and hold the wall.',goal:'Everyone floats on their front for a slow count of three, and gets back to the wall.'})
  if(/\bback to (?:their |the |your )?(?:fronts?|tumm(?:y|ies)|stomachs?)\b/.test(t)&&!/\bfront to (?:their |the |your )?backs?\b/.test(t))set('Rolling over',['roll from back to front and settle','the roll stays long and flat'],{go:'lie on your back with your ears in, roll over onto your front like a log, and float',finish:'Face in, stretch out long. Then reach for the wall.',goal:'Everyone rolls from back to front and finishes in a calm front float.'})
@@ -207,5 +208,5 @@ function note(said,o){const t=String(said||'').toLowerCase(),set=(n,d,fr)=>{if(d
  else if(o.under)set(B,['go under and blow a long stream of bubbles','the bubbles last for the whole breath'])
  if(times&&DO[B])DO[B]=[DO[B][0].replace(' a long stream of bubbles',' out')+', '+times,DO[B][1]]
 }
-return {FRAME,frame,FUN,WORLDS,MORE,DO,REINFORCES,inText,worldsIn,heard,rule,pick,build,kindOf,BUILD,score,note}
+return {FRAME,frame,FUN,WORLDS,MORE,DO,REINFORCES,inText,worldsIn,heard,rule,pick,build,kindOf,BUILD,score,note,get swap(){return note.sw||{}}}
 })()
