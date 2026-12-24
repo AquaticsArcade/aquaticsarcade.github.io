@@ -43,8 +43,8 @@ function facts(note,levels){
  // gear, with how many. "Absolutely no equipment" empties the list
  const none=/\bno (?:equipment|gear|toys|props|noodles or boards)\b|\bwithout (?:any )?(?:equipment|gear)\b|\bnothing to use\b/.test(t)
  if(!none){const yes=W.ruledOut?W.ruledOut(said):said;for(const q of POOL.gearIn(yes)){const m=new RegExp('\\b(\\d{1,2}|a|an) '+ADJ+'(?:float(?:ing)? |flutter |kick ?|sinking |dive |pool |beach )?(?:'+q.re.source+')','i').exec(digits(yes));F.gear.push({name:q.name,re:q.re,count:m?(+m[1]||0):0})}
-  const b=W.brought(said);if(b&&!F.gear.length)F.gear.push({name:b,re:new RegExp('\\b'+b.split(' ').pop().replace(/s$/,''),'i'),count:0})}
- F.noGear=none;F.open=W.openOf?W.openOf(said):null
+  const O=W.openOf&&W.openOf(said,true),b=W.brought(said)||O&&(O.box?O.full+' in '+(/^[aeiou]/.test(O.box)?'an ':'a ')+O.box:O.full);if(b&&!F.gear.length)F.gear.push({name:b,re:new RegExp('\\b'+(O&&!W.brought(said)?O.item:b).split(' ').pop().replace(/s$/,''),'i'),count:0})}
+ F.noGear=none;F.open=W.openOf?W.openOf(said,true):null
  F.skills0=W.skillsIn(said)
  // in one place, unless the note says they go somewhere
  F.still=!TRAVEL.test(t.replace(/\bswimmers?\b/g,''))&&(F.hold||/\bstand(?:ing)?\b|\bchest.deep\b|\btread|\bfloat|\bstationary\b|\bon the spot\b|\bin (?:one|1) (?:place|spot)\b|\bhold\w* the wall\b/.test(t))
