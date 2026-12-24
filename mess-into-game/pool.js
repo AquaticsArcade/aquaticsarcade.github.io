@@ -74,10 +74,19 @@ const G=[
  [['Underwater swim','Front crawl'],'The class is a ship’s engine. When the captain yells "hit the deck", everybody swims underwater for a few seconds, then finds a calm breathing rhythm again.'],
  [['Scissor kick','Whip kick'],'Swimmers deliver a package held dry above the water on their side. One good kick, then a long glide, and the count of kicks should go down each trip.'],
  [['Dives','Stride entry','Compact jump'],'Judges hold up fingers for control, not splash. Each entry has one job, such as staying shallow or keeping the hair dry.']]
+// Mechanics that work with any skill.
+const ANY=[
+ 'The instructor tells a ridiculous story. Every time one secret word is said, everyone does the skill at once. The word sneaks up on them.',
+ 'Paparazzi: swimmers do the skill to the best freeze pose they can hold, and the instructor is a gushing photographer who only snaps great technique.',
+ 'The instructor is a boss who keeps changing the order. Each new order is a different way to do the same skill, sillier every time, and the class has to keep up.',
+ 'A pretend machine is broken. Everyone doing the skill together powers it, and it sputters, hums or roars depending on how smooth they are.',
+ 'Wrong on purpose: the instructor does the skill hilariously badly, swimmers call out the mistake, then show how it is really done.',
+ 'A dice roll or a number of fingers says how many, and a second one says which character does it. Everyone goes at once.']
 const gearIn=t=>GEAR.filter(g=>g.re.test(t))
 // Two or three games that share the skill, turned a little each time so ideas do not repeat.
-function like(names,turn){const hit=G.filter(g=>g[0].some(n=>names.includes(n))).sort((a,b)=>b[0].filter(n=>names.includes(n)).length-a[0].filter(n=>names.includes(n)).length||names.indexOf(a[0].find(n=>names.includes(n)))-names.indexOf(b[0].find(n=>names.includes(n))));if(!hit.length)return []
- const t=(turn||0)%hit.length;return [...hit.slice(t),...hit.slice(0,t)].slice(0,3).map(g=>g[1])}
+function like(names,turn,skip){const n=g=>g[0].filter(x=>names.includes(x)).length,at=g=>names.indexOf(g[0].find(x=>names.includes(x))),hit=G.filter(n).sort((a,b)=>n(b)-n(a)||at(a)-at(b)).map(g=>g[1]).filter(x=>!(skip||[]).includes(x)),t=turn||0
+ const spin=l=>l.length?[...l.slice(t%l.length),...l.slice(0,t%l.length)]:l
+ return [...spin(hit),...(skip?spin(ANY):[])].slice(0,skip?3:2)}
 function facts(text,have){const said=gearIn(text),rest=GEAR.filter(g=>have&&have.length?have.includes(g.name):g.common),all=[...new Set([...said,...rest])];return Object.fromEntries(all.map(g=>[g.name,g.does]))}
 return {GEAR,DEPTH,depthSaid,gearIn,like,facts}
 })()
