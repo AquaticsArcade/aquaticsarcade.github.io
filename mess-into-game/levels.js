@@ -33,7 +33,7 @@ const SKILLS=[
  ['Dives',/\b(?:kneeling|standing|shallow) div\w*|\bdiv(?:e|es|ing) (?:in|entry|off)\b/i,{S:3,A:2},'a controlled head first entry in deep water, and back up to the surface',/dive/i],
  ['Breaststroke',/\bbreast ?stroke\b/i,{S:4,A:2},'elbows higher than hands, both sides match, then pull, breathe, kick and stretch',/breaststroke/i],
  ['Underwater swim',/\bswim\w* under ?water\b|\bunderwater swim\w*/i,{S:4,A:2},'the whole body stays under the whole way',/underwater/i],
- ['Eggbeater',/\begg ?beat\w*/i,{S:5,A:3},'legs wide, one forward and one back, knees apart, feet wider than knees',/eggbeater|legs-only/i],
+ ['Eggbeater',/\begg ?beat\w*/i,{S:5,A:3},'knees apart, feet wider than knees, and the legs take turns: back, side, front',/eggbeater|legs-only/i],
  ['Head-up front crawl',/(?<!\b(?:lift|pick|pok|pull|bring|rais|pop|com)\w* (?:\w+ ){0,2})\bheads?[- ]up\b[^.!?]{0,20}\b(?:crawl|swim(?!mers?\b))/i,{S:5,A:3},'eyes stay above the water',/head-up/i],
  ['Scissor kick',/\bscissors? kick\w*/i,{S:6,A:3},'on the side, one leg forward and one back, then squeeze together',/scissor/i],
  ['Stride entry',/\bstride (?:entr|jump)\w*/i,{S:6,A:3},'feet first, and the head stays above the water',/stride/i],

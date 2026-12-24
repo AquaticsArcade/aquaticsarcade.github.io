@@ -97,7 +97,7 @@ const DO={
  'Treading water':['tread with wide knees','the chin stays above the water'],
  'Front crawl':['swim front crawl','one goggle stays in the water when they breathe'],
  'Back crawl':['swim back crawl','the head stays still'],
- 'Whip kick':['whip kick','the feet stay wider than the knees'],
+ 'Whip kick':['whip kick','the feet go wider than the knees'],
  'Forward roll entry':['roll in forward from a crouch','the chin stays tucked to the chest'],
  Handstands:['do a handstand','the legs are long and together'],
  Somersaults:['do a somersault','the chin stays tucked the whole way'],
