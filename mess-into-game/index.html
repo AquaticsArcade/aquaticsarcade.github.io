@@ -49,6 +49,13 @@ textarea::placeholder{color:#55758d}textarea:focus{outline:3px solid #6deaff55}#
 #card{border-radius:6px;padding:16px 16px 20px}#card h2,#printCard h2{font:bold 13pt/1.15 Arial,sans-serif;margin:0;padding:0}
 #card p,#printCard p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;position:relative}#card .li,#printCard .li{padding-left:.25in}.li:before{content:'●';position:absolute;left:.07in;font-size:.6em;line-height:2}
 #card .gapline,#printCard .gapline{height:.62em}#card [contenteditable]{border-radius:3px}#card [contenteditable]:hover{background:#e9f8ff}#card [contenteditable]:focus{background:#fff8d8;outline:none}
+.frame{position:absolute;left:0;top:0;pointer-events:none;line-height:1}.frame span{position:absolute;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+#card.framed{padding:40px 42px 44px}#printCard.framed{padding:.4in .42in}
+#levelRow{display:flex;align-items:center;gap:8px;margin:2px 0 9px;font-size:14px}#levelRow select{flex:1;min-width:0}
+select{font:bold 14px Arial,sans-serif;color:#0b3f63;background:#f7fcff;border:2px solid #95e6ff;border-radius:11px;padding:6px 8px;color-scheme:light;cursor:pointer}
+.who{font:14px/1.32 Arial,sans-serif;text-align:left}.who p{margin:3px 0 0!important}.whoTop{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}.whoTop b{font-size:17px;flex:1;min-width:150px}
+#who .who{background:#c9effb;color:#0b3f63;border-radius:12px;padding:8px 11px;margin-bottom:8px}#who .tip{background:#ffe58a;color:#4d3a00;border-radius:8px;padding:5px 8px;margin-top:6px!important}#who select{padding:4px 6px;font-size:13px}
+#myPool{margin:0 0 10px;font-size:14px;background:#00356960;border-radius:12px;padding:7px 11px}#myPool summary{cursor:pointer;font-weight:800}#poolBox p{margin:9px 0 5px;color:#d2faff}.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{font-size:13px;font-weight:700;border-radius:12px;padding:5px 10px;background:#0d78b3}.chips button[aria-pressed=true]{background:#ffd76a;color:#06304f}
 #card .reading{background:#ffe58a}
 .pics{float:right;width:78px;height:50px}.pics.low{float:none;width:auto;height:34px}.pics span{position:absolute;opacity:.32;font-size:34px;line-height:1;pointer-events:none;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
 #heads{display:flex;gap:9px;align-items:flex-start;background:#ffe58a;color:#4d3a00;border-radius:12px;padding:8px 11px;margin-bottom:8px;font:14px/1.3 Arial,sans-serif}#heads b{flex:none;font-size:20px;line-height:1;animation:bob 2.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}
@@ -69,7 +76,7 @@ body.gaming main{opacity:.08;pointer-events:none}
 #beatDone{position:absolute;left:50%;top:96px;z-index:3;transform:translateX(-50%) scale(.2);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.2,1.6,.4,1),opacity .25s;display:flex;flex-direction:column;align-items:center;font-weight:900;font-size:15px;text-shadow:0 2px 6px #023a5c,0 0 2px #023a5c}#beatDone.on{transform:translateX(-50%) scale(1);opacity:1;pointer-events:auto;cursor:pointer}#beatDone canvas{width:100px;height:92px}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:max-content;max-width:min(92vw,520px);background:#06304f;border:2px solid #80e1f6;border-radius:14px;padding:10px 16px;font-weight:700;font-size:15px;text-align:center;z-index:90;box-shadow:0 6px 20px #00182c99;display:none}#toast.on{display:block}#toast button{margin-left:8px;background:#ffd257;border-radius:9px;padding:5px 10px;font-weight:800;color:#12324d}
 #foot{font-size:12px;color:#c2e9ff;opacity:.85;margin-top:14px;line-height:1.6}#printCard{display:none}
-@media(max-width:480px){.panel{padding:11px 11px 13px}#results{padding:8px}#card{padding:12px 11px 16px}.tools{gap:5px}.tools button:not(.round){padding:0 9px;font-size:12px}h1{font-size:28px}}
+@media(max-width:480px){.panel{padding:11px 11px 13px}#results{padding:8px}#card{padding:12px 11px 16px}#card.framed{padding:30px 28px 34px}.tools{gap:5px}.tools button:not(.round){padding:0 9px;font-size:12px}h1{font-size:28px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @page{size:letter portrait;margin:.2in}
 @media print{html,body{background:#fff!important;min-height:0}body>*:not(#printCard){display:none!important}#printCard{display:block;width:8.1in;height:10.55in;print-color-adjust:exact;-webkit-print-color-adjust:exact}#printCard.long{height:auto;overflow:visible}}
@@ -81,6 +88,8 @@ body.gaming main{opacity:.08;pointer-events:none}
 <button id=mic aria-label="Start or stop talking">🎤</button>
 <div class=panel><div class=row><label for=notes class=cap>Your messy game idea</label><button id=example class=plain>Try an example</button></div>
 <textarea id=notes placeholder="Tell me anything, even if it’s messy.&#10;&#10;“Swimmers pretend they’re rockets and kick from the wall to me. Maybe we could make them blast off…”&#10;&#10;It helps to say the level, the skill and what equipment you have. If you don’t know the skill yet, that’s fine too."></textarea>
+<div id=levelRow><b>Who is it for?</b></div>
+<details id=myPool><summary id=poolSay></summary><div id=poolBox></div></details>
 <button id=make class=yellow>🫧 Turn my mess into a swim game</button>
 <div id=playRow><button id=playBeat>🎵 Play Stroke Beat</button><button id=playPop><i aria-hidden=true></i>Play Bubble Pop</button></div>
 <p id=captured role=status hidden></p><p id=warn role=alert></p></div>
@@ -92,14 +101,15 @@ body.gaming main{opacity:.08;pointer-events:none}
 <div id=fixPanel hidden><textarea id=fixText aria-label="What to change" placeholder="Say what to change. “Make it for Swimmer 5.” “We only have noodles.” “Call it Rocket Launch.”"></textarea><div class=row><span id=fixMsg role=status></span><button id=fixGo>Apply</button><button id=fixNo class=no>Cancel</button></div></div>
 <div id=original hidden></div>
 <div id=heads hidden><b aria-hidden=true>⚠️</b><span></span></div>
+<div id=who></div>
 <div id=card></div>
 <div id=picks aria-label="Decorate the card"></div>
-<div id=export><button id=copy>Copy</button><button id=docs>Open in Docs</button><button id=print>Print</button><button id=pdf>Save PDF</button><button id=email>Email</button></div>
+<div id=export><button id=copy>Copy</button><button id=print>Print</button><button id=pdf>Save PDF</button><button id=email>Email</button></div>
 </div></section>
 <p id=foot><span id=version></span><br>Send feedback to Coach Kay</p>
 </main>
 <div id=gameBar role=status><span class=spin aria-hidden=true></span><span id=gameMsg></span><button id=gameYes>Bubble Pop</button><button id=gameBeat class=beat>Stroke Beat</button><button id=gameNo class=no>No</button><button id=gameSnd class=no aria-label="Music on or off"></button></div>
 <div id=beatWrap><div id=beatTop role=status><span class=spin aria-hidden=true></span><span id=beatMsg></span><button id=beatClose>Back to my game</button></div><div id=beatDone><canvas width=260 height=240></canvas><span>Your game is ready</span></div></div>
 <div id=toast role=status></div><div id=printCard aria-hidden=true></div>
-<script src="../sandwich/bubbles.js?v=1"></script><script src="../sandwich/emoji3d.js?v=1"></script><script src="ideas.js?v=2"></script><script src="tune.js?v=2"></script><script src="writer.js?v=2"></script><script src="app.js?v=2"></script>
+<script src="../sandwich/bubbles.js?v=1"></script><script src="../sandwich/emoji3d.js?v=1"></script><script src="ideas.js?v=3"></script><script src="tune.js?v=3"></script><script src="levels.js?v=3"></script><script src="pool.js?v=3"></script><script src="writer.js?v=3"></script><script src="app.js?v=3"></script>
 </body></html>
