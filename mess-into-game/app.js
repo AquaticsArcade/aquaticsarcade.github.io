@@ -1,7 +1,7 @@
 // Turn My Mess Into a Swim Game: the page. Looks, bubbles and mini games match the sandwich page.
 ;(function(){
 'use strict'
-const VERSION=2
+const VERSION=3
 const $=id=>document.getElementById(id),notes=$('notes'),EMO=window.Emoji3D?Emoji3D.FONT:'sans-serif'
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 const store=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v))}catch(e){}}
@@ -18,15 +18,16 @@ try{const a=JSON.parse(load('messGames1')||'[]');if(Array.isArray(a))games=a.fil
 const keep=()=>{games=games.slice(-40);store('messGames1',games)}
 function drawSaved(){const box=$('saved');box.replaceChildren()
  for(const k of games){const t=el('div','tile'+(k===cur?' cur':'')),b=el('button','open'),x=el('button','bin','🗑')
-  b.append(el('span','mini',k.pic||k.g.emoji),k.g.title);b.setAttribute('aria-label','Open '+k.g.title);b.onclick=()=>{if(!busy)open(k,true)}
+  b.append(el('span','mini',(k.pic||k.g.emoji).split(' ')[0]),k.g.title);b.setAttribute('aria-label','Open '+k.g.title);b.onclick=()=>{if(!busy)open(k,true)}
   x.setAttribute('aria-label','Delete '+k.g.title);x.onclick=()=>remove(k);t.append(b,x);box.append(t)}}
 function remove(k){if(busy)return;const i=games.indexOf(k);if(i<0)return;const was=k===cur;games.splice(i,1);keep();if(was)open(null);else drawSaved()
  toast('Deleted '+k.g.title+'.',7000,'Undo',()=>{games.splice(i,0,k);keep();was?open(k):drawSaved()})}
 
 /* ---------- the card: one list of lines feeds the page, copy, print and listen ---------- */
-function lines(g){const L=[],add=(label,text,path,li)=>{if(String(text||'').trim())L.push({label,text,path,li})},gap=()=>L.push({gap:1})
+const ageOf=k=>{const l=k?levelsOf(k):[];return l.length?LEVELS.fit(l,'').age.replace(/^./,c=>c.toUpperCase())+'. ':''}
+function lines(g,age){const L=[],add=(label,text,path,li)=>{if(String(text||'').trim())L.push({label,text,path,li})},gap=()=>L.push({gap:1})
  L.push({label:'SKILL:',text:g.skill,path:['skill'],after:g.category?'; '+g.category:''})
- add('LEVEL:',g.level,['level']);add('Tools/Equipment:',g.equipment,['equipment']);gap()
+ if(g.level||age)L.push({label:'LEVEL:',pre:age||'',text:g.level,path:['level']});add('Tools/Equipment:',g.equipment,['equipment']);gap()
  L.push({title:1,text:g.title,path:['title'],after:g.aka?' (AKA “'+g.aka+'”)':''});gap()
  add('',g.point,['point']);add('SETUP:',g.setup,['setup']);gap()
  L.push({label:'Explanation:',text:''});g.explanation.forEach((x,i)=>add('',x,['explanation',i]))
@@ -37,30 +38,58 @@ function lines(g){const L=[],add=(label,text,path,li)=>{if(String(text||'').trim
  for(const k of ['game1','game2'])if(g[k]&&g[k].text)L.push({label:(g[k].name||'GAME')+':',text:g[k].text,path:[k,'text'],li:1,after:g[k].reinforces?' [Reinforces '+g[k].reinforces+']':''})
  if(L.length>had)L.splice(had,0,{gap:1},{label:'Variations:',text:''})
  return L}
-const flat=x=>x.gap?'':(x.li?'• ':'')+[x.label,(x.text||'')+(x.after||'')].filter(Boolean).join(' ')
-const plain=g=>lines(g).map(flat).join('\n')
+const flat=x=>x.gap?'':(x.li?'• ':'')+[x.label,(x.pre||'')+(x.text||'')+(x.after||'')].filter(Boolean).join(' ')
+const plain=g=>lines(g,ageOf(cur)).map(flat).join('\n')
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])
 // Size, font and spacing sit on every line, so the card keeps its look when pasted into a Doc.
 function html(g){const st='font-family:Arial,sans-serif;color:#000000;line-height:1.15;margin:0;'
- return '<meta charset="utf-8">'+lines(g).map(x=>{if(x.gap)return '<p style="'+st+'font-size:11pt"><span style="font-size:11pt">&nbsp;</span></p>'
+ return '<meta charset="utf-8">'+lines(g,ageOf(cur)).map(x=>{if(x.gap)return '<p style="'+st+'font-size:11pt"><span style="font-size:11pt">&nbsp;</span></p>'
   if(x.title)return '<h3 style="'+st+'font-size:13pt;font-weight:bold"><span style="font-family:Arial,sans-serif;font-size:13pt;font-weight:bold;color:#000000">'+esc(x.text+x.after)+'</span></h3>'
   const s='<span style="font-family:Arial,sans-serif;font-size:11pt;color:#000000;font-weight:'
-  return '<p style="'+st+'font-size:11pt'+(x.li?';margin-left:18pt;text-indent:-13pt':'')+'">'+(x.li?s+'normal">•&nbsp;&nbsp;</span>':'')+(x.label?s+'bold">'+esc(x.label)+'</span>':'')+s+'normal">'+esc((x.label&&x.text?' ':'')+(x.text||'')+(x.after||''))+'</span></p>'}).join('')}
+  return '<p style="'+st+'font-size:11pt'+(x.li?';margin-left:18pt;text-indent:-13pt':'')+'">'+(x.li?s+'normal">•&nbsp;&nbsp;</span>':'')+(x.label?s+'bold">'+esc(x.label)+'</span>':'')+s+'normal">'+esc((x.label&&x.text?' ':'')+(x.pre||'')+(x.text||'')+(x.after||''))+'</span></p>'}).join('')}
 const setAt=(g,p,v)=>{let o=g;for(const k of p.slice(0,-1))o=o[k];o[p[p.length-1]]=v}
 function paint(host,k,edit){host.replaceChildren()
- for(const x of lines(k.g)){if(x.gap){host.append(el('div','gapline'));continue}
-  const p=el(x.title?'h2':'p',x.li?'li':'');if(x.label)p.append(el('b','',x.label+(x.text?' ':'')))
+ for(const x of lines(k.g,ageOf(k))){if(x.gap){host.append(el('div','gapline'));continue}
+  const p=el(x.title?'h2':'p',x.li?'li':'');if(x.label)p.append(el('b','',x.label+(x.text||x.pre?' ':'')));if(x.pre)p.append(x.pre)
   if(x.text!==''&&x.path){const s=el('span','',x.text);if(edit){s.contentEditable='plaintext-only';if(s.contentEditable!=='plaintext-only')s.contentEditable='true';s.setAttribute('role','textbox');s.setAttribute('aria-label',(x.label||'line')+' edit');s.spellcheck=true
     s.oninput=()=>{setAt(k.g,x.path,s.textContent.replace(/\s+/g,' ').trim());keep()};s.onblur=()=>{drawSaved()};s.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();s.blur()}}}p.append(s)}
   if(x.after)p.append(x.after);host.append(p)}
- if(k.pic!=='')
-  for(const low of [0,1]){const d=el('div','pics'+(low?' low':''));d.setAttribute('aria-hidden','true');const e=k.pic||k.g.emoji,at=low?'bottom':'top'
-   for(const [css,r] of [['right:8px;'+at+':8px',low?-10:14],['right:50px;'+at+':8px;font-size:22px',low?12:-12]]){const s=el('span','',e);s.style.cssText=css+';transform:rotate('+r+'deg)';d.append(s)}low?host.append(d):host.prepend(d)}}
-const PICS=['🐠','🐙','🐬','🐢','🐚','🚀','🏴‍☠️','👑','🦖','🌈','⭐','🛟']
-function drawPicks(k){const box=$('picks');box.replaceChildren()
- for(const e of [...new Set([k.g.emoji,...PICS])]){const b=el('button','',e);b.setAttribute('aria-pressed',(k.pic||(k.pic===''?'':k.g.emoji))===e);b.setAttribute('aria-label','Decorate with '+e);b.onclick=()=>{k.pic=e;keep();show()};box.append(b)}
- const n=el('button','words','🗑 No pictures');n.setAttribute('aria-pressed',k.pic==='');n.onclick=()=>{k.pic='';keep();show()};box.append(n)}
-function show(){if(!cur)return;paint($('card'),cur,true);drawPicks(cur);$('original').textContent=[cur.notes,...(cur.changes||[]).map(x=>'Change: '+x)].join('\n\n')
+ host.classList.toggle('framed',k.pic!==''&&k.frame!=='corners')
+ if(k.pic!==''&&k.frame==='corners')
+  for(const low of [0,1]){const d=el('div','pics'+(low?' low':''));d.setAttribute('aria-hidden','true');const es=(k.pic||k.g.emoji).split(' '),at=low?'bottom':'top'
+   for(const [css,r] of [['right:8px;'+at+':8px',low?-10:14],['right:50px;'+at+':8px;font-size:22px',low?12:-12]]){const s=el('span','',es[(d.childElementCount+low*2)%es.length]);s.style.cssText=css+';transform:rotate('+r+'deg)';d.append(s)}low?host.append(d):host.prepend(d)}}
+// Pictures all the way around the card, spaced evenly whatever size it is.
+function frame(host,k,W,H,size){const old=host.querySelector('.frame');if(old)old.remove();if(!host.classList.contains('framed')||!W)return
+ const box=el('div','frame'),es=(k.pic||k.g.emoji).split(' '),pad=size*.22,step=size*1.65;box.setAttribute('aria-hidden','true');box.style.fontSize=size+'px';let n=0
+ const put=(x,y)=>{const s=el('span','',es[n%es.length]);s.style.cssText='left:'+x+'px;top:'+y+'px;transform:rotate('+(n%2?-9:9)+'deg)';n++;box.append(s)}
+ const cols=Math.max(2,Math.round((W-2*pad-size*1.22)/step)+1),rows=Math.max(2,Math.round((H-2*pad-size)/step)+1),x=i=>pad+i*(W-2*pad-size*1.22)/(cols-1),y=i=>pad+i*(H-2*pad-size)/(rows-1)
+ for(let i=0;i<cols;i++)put(x(i),y(0));for(let i=1;i<rows;i++)put(x(cols-1),y(i));for(let i=cols-2;i>=0;i--)put(x(i),y(rows-1));for(let i=rows-2;i>0;i--)put(x(0),y(i))
+ host.append(box)}
+const cardFrame=()=>{const c=$('card');if(cur&&c.clientWidth)frame(c,cur,c.clientWidth,c.clientHeight,c.clientWidth<420?17:23)}
+if(window.ResizeObserver){let was='';new ResizeObserver(()=>{const c=$('card'),now=c.clientWidth+'x'+c.clientHeight;if(now!==was){was=now;cardFrame()}}).observe($('card'))}
+// Who the game is for: the level, the age, what it practises from that level and what to look for.
+const LEVEL_NAMES=Object.keys(IDEAS.bigIdeas)
+function levelPick(first,on){const s=el('select');s.append(new Option(first,''));for(const l of LEVEL_NAMES)s.append(new Option(l,l));s.onchange=()=>on(s.value);return s}
+function whoFor(k){const f=LEVELS.fit(levelsOf(k),[k.notes,...(k.changes||[]),k.g.skill].join(' . '),k.guess&&!Writer.levelsIn([k.notes,...(k.changes||[])].join(' . ')).length),d=el('div','who')
+ const top=el('div','whoTop');top.append(el('b','',f?f.age.replace(/^./,c=>c.toUpperCase()):'Any age'));d.append(top)
+ if(f&&f.on.length){const p=el('p');p.append(el('b','','Practises: '),f.on.map(o=>o.skill).join(', '));d.append(p);const q=el('p');q.append(el('b','','Look for: '),f.on.map(o=>o.name+' ('+o.look+')').join(', ')+'.');d.append(q)}
+ {if(f&&f.guess)d.append(el('p','tip','You didn’t say who it’s for, so this is a best guess from the skills. Pick the right level here.'))
+  if(f)for(const o of f.late)d.append(el('p','tip','Heads-up: '+o.name.toLowerCase()+' '+(o.from?'usually comes later than this group. The card keeps to the easiest first step.':'is not part of these lessons.')))
+  const s=levelPick(f?'Change level':'Pick a level',v=>{if(v)change(k,'Make this for '+v+'. Rewrite every line, the technique and the games so they fit that level and age.',[v])});s.setAttribute('aria-label','Change the level');top.append(s)}
+ return d}
+// My pool: how deep it is and what is in the equipment room. Remembered on this device, sent with every game.
+let pool={water:'',gear:[]};try{const p=JSON.parse(load('messPool1')||'{}');if(p&&Array.isArray(p.gear))pool={water:p.water||'',gear:p.gear.filter(n=>POOL.GEAR.some(g=>g.name===n))}}catch(e){}
+function drawPool(){const box=$('poolBox');box.replaceChildren();const chip=(host,text,on,go)=>{const b=el('button','',text);b.setAttribute('aria-pressed',on);b.onclick=()=>{go();store('messPool1',pool);drawPool()};host.append(b)}
+ const w=el('div','chips');box.append(el('p','','How deep is it?'),w);for(const [v,n] of [['shallow','We can stand'],['deep','Too deep to stand'],['both','Some of each']])chip(w,n,pool.water===v,()=>{pool.water=pool.water===v?'':v})
+ const q=el('div','chips');box.append(el('p','','What can you use? Leave these off for the usual pool toys.'),q);for(const g of POOL.GEAR)chip(q,g.name,pool.gear.includes(g.name),()=>{pool.gear=pool.gear.includes(g.name)?pool.gear.filter(n=>n!==g.name):[...pool.gear,g.name]})
+ const n=[{shallow:'can stand',deep:'deep',both:'some of each'}[pool.water],pool.gear.length>2?pool.gear.length+' things to use':pool.gear.join(' and ')].filter(Boolean).join(', ');$('poolSay').textContent=n?'🏊 My pool: '+n:'🏊 My pool: depth and equipment'}
+const PICS=['🐠','🐙','🐬','🐢','🐧','🦆','🐊','🦖','🐱','🚀','🏴‍☠️','👑','🌈','⭐','🎈','🎵','❄️','🎃'],PACKS=[['Beach','🐚 🌴 ☀️ 🦀'],['Lifeguard','🛟 🦺 🌊 ⛱️'],['Space','🚀 🪐 ⭐ 🌙'],['Party','🎉 🎈 🌈 ⭐ 🎵']]
+function drawPicks(k){const box=$('picks'),now=k.pic===''?'':k.pic||k.g.emoji;box.replaceChildren()
+ const add=(text,on,go,words,name)=>{const b=el('button',words?'words':'',text);b.setAttribute('aria-pressed',on);if(name)b.setAttribute('aria-label',name);b.onclick=()=>{go();keep();show()};box.append(b)}
+ add('🖼️ Border',now!==''&&k.frame!=='corners',()=>{k.frame='border';if(k.pic==='')delete k.pic},1);add('📐 Corners',now!==''&&k.frame==='corners',()=>{k.frame='corners';if(k.pic==='')delete k.pic},1);add('🗑 No pictures',now==='',()=>{k.pic=''},1)
+ for(const [n,set] of PACKS)add(set.split(' ')[0]+' '+n,now===set,()=>{k.pic=set},1)
+ for(const e of [...new Set([k.g.emoji,...PICS])])add(e,now===e,()=>{k.pic=e},0,'Decorate with '+e)}
+function show(){if(!cur)return;paint($('card'),cur,true);$('who').replaceChildren(whoFor(cur));drawPicks(cur);cardFrame();$('original').textContent=[cur.notes,...(cur.changes||[]).map(x=>'Change: '+x)].join('\n\n')
  const w=cur.g.warn||[];$('heads').hidden=!w.length;$('heads').lastElementChild.textContent=w.length?'Check this one before you teach it. '+w.join(' '):'';drawSaved()}
 function closePanels(){$('fixPanel').hidden=$('original').hidden=true;$('viewOriginal').setAttribute('aria-expanded',false);$('viewOriginal').textContent='View original text'}
 function open(k,jump){stopReading();cur=k;closePanels();$('results').hidden=!k;$('done').hidden=!k;$('loading').hidden=true;show();drawSaved();if(k&&jump)$('results').scrollIntoView({behavior:'smooth',block:'start'})}
@@ -74,7 +103,7 @@ async function make(job,done){
  for(const b of ['make','again','fix','bin'])$(b).disabled=true
  $('results').hidden=false;$('done').hidden=true;$('loading').hidden=false;$('loadMsg').firstElementChild.textContent=FISH[0][1];$('results').scrollIntoView({behavior:'smooth',block:'start'})
  let g=null,err=null
- try{g=await Writer.write(job,m=>{sayNow=/busy|Trying|Fixing|Dreaming/.test(m)?m:''},()=>my===run)}catch(e){err=e}
+ try{g=await Writer.write({...job,water:pool.water,gear:pool.gear,turn:games.length+run},m=>{sayNow=/busy|Trying|Fixing|Dreaming/.test(m)?m:''},()=>my===run)}catch(e){err=e}
  busy=false;for(const b of ['make','again','fix','bin'])$(b).disabled=false
  if(g){done(g);dance()}else{open(cur);const m=String(err&&err.message||'')
   $('warn').textContent=/busy/i.test(m)?'The free writer is full right now. Your words are saved. Wait a few minutes, then tap the yellow button again.':/connection|too long/i.test(m)?m+' Your words are saved. Check your internet and try again.':'Something went wrong, and your words are saved. Please try again. (Code: '+m.slice(0,140)+')'
@@ -83,13 +112,17 @@ async function make(job,done){
 $('make').onclick=async()=>{if(active){after=()=>$('make').click();active.stop();return}
  const text=notes.value.trim();if(!text){$('status').textContent='Tell me your swim game idea first.';notes.focus();return}if(busy)return
  store('messPending1',text);$('captured').textContent='✔ We captured your words. They are saved while the writer works.';$('captured').hidden=false
- const ok=await make({notes:text,levels:Writer.levelsIn(text)},g=>{const k={id:Date.now()+'',notes:text,g};games.push(k);keep();if(notes.value.trim()===text)notes.value='';store('messPending1',null);open(k,true);$('status').textContent='Tap the microphone to make another one.'})
+ const picked=$('level').value,heard=Writer.levelsIn(text),g0=picked||heard.length?'':LEVELS.guess(text),levels=picked?[picked]:heard.length?heard:g0?[g0]:[]
+ const ok=await make({notes:text,levels},g=>{const k={id:Date.now()+'',notes:text,g,levels,guess:!!g0};$('level').value='';games.push(k);keep();if(notes.value.trim()===text)notes.value='';store('messPending1',null);open(k,true);$('status').textContent='Tap the microphone to make another one.'})
  $('captured').hidden=!!ok;if(!ok)$('captured').textContent='✔ Your words are saved and still in the box.'}
 $('again').onclick=()=>{const k=cur;if(!k)return;const old=k.g;make({notes:[k.notes,...(k.changes||[])].join('\n'),levels:levelsOf(k),avoid:[old.point,old.game1&&old.game1.name,old.game2&&old.game2.name].filter(Boolean).join(' / ')},g=>{k.g=g;keep();open(k,true);toast('Here is another try.',9000,'Undo',()=>{k.g=old;keep();open(k)})})}
 $('bin').onclick=()=>cur&&remove(cur)
 $('example').onclick=()=>{const ex=['So this is for Swimmer 2. They pretend they’re rockets, they start all curled up on the wall with their feet on it, and we count down three two one blast off, and they push off in a streamline and glide to me, and then they kick back home. I’ve got noodles and a few hoops.','Preschool 3, they’re little seeds. They sit on the edge and they’re planted, and it rains, I sprinkle the watering can on them, and then they grow and jump in and I catch them. I want them to be trees at the end, floating on their backs with their branches out.','Swimmer 5 eggbeater. They’re waiters in a restaurant and they have to carry a flutter board like a tray with a ring on top and not drop it, and I’m the picky customer.'],i=ex.indexOf(notes.value);notes.value=ex[(i+1)%ex.length];notes.dispatchEvent(new Event('input'))}
 {const old=load('messPending1');if(old){notes.value=old;$('captured').textContent='✔ Your last idea was saved before the writer finished. It is back in the box.';$('captured').hidden=false}}
 notes.oninput=()=>{if(!notes.value.trim())$('captured').hidden=true;grow()}
+// The level box above the yellow button says what was heard, or what the skills suggest.
+{const s=levelPick('',()=>{});s.id='level';s.setAttribute('aria-label','Who is this for?');$('levelRow').append(s)
+ setInterval(()=>{const t=notes.value,h=Writer.levelsIn(t),g=h.length?'':LEVELS.guess(t),w=h.length?h.join(' and ')+' (from your words)':g?g+' (best guess)':'Say it, or pick one';if(s.options[0].text!==w)s.options[0].text=w},500)}
 function grow(){if(notes.scrollHeight>notes.clientHeight+2)notes.style.height=Math.min(notes.scrollHeight+6,innerHeight*.6)+'px'}
 
 /* ---------- edit by voice, original text ---------- */
@@ -97,7 +130,9 @@ $('fix').onclick=()=>{if(active){active.stop();return}$('fixPanel').hidden=false
 $('fixNo').onclick=()=>{after=null;if(active){active.quiet=true;active.stop()}$('fixPanel').hidden=true}
 $('fixGo').onclick=()=>{if(active){after=applyFix;active.stop()}else applyFix()}
 function applyFix(){const k=cur,t=$('fixText').value.trim();if(!k||!t||$('fixPanel').hidden)return
- const old=k.g,was=k.changes||[],lv=Writer.levelsIn(t);make({notes:k.notes,levels:lv.length?lv:levelsOf(k),current:{...old,warn:undefined},change:t,said:was.join(' ')},g=>{k.g=g;k.changes=[...was,t];keep();open(k,true);toast('Changed.',9000,'Undo',()=>{k.g=old;k.changes=was;keep();open(k)})}).then(ok=>{if(!ok){$('fixPanel').hidden=false;$('fixText').value=t}})}
+ const lv=Writer.levelsIn(t);change(k,t,lv.length?lv:levelsOf(k)).then(ok=>{if(!ok){$('fixPanel').hidden=false;$('fixText').value=t}})}
+function change(k,t,levels){if(busy)return Promise.resolve(false)
+ const old=k.g,was=k.changes||[],wl=k.levels,wg=k.guess;return make({notes:k.notes,levels,current:{...old,warn:undefined},change:t,said:was.join(' ')},g=>{Object.assign(k,{g,levels,guess:wg&&levels===wl,changes:[...was,t]});keep();open(k,true);toast('Changed.',9000,'Undo',()=>{Object.assign(k,{g:old,changes:was,levels:wl,guess:wg});keep();open(k)})})}
 $('viewOriginal').onclick=()=>{const o=$('original');o.hidden=!o.hidden;$('viewOriginal').setAttribute('aria-expanded',!o.hidden);$('viewOriginal').textContent=o.hidden?'View original text':'Hide original text'}
 
 /* ---------- microphone: the browser's own speech-to-text, or a recording the helper writes down ---------- */
@@ -148,19 +183,18 @@ $('listen').onclick=async()=>{if($('listen').getAttribute('aria-pressed')==='tru
  if(my===reading)stopReading()}
 addEventListener('pagehide',()=>{try{speechSynthesis.cancel()}catch(e){}})
 
-/* ---------- copy, Docs, email, print ---------- */
+/* ---------- copy, email, print ---------- */
 function copyNow(){const h=html(cur.g),t=plain(cur.g);let ok=false;const on=e=>{e.clipboardData.setData('text/html',h);e.clipboardData.setData('text/plain',t);e.preventDefault();ok=true}
  document.addEventListener('copy',on,true);const a=el('textarea');a.value=t;a.style.cssText='position:fixed;left:-99px;top:0;opacity:0';document.body.append(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove();document.removeEventListener('copy',on,true)
  if(!ok&&navigator.clipboard){navigator.clipboard.writeText(t).catch(()=>{});ok=true}return ok}
 $('copy').onclick=()=>toast(copyNow()?'Copied. Paste it into a Doc or a message.':'Could not copy. Select the words and copy by hand.')
-$('docs').onclick=()=>{const ok=copyNow();window.open('https://docs.new','_blank','noopener');toast(ok?'Copied. In the new Doc, tap the page and paste.':'Could not copy. Try the Copy button.',9000)}
 $('email').onclick=async()=>{const t=plain(cur.g),title='Swim game: '+cur.g.title
  if(navigator.share){try{await navigator.share({title,text:t});return}catch(e){if(e&&e.name==='AbortError')return}}
  copyNow();const a=el('a');a.href='mailto:?subject='+encodeURIComponent(title)+'&body='+encodeURIComponent(t.slice(0,1800)+(t.length>1800?'\n\n(The rest is copied. Paste it here.)':''));document.body.append(a);a.click();a.remove();toast('Opening your mail app. The game is copied too, so you can paste it into any email.',9000)}
 // One letter page: 12 point if it fits, then smaller, never under 9.
 function buildPrint(){const p=$('printCard');if(!cur)return;p.className='';paint(p,cur,false);p.style.cssText='display:block;visibility:hidden;position:absolute;left:0;top:0;width:8.1in;height:auto'
  let pt=12;for(;pt>=9;pt-=.5){p.style.fontSize=pt+'pt';if(p.getBoundingClientRect().height<=10.5*96)break}
- const long=pt<9;p.style.cssText='font-size:'+(long?9:pt)+'pt';if(long)p.className='long'}
+ const long=pt<9;p.style.cssText='font-size:'+(long?9:pt)+'pt';if(long)p.className='long';else frame(p,cur,8.1*96,10.5*96,23)}
 addEventListener('beforeprint',buildPrint)
 $('print').onclick=$('pdf').onclick=e=>{toast(e.currentTarget.id==='pdf'?'Pick “Save as PDF” as the printer. Choose Letter, Scale 100.':'Opening print. Choose Letter, Scale 100.',8000);setTimeout(()=>window.print(),80)}
 
@@ -168,8 +202,8 @@ $('print').onclick=$('pdf').onclick=e=>{toast(e.currentTarget.id==='pdf'?'Pick �
 let bub=null,freeLevel=''
 try{bub=window.bub=Bubbles.create($('bubbles'),{background:false,sound:true,volume:.2,maxBubbles:30,tapToPop:false});bub.warm(20)
  addEventListener('pointerdown',e=>{const t=e.target;if(t.closest&&t.closest('button,a,input,textarea,.panel,#gameBar,#beatWrap,#toast,[contenteditable]'))return;bub.unlockAudio();popped(bub.popAt(e.clientX,e.clientY))})}catch(e){}
-const levelsOf=k=>{for(const t of [k.notes,...(k.changes||[])].reverse()){const l=Writer.levelsIn(t);if(l.length)return l}return []}
-function ideaLevels(){let o=Writer.levelsIn(notes.value);if(!o.length&&cur)o=levelsOf(cur);if(!o.length&&gameOn&&freeLevel)o=[freeLevel];return o}
+const levelsOf=k=>{if(k.levels)return k.levels;for(const t of [k.notes,...(k.changes||[])].reverse()){const l=Writer.levelsIn(t);if(l.length)return l}return []}
+function ideaLevels(){let o=$('level').value?[$('level').value]:Writer.levelsIn(notes.value);if(!o.length&&cur)o=levelsOf(cur);if(!o.length&&gameOn&&freeLevel)o=[freeLevel];return o}
 let turn=0
 setInterval(()=>{if(!bub||document.hidden)return;const levels=ideaLevels()
  for(const x of bub.bubbles){if(!levels.length){if(x.idea&&!x.bad)x.idea='';continue}
@@ -228,10 +262,10 @@ setInterval(()=>{const beat=$('beatWrap').classList.contains('on')
 setInterval(()=>{if(!gameOn)return;const m=Math.min(78,Math.max(58,innerWidth*.15));for(const x of bub.bubbles)if(x.idea&&x.r<m)x.r=Math.min(m,x.r+1.5)},100)
 
 /* ---------- Stroke Beat, over the page ---------- */
-let frame=null,wasBusy=false
-function beatOpen(){if(gameOn)endGame(false);asked=nope=true;bar.classList.remove('on');stopReading();if(!frame){frame=el('iframe');frame.title='Stroke Beat';frame.allow='autoplay';frame.src='../sandwich/strokebeat.html?v=1';$('beatWrap').prepend(frame)}
+let beatBox=null,wasBusy=false
+function beatOpen(){if(gameOn)endGame(false);asked=nope=true;bar.classList.remove('on');stopReading();if(!beatBox){beatBox=el('iframe');beatBox.title='Stroke Beat';beatBox.allow='autoplay';beatBox.src='../sandwich/strokebeat.html?v=1';$('beatWrap').prepend(beatBox)}
  wasBusy=busy;$('beatWrap').classList.add('on');document.body.classList.add('gaming');document.body.style.overflow='hidden';beatTick()}
-function beatClose(){$('beatWrap').classList.remove('on');$('beatDone').classList.remove('on');document.body.classList.remove('gaming');document.body.style.overflow='';if(frame){frame.remove();frame=null}}
+function beatClose(){$('beatWrap').classList.remove('on');$('beatDone').classList.remove('on');document.body.classList.remove('gaming');document.body.style.overflow='';if(beatBox){beatBox.remove();beatBox=null}}
 function beatTick(){if(!$('beatWrap').classList.contains('on'))return;$('beatTop').querySelector('.spin').hidden=!busy;$('beatMsg').textContent=busy?'Still writing your game…':wasBusy?($('warn').textContent?'The writer needs another try':'Your game is ready!'):'Stroke Beat'
  if(busy){wasBusy=true;$('beatDone').classList.remove('on')}else if(wasBusy&&!$('warn').textContent&&!$('beatDone').classList.contains('on')&&oct){$('beatDone').classList.add('on');octoShow($('beatDone').querySelector('canvas'),()=>$('beatDone').classList.contains('on'))}}
 setInterval(beatTick,500);$('playBeat').onclick=$('gameBeat').onclick=beatOpen;$('beatClose').onclick=$('beatDone').onclick=beatClose
@@ -240,5 +274,5 @@ setInterval(beatTick,500);$('playBeat').onclick=$('gameBeat').onclick=beatOpen;$
 async function check(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const n=parseInt(await r.text(),10);if(!(n>VERSION))return
   const go=()=>location.replace(location.pathname+'?v='+n);if(!cur&&!notes.value.trim()&&!busy&&!gameOn&&!active&&new URLSearchParams(location.search).get('v')!==String(n))go();else if(!busy&&!gameOn)toast('A newer version is ready.',0,'Update now',()=>{if(notes.value.trim())store('messPending1',notes.value);go()})}catch(e){}}
 setTimeout(check,1500);setInterval(()=>{if(!document.hidden)check()},60000)
-drawSaved();grow()
+drawPool();drawSaved();grow()
 })()
