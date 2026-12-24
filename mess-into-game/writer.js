@@ -16,7 +16,7 @@ games_like_this are proven games for this skill. Learn from how they work, but n
 DO NOT INVENT. Organize, clarify and polish the instructor's idea. List the actions the instructor said, in their order (climb on, jump off, swim back). Each one is a line of the script, and no other action is added. A number the instructor said (a minute, three times) is on the card.
 ONE THEME. Use the instructor's pretend world and no other. If they gave none, add none: swimmers are swimmers.
 PLAY IT TWICE. One start signal only, said before anyone goes under, because swimmers under the water cannot hear. If things are collected and the game repeats, a line says how they go back to where they started. The goal must be possible to miss, and must match the script. Do not add mechanics, equipment, scoring, characters, consequences or extra steps that were not said or clearly implied. List only equipment the game actually uses.
-CLEAR CARD. point says in one sentence what is practised and the pretend reason. goal says how the class knows it is done. explanation is one clear pattern the class repeats: a start signal the instructor says out loud, what everyone does, where they finish, then again. Show the skill once before they go. Every line is a complete sentence an instructor could say or do.
+CLEAR CARD. point says in one sentence what is practised. Add a pretend reason only if the instructor gave a pretend world. goal says how the class knows it is done. explanation is one clear pattern the class repeats: a start signal the instructor says out loud, what everyone does, where they finish, then again. Show the skill once before they go. Every line is a complete sentence an instructor could say or do.
 Before you answer, run the game in your head with eight swimmers. Where is each one? What is each one doing right now? Can they reach it, see it and get back to the wall? Fix whatever does not work.
 
 FIELDS
@@ -32,7 +32,7 @@ technique_label and technique: name the main technique ("The Launch") and what g
 goal_type: "Win Condition" only if there is a real way to win, else "Goal". goal: one sentence. why: one sentence on why it matters.
 notes: 1 to 3 things an instructor would not guess, such as a safety reason or a trick that makes it work.
 easier and harder: change the equipment or the task, never the distance, time or speed.
-game1 is playful, game2 is WILDER: a silly story, a surprise role, a ridiculous rule. Each is a real little game made from the same activity in two or three full sentences, with a name in capitals. Never a plain race. reinforces: a different skill for each, in plain words.
+game1 is playful, game2 is WILDER: one bolder change to the same game. No new story, role or theme unless the instructor gave one. Each is a real little game made from the same activity in two or three full sentences, with a name in capitals. Never a plain race. reinforces: a different skill for each, in plain words.
 category: the one shelf this belongs on, by what swimmers practise, not the theme.
 emoji: one emoji for the theme.
 
@@ -329,7 +329,7 @@ function faults(g,said,levels,have){const out=[],LV=levels||[],older=contestOk||
    if(/tread|egg.?beater/i.test(said)&&/\bshallow\b/i.test(x)&&!no.test(x)&&!/shallow/i.test(said))out.push({where:w,why:'Treading and eggbeater need deep water.',text:x.trim()})
    else if(/tread|egg.?beater/i.test(said)&&/(?<!rings? )\bstand(?:s|ing)?\b/i.test(x)&&!no.test(x)&&!/\bon (?:the )?deck\b|\b(?:at|on|along) the edge\b/i.test(x))out.push({where:w,why:'Nobody can stand in deep water. They hold the wall or the edge.',text:x.trim()})
    else if(plainKick&&KICKS.test(x))out.push({where:w,why:'The instructor only said kick, so it is flutter kick.',text:x.trim()})
-   else if(!raceOk&&/\brac(?:e|es|ing)\b|\brelays?\b|\b(?:first|fastest|quickest)\b[^.!?]*\bwins?\b|\bwins?\b[^.!?]*\b(?:first|fastest|quickest)\b/i.test(x)&&!no.test(x))out.push({where:w,why:'The instructor did not ask for a race. Make it a silly story or role.',text:x.trim()})
+   else if(!raceOk&&/\brac(?:e|es|ing)\b|\brelays?\b|\b(?:first|fastest|quickest)\b[^.!?]*\bwins?\b|\bwins?\b[^.!?]*\b(?:first|fastest|quickest)\b/i.test(x)&&!no.test(x))out.push({where:w,why:'The instructor did not ask for a race. Everyone goes together and nobody wins.',text:x.trim()})
    for(const [re,why,okay] of SENSE)if(re.test(x)&&!no.test(x)&&!okay.test(said)){out.push({where:w,why,text:x.trim()});break}
    {const p=physics(x);if(p)out.push({where:w,why:p,text:x.trim()})}
    {const u=said&&!no.test(x)?unreal(x,said,String(t||'')):'';if(u)out.push({where:w,why:'There is no real “'+u+'” at the pool. Use real equipment, something the instructor said, or say plainly that it is pretend.',text:x.trim()})}
