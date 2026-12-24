@@ -1,7 +1,7 @@
 // Turn My Mess Into a Swim Game: the page. Looks, bubbles and mini games match the sandwich page.
 ;(function(){
 'use strict'
-const VERSION=3
+const VERSION=4
 const $=id=>document.getElementById(id),notes=$('notes'),EMO=window.Emoji3D?Emoji3D.FONT:'sans-serif'
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 const store=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v))}catch(e){}}
@@ -24,7 +24,9 @@ function remove(k){if(busy)return;const i=games.indexOf(k);if(i<0)return;const w
  toast('Deleted '+k.g.title+'.',7000,'Undo',()=>{games.splice(i,0,k);keep();was?open(k):drawSaved()})}
 
 /* ---------- the card: one list of lines feeds the page, copy, print and listen ---------- */
-const ageOf=k=>{const l=k?levelsOf(k):[];return l.length?LEVELS.fit(l,'').age.replace(/^./,c=>c.toUpperCase())+'. ':''}
+// An age goes on the card only when somebody said a level or an age.
+const wordsOf=k=>[k.notes,...(k.changes||[])].join(' . '),bandAge=b=>LEVELS.BANDS[b].age.replace(/^./,c=>c.toUpperCase())
+const ageOf=k=>{const l=k?levelsOf(k):[],b=k&&!l.length?LEVELS.ageSaid(wordsOf(k)):'';return l.length?LEVELS.fit(l,'').age.replace(/^./,c=>c.toUpperCase())+'. ':b?bandAge(b).replace(/,.*/,'')+'. ':''}
 function lines(g,age){const L=[],add=(label,text,path,li)=>{if(String(text||'').trim())L.push({label,text,path,li})},gap=()=>L.push({gap:1})
  L.push({label:'SKILL:',text:g.skill,path:['skill'],after:g.category?'; '+g.category:''})
  if(g.level||age)L.push({label:'LEVEL:',pre:age||'',text:g.level,path:['level']});add('Tools/Equipment:',g.equipment,['equipment']);gap()
@@ -67,22 +69,13 @@ function frame(host,k,W,H,size){const old=host.querySelector('.frame');if(old)ol
  host.append(box)}
 const cardFrame=()=>{const c=$('card');if(cur&&c.clientWidth)frame(c,cur,c.clientWidth,c.clientHeight,c.clientWidth<420?17:23)}
 if(window.ResizeObserver){let was='';new ResizeObserver(()=>{const c=$('card'),now=c.clientWidth+'x'+c.clientHeight;if(now!==was){was=now;cardFrame()}}).observe($('card'))}
-// Who the game is for: the level, the age, what it practises from that level and what to look for.
-const LEVEL_NAMES=Object.keys(IDEAS.bigIdeas)
-function levelPick(first,on){const s=el('select');s.append(new Option(first,''));for(const l of LEVEL_NAMES)s.append(new Option(l,l));s.onchange=()=>on(s.value);return s}
-function whoFor(k){const f=LEVELS.fit(levelsOf(k),[k.notes,...(k.changes||[]),k.g.skill].join(' . '),k.guess&&!Writer.levelsIn([k.notes,...(k.changes||[])].join(' . ')).length),d=el('div','who')
- const top=el('div','whoTop');top.append(el('b','',f?f.age.replace(/^./,c=>c.toUpperCase()):'Any age'));d.append(top)
- if(f&&f.on.length){const p=el('p');p.append(el('b','','Practises: '),f.on.map(o=>o.skill).join(', '));d.append(p);const q=el('p');q.append(el('b','','Look for: '),f.on.map(o=>o.name+' ('+o.look+')').join(', ')+'.');d.append(q)}
- {if(f&&f.guess)d.append(el('p','tip','You didn’t say who it’s for, so this is a best guess from the skills. Pick the right level here.'))
-  if(f)for(const o of f.late)d.append(el('p','tip','Heads-up: '+o.name.toLowerCase()+' '+(o.from?'usually comes later than this group. The card keeps to the easiest first step.':'is not part of these lessons.')))
-  const s=levelPick(f?'Change level':'Pick a level',v=>{if(v)change(k,'Make this for '+v+'. Rewrite every line, the technique and the games so they fit that level and age.',[v])});s.setAttribute('aria-label','Change the level');top.append(s)}
+// What the game teaches, what to look for and why it is fun. A level or an age shows up here only when somebody said one.
+function whoFor(k){const levels=levelsOf(k),f=LEVELS.fit(levels,wordsOf(k)+' . '+k.g.skill),band=LEVELS.ageSaid(wordsOf(k)),d=el('div','who'),line=(name,text)=>{const p=el('p');p.append(el('b','',name+': '),text);d.append(p)}
+ const top=el('div','whoTop');top.append(el('b','',f?f.age.replace(/^./,c=>c.toUpperCase()):band?bandAge(band).replace(/,.*/,''):'Good for any swim program'));d.append(top)
+ const skills=Writer.skillsIn(wordsOf(k)),on=f?f.on.map(o=>o.skill):[],look=f&&f.on.length?f.on.map(o=>o.name+' ('+o.look+')'):(skills.length?skills:Writer.skillsIn(k.g.skill)).slice(0,2).map(n=>{const s=LEVELS.SKILLS.find(x=>x.name===n),l=s&&s.look||(FUN.DO[n]||[])[1];return l&&n+' ('+l+')'}).filter(Boolean)
+ if(on.length)line('Practises',on.join(', '));if(look.length)line('Look for',look.join(', ')+'.');if(k.fun&&k.fun.length)line('What makes it fun',k.fun.join(', ')+'.')
+ if(f)for(const o of f.late)d.append(el('p','tip','Heads-up: '+o.name.toLowerCase()+' '+(o.from?'usually comes later than this group. The card keeps to the easiest first step.':'is not part of these lessons.')))
  return d}
-// My pool: how deep it is and what is in the equipment room. Remembered on this device, sent with every game.
-let pool={water:'',gear:[]};try{const p=JSON.parse(load('messPool1')||'{}');if(p&&Array.isArray(p.gear))pool={water:p.water||'',gear:p.gear.filter(n=>POOL.GEAR.some(g=>g.name===n))}}catch(e){}
-function drawPool(){const box=$('poolBox');box.replaceChildren();const chip=(host,text,on,go)=>{const b=el('button','',text);b.setAttribute('aria-pressed',on);b.onclick=()=>{go();store('messPool1',pool);drawPool()};host.append(b)}
- const w=el('div','chips');box.append(el('p','','How deep is it?'),w);for(const [v,n] of [['shallow','We can stand'],['deep','Too deep to stand'],['both','Some of each']])chip(w,n,pool.water===v,()=>{pool.water=pool.water===v?'':v})
- const q=el('div','chips');box.append(el('p','','What can you use? Leave these off for the usual pool toys.'),q);for(const g of POOL.GEAR)chip(q,g.name,pool.gear.includes(g.name),()=>{pool.gear=pool.gear.includes(g.name)?pool.gear.filter(n=>n!==g.name):[...pool.gear,g.name]})
- const n=[{shallow:'can stand',deep:'deep',both:'some of each'}[pool.water],pool.gear.length>2?pool.gear.length+' things to use':pool.gear.join(' and ')].filter(Boolean).join(', ');$('poolSay').textContent=n?'🏊 My pool: '+n:'🏊 My pool: depth and equipment'}
 const PICS=['🐠','🐙','🐬','🐢','🐧','🦆','🐊','🦖','🐱','🚀','🏴‍☠️','👑','🌈','⭐','🎈','🎵','❄️','🎃'],PACKS=[['Beach','🐚 🌴 ☀️ 🦀'],['Lifeguard','🛟 🦺 🌊 ⛱️'],['Space','🚀 🪐 ⭐ 🌙'],['Party','🎉 🎈 🌈 ⭐ 🎵']]
 function drawPicks(k){const box=$('picks'),now=k.pic===''?'':k.pic||k.g.emoji;box.replaceChildren()
  const add=(text,on,go,words,name)=>{const b=el('button',words?'words':'',text);b.setAttribute('aria-pressed',on);if(name)b.setAttribute('aria-label',name);b.onclick=()=>{go();keep();show()};box.append(b)}
@@ -103,26 +96,25 @@ async function make(job,done){
  for(const b of ['make','again','fix','bin'])$(b).disabled=true
  $('results').hidden=false;$('done').hidden=true;$('loading').hidden=false;$('loadMsg').firstElementChild.textContent=FISH[0][1];$('results').scrollIntoView({behavior:'smooth',block:'start'})
  let g=null,err=null
- try{g=await Writer.write({...job,water:pool.water,gear:pool.gear,turn:games.length+run},m=>{sayNow=/busy|Trying|Fixing|Dreaming/.test(m)?m:''},()=>my===run)}catch(e){err=e}
+ try{g=await Writer.write({...job,recent:games.slice(-6).flatMap(k=>k.used||[])},m=>{sayNow=/busy|Trying|Fixing|Dreaming/.test(m)?m:''},()=>my===run)}catch(e){err=e}
  busy=false;for(const b of ['make','again','fix','bin'])$(b).disabled=false
  if(g){done(g);dance()}else{open(cur);const m=String(err&&err.message||'')
   $('warn').textContent=/busy/i.test(m)?'The free writer is full right now. Your words are saved. Wait a few minutes, then tap the yellow button again.':/connection|too long/i.test(m)?m+' Your words are saved. Check your internet and try again.':'Something went wrong, and your words are saved. Please try again. (Code: '+m.slice(0,140)+')'
   $('warn').scrollIntoView({behavior:'smooth',block:'center'})}
  return !!g}
+// What made it fun stays with the game, and the recipes it used go to the back of the pile for the next one.
+function keepFun(k,g){if(g.fun){k.fun=g.fun.why;k.used=[...(k.used||[]),...g.fun.used].slice(-24);delete g.fun}}
 $('make').onclick=async()=>{if(active){after=()=>$('make').click();active.stop();return}
  const text=notes.value.trim();if(!text){$('status').textContent='Tell me your swim game idea first.';notes.focus();return}if(busy)return
  store('messPending1',text);$('captured').textContent='✔ We captured your words. They are saved while the writer works.';$('captured').hidden=false
- const picked=$('level').value,heard=Writer.levelsIn(text),g0=picked||heard.length?'':LEVELS.guess(text),levels=picked?[picked]:heard.length?heard:g0?[g0]:[]
- const ok=await make({notes:text,levels},g=>{const k={id:Date.now()+'',notes:text,g,levels,guess:!!g0};$('level').value='';games.push(k);keep();if(notes.value.trim()===text)notes.value='';store('messPending1',null);open(k,true);$('status').textContent='Tap the microphone to make another one.'})
+ const levels=Writer.levelsIn(text)
+ const ok=await make({notes:text,levels},g=>{const k={id:Date.now()+'',notes:text,g,levels};keepFun(k,g);games.push(k);keep();if(notes.value.trim()===text)notes.value='';store('messPending1',null);open(k,true);$('status').textContent='Tap the microphone to make another one.'})
  $('captured').hidden=!!ok;if(!ok)$('captured').textContent='✔ Your words are saved and still in the box.'}
-$('again').onclick=()=>{const k=cur;if(!k)return;const old=k.g;make({notes:[k.notes,...(k.changes||[])].join('\n'),levels:levelsOf(k),avoid:[old.point,old.game1&&old.game1.name,old.game2&&old.game2.name].filter(Boolean).join(' / ')},g=>{k.g=g;keep();open(k,true);toast('Here is another try.',9000,'Undo',()=>{k.g=old;keep();open(k)})})}
+$('again').onclick=()=>{const k=cur;if(!k)return;const old=k.g;make({notes:[k.notes,...(k.changes||[])].join('\n'),levels:levelsOf(k),avoid:[old.point,old.game1&&old.game1.name,old.game2&&old.game2.name].filter(Boolean).join(' / ')},g=>{const was=k.fun;k.g=g;keepFun(k,g);keep();open(k,true);toast('Here is another try.',9000,'Undo',()=>{k.g=old;k.fun=was;keep();open(k)})})}
 $('bin').onclick=()=>cur&&remove(cur)
-$('example').onclick=()=>{const ex=['So this is for Swimmer 2. They pretend they’re rockets, they start all curled up on the wall with their feet on it, and we count down three two one blast off, and they push off in a streamline and glide to me, and then they kick back home. I’ve got noodles and a few hoops.','Preschool 3, they’re little seeds. They sit on the edge and they’re planted, and it rains, I sprinkle the watering can on them, and then they grow and jump in and I catch them. I want them to be trees at the end, floating on their backs with their branches out.','Swimmer 5 eggbeater. They’re waiters in a restaurant and they have to carry a flutter board like a tray with a ring on top and not drop it, and I’m the picky customer.'],i=ex.indexOf(notes.value);notes.value=ex[(i+1)%ex.length];notes.dispatchEvent(new Event('input'))}
+$('example').onclick=()=>{const ex=['So they pretend they’re rockets, they start all curled up on the wall with their feet on it, and we count down three two one blast off, and they push off in a streamline and glide to me, and then they kick back home. I’ve got noodles and a few hoops.','Preschool 3, they’re little seeds. They sit on the edge and they’re planted, and it rains, I sprinkle the watering can on them, and then they grow and jump in and I catch them. I want them to be trees at the end, floating on their backs with their branches out.','Swimmer 5 eggbeater. They’re waiters in a restaurant and they have to carry a flutter board like a tray with a ring on top and not drop it, and I’m the picky customer.'],i=ex.indexOf(notes.value);notes.value=ex[(i+1)%ex.length];notes.dispatchEvent(new Event('input'))}
 {const old=load('messPending1');if(old){notes.value=old;$('captured').textContent='✔ Your last idea was saved before the writer finished. It is back in the box.';$('captured').hidden=false}}
 notes.oninput=()=>{if(!notes.value.trim())$('captured').hidden=true;grow()}
-// The level box above the yellow button says what was heard, or what the skills suggest.
-{const s=levelPick('',()=>{});s.id='level';s.setAttribute('aria-label','Who is this for?');$('levelRow').append(s)
- setInterval(()=>{const t=notes.value,h=Writer.levelsIn(t),g=h.length?'':LEVELS.guess(t),w=h.length?h.join(' and ')+' (from your words)':g?g+' (best guess)':'Say it, or pick one';if(s.options[0].text!==w)s.options[0].text=w},500)}
 function grow(){if(notes.scrollHeight>notes.clientHeight+2)notes.style.height=Math.min(notes.scrollHeight+6,innerHeight*.6)+'px'}
 
 /* ---------- edit by voice, original text ---------- */
@@ -132,7 +124,7 @@ $('fixGo').onclick=()=>{if(active){after=applyFix;active.stop()}else applyFix()}
 function applyFix(){const k=cur,t=$('fixText').value.trim();if(!k||!t||$('fixPanel').hidden)return
  const lv=Writer.levelsIn(t);change(k,t,lv.length?lv:levelsOf(k)).then(ok=>{if(!ok){$('fixPanel').hidden=false;$('fixText').value=t}})}
 function change(k,t,levels){if(busy)return Promise.resolve(false)
- const old=k.g,was=k.changes||[],wl=k.levels,wg=k.guess;return make({notes:k.notes,levels,current:{...old,warn:undefined},change:t,said:was.join(' ')},g=>{Object.assign(k,{g,levels,guess:wg&&levels===wl,changes:[...was,t]});keep();open(k,true);toast('Changed.',9000,'Undo',()=>{Object.assign(k,{g:old,changes:was,levels:wl,guess:wg});keep();open(k)})})}
+ const old=k.g,was=k.changes||[],wl=k.levels;return make({notes:k.notes,levels,current:{...old,warn:undefined},change:t,said:was.join(' ')},g=>{Object.assign(k,{g,levels,changes:[...was,t]});keep();open(k,true);toast('Changed.',9000,'Undo',()=>{Object.assign(k,{g:old,changes:was,levels:wl});keep();open(k)})})}
 $('viewOriginal').onclick=()=>{const o=$('original');o.hidden=!o.hidden;$('viewOriginal').setAttribute('aria-expanded',!o.hidden);$('viewOriginal').textContent=o.hidden?'View original text':'Hide original text'}
 
 /* ---------- microphone: the browser's own speech-to-text, or a recording the helper writes down ---------- */
@@ -203,10 +195,12 @@ let bub=null,freeLevel=''
 try{bub=window.bub=Bubbles.create($('bubbles'),{background:false,sound:true,volume:.2,maxBubbles:30,tapToPop:false});bub.warm(20)
  addEventListener('pointerdown',e=>{const t=e.target;if(t.closest&&t.closest('button,a,input,textarea,.panel,#gameBar,#beatWrap,#toast,[contenteditable]'))return;bub.unlockAudio();popped(bub.popAt(e.clientX,e.clientY))})}catch(e){}
 const levelsOf=k=>{if(k.levels)return k.levels;for(const t of [k.notes,...(k.changes||[])].reverse()){const l=Writer.levelsIn(t);if(l.length)return l}return []}
-function ideaLevels(){let o=$('level').value?[$('level').value]:Writer.levelsIn(notes.value);if(!o.length&&cur)o=levelsOf(cur);if(!o.length&&gameOn&&freeLevel)o=[freeLevel];return o}
+function ideaLevels(){let o=Writer.levelsIn(notes.value);if(!o.length&&cur)o=levelsOf(cur);if(!o.length&&gameOn&&freeLevel)o=[freeLevel];return o}
 let turn=0
+// With no level said, the bubbles carry what makes a game fun.
+function funIdea(x){if(gameOn||x.k==='sm'||x.k==='blorp'||x.r<34||x.bad||(x.idea&&x.ideaLevel==='fun'))return;const shown=new Set(bub.bubbles.map(y=>y.idea));for(let n=0;n<6;n++){const w=FUN.FUN[turn++%FUN.FUN.length].name;if(!shown.has(w)){x.idea=w;x.ideaSmall=true;x.ideaLevel='fun';return}}}
 setInterval(()=>{if(!bub||document.hidden)return;const levels=ideaLevels()
- for(const x of bub.bubbles){if(!levels.length){if(x.idea&&!x.bad)x.idea='';continue}
+ for(const x of bub.bubbles){if(!levels.length)funIdea(x);if(!levels.length)continue
   if(x.k==='sm'||x.k==='blorp'||x.r<34||x.bad||(x.idea&&levels.includes(x.ideaLevel)))continue
   const shown=new Set(bub.bubbles.map(y=>y.idea).filter(Boolean));x.idea=''
   for(let n=0;n<12&&!x.idea;n++){const L=levels[Math.floor(turn/2)%levels.length],small=IDEAS.smallIdeas[L]||[],us=small.length&&turn%2===1,list=us?small:IDEAS.bigIdeas[L]||[],w=list[Math.floor(turn/(2*levels.length))%list.length];turn++;if(w&&!shown.has(w)){x.idea=w;x.ideaSmall=!!us;x.ideaLevel=L}}}},600)
@@ -274,5 +268,5 @@ setInterval(beatTick,500);$('playBeat').onclick=$('gameBeat').onclick=beatOpen;$
 async function check(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const n=parseInt(await r.text(),10);if(!(n>VERSION))return
   const go=()=>location.replace(location.pathname+'?v='+n);if(!cur&&!notes.value.trim()&&!busy&&!gameOn&&!active&&new URLSearchParams(location.search).get('v')!==String(n))go();else if(!busy&&!gameOn)toast('A newer version is ready.',0,'Update now',()=>{if(notes.value.trim())store('messPending1',notes.value);go()})}catch(e){}}
 setTimeout(check,1500);setInterval(()=>{if(!document.hidden)check()},60000)
-drawPool();drawSaved();grow()
+;drawSaved();grow()
 })()

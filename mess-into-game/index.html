@@ -51,11 +51,11 @@ textarea::placeholder{color:#55758d}textarea:focus{outline:3px solid #6deaff55}#
 #card .gapline,#printCard .gapline{height:.62em}#card [contenteditable]{border-radius:3px}#card [contenteditable]:hover{background:#e9f8ff}#card [contenteditable]:focus{background:#fff8d8;outline:none}
 .frame{position:absolute;left:0;top:0;pointer-events:none;line-height:1}.frame span{position:absolute;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
 #card.framed{padding:40px 42px 44px}#printCard.framed{padding:.4in .42in}
-#levelRow{display:flex;align-items:center;gap:8px;margin:2px 0 9px;font-size:14px}#levelRow select{flex:1;min-width:0}
+
 select{font:bold 14px Arial,sans-serif;color:#0b3f63;background:#f7fcff;border:2px solid #95e6ff;border-radius:11px;padding:6px 8px;color-scheme:light;cursor:pointer}
 .who{font:14px/1.32 Arial,sans-serif;text-align:left}.who p{margin:3px 0 0!important}.whoTop{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}.whoTop b{font-size:17px;flex:1;min-width:150px}
 #who .who{background:#c9effb;color:#0b3f63;border-radius:12px;padding:8px 11px;margin-bottom:8px}#who .tip{background:#ffe58a;color:#4d3a00;border-radius:8px;padding:5px 8px;margin-top:6px!important}#who select{padding:4px 6px;font-size:13px}
-#myPool{margin:0 0 10px;font-size:14px;background:#00356960;border-radius:12px;padding:7px 11px}#myPool summary{cursor:pointer;font-weight:800}#poolBox p{margin:9px 0 5px;color:#d2faff}.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{font-size:13px;font-weight:700;border-radius:12px;padding:5px 10px;background:#0d78b3}.chips button[aria-pressed=true]{background:#ffd76a;color:#06304f}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{font-size:13px;font-weight:700;border-radius:12px;padding:5px 10px;background:#0d78b3}.chips button[aria-pressed=true]{background:#ffd76a;color:#06304f}
 #card .reading{background:#ffe58a}
 .pics{float:right;width:78px;height:50px}.pics.low{float:none;width:auto;height:34px}.pics span{position:absolute;opacity:.32;font-size:34px;line-height:1;pointer-events:none;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
 #heads{display:flex;gap:9px;align-items:flex-start;background:#ffe58a;color:#4d3a00;border-radius:12px;padding:8px 11px;margin-bottom:8px;font:14px/1.3 Arial,sans-serif}#heads b{flex:none;font-size:20px;line-height:1;animation:bob 2.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}
@@ -87,9 +87,7 @@ body.gaming main{opacity:.08;pointer-events:none}
 <p id=status role=status>Tap the microphone and start talking.</p>
 <button id=mic aria-label="Start or stop talking">🎤</button>
 <div class=panel><div class=row><label for=notes class=cap>Your messy game idea</label><button id=example class=plain>Try an example</button></div>
-<textarea id=notes placeholder="Tell me anything, even if it’s messy.&#10;&#10;“Swimmers pretend they’re rockets and kick from the wall to me. Maybe we could make them blast off…”&#10;&#10;It helps to say the level, the skill and what equipment you have. If you don’t know the skill yet, that’s fine too."></textarea>
-<div id=levelRow><b>Who is it for?</b></div>
-<details id=myPool><summary id=poolSay></summary><div id=poolBox></div></details>
+<textarea id=notes placeholder="Tell me anything, even if it’s messy.&#10;&#10;“Swimmers pretend they’re rockets and kick from the wall to me. Maybe we could make them blast off…”&#10;&#10;Just say it. We’ll work out the rest."></textarea>
 <button id=make class=yellow>🫧 Turn my mess into a swim game</button>
 <div id=playRow><button id=playBeat>🎵 Play Stroke Beat</button><button id=playPop><i aria-hidden=true></i>Play Bubble Pop</button></div>
 <p id=captured role=status hidden></p><p id=warn role=alert></p></div>
@@ -111,5 +109,5 @@ body.gaming main{opacity:.08;pointer-events:none}
 <div id=gameBar role=status><span class=spin aria-hidden=true></span><span id=gameMsg></span><button id=gameYes>Bubble Pop</button><button id=gameBeat class=beat>Stroke Beat</button><button id=gameNo class=no>No</button><button id=gameSnd class=no aria-label="Music on or off"></button></div>
 <div id=beatWrap><div id=beatTop role=status><span class=spin aria-hidden=true></span><span id=beatMsg></span><button id=beatClose>Back to my game</button></div><div id=beatDone><canvas width=260 height=240></canvas><span>Your game is ready</span></div></div>
 <div id=toast role=status></div><div id=printCard aria-hidden=true></div>
-<script src="../sandwich/bubbles.js?v=1"></script><script src="../sandwich/emoji3d.js?v=1"></script><script src="ideas.js?v=3"></script><script src="tune.js?v=3"></script><script src="levels.js?v=3"></script><script src="pool.js?v=3"></script><script src="writer.js?v=3"></script><script src="app.js?v=3"></script>
+<script src="../sandwich/bubbles.js?v=1"></script><script src="../sandwich/emoji3d.js?v=1"></script><script src="ideas.js?v=4"></script><script src="tune.js?v=4"></script><script src="levels.js?v=4"></script><script src="fun.js?v=4"></script><script src="pool.js?v=4"></script><script src="writer.js?v=4"></script><script src="app.js?v=4"></script>
 </body></html>

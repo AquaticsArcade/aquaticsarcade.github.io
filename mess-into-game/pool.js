@@ -26,6 +26,8 @@ const DEPTH={
  deep:'Deep water. Nobody can stand, so every line starts and ends holding the wall or the edge. Good for treading, floats, jump entries and lifejackets. Picking things up from the bottom is only for strong swimmers, in water up to 2 metres deep.',
  '':'Depth was not said. Start and finish at the wall so it works in both.'}
 const depthSaid=t=>/\bdeep\b|\bdive tank\b/i.test(t)&&!/\bchest.deep|waist.deep/i.test(t)?'deep':/\bshallow\b|\b(?:chest|waist).deep\b|\bcan (?:stand|touch)\b|\btot dock\b/i.test(t)?'shallow':''
+// Nobody has to say how deep it is. The skill usually says it.
+function depthFor(t,skills){const said=depthSaid(t);if(said)return said;const has=l=>skills.some(s=>l.includes(s));return has(['Treading water','Eggbeater','Dives','Surface dives','Stride entry','Compact jump','Ball skills'])?'deep':has(['Handstands'])||/\b(?:stand up|standing|walk|hop|crawl on|crocodile walk)/i.test(t)?'shallow':''}
 // How good games for each skill work: the idea, what everyone does, and why the skill makes it fun. Own words, from a shared library of pool games.
 const G=[
  [['Picking up from the bottom','Underwater swim'],'RING RUSH','Rings lie in a line on the bottom, one for each swimmer. Everyone leaves the wall together: go under first, arms by the ears, glide, grab only one ring, swim back and hold it up.'],
@@ -73,7 +75,45 @@ const G=[
  [['Somersaults','Handstands'],'WASHING MACHINE','Everyone is laundry in the machine. The instructor calls wash, rinse and spin, and swimmers tuck and turn over a noodle, then without it.'],
  [['Underwater swim','Front crawl'],'HIT THE DECK','The class is a ship’s engine. When the captain yells "hit the deck", everybody swims underwater for a few seconds, then finds a calm breathing rhythm again.'],
  [['Scissor kick','Whip kick'],'SPECIAL DELIVERY','Swimmers deliver a package held dry above the water on their side. One good kick, then a long glide, and the count of kicks should go down each trip.'],
- [['Dives','Stride entry','Compact jump'],'THE JUDGES','Judges hold up fingers for control, not splash. Each entry has one job, such as going far, not deep, or keeping the hair dry.']]
+ [['Dives','Stride entry','Compact jump'],'THE JUDGES','Judges hold up fingers for control, not splash. Each entry has one job, such as going far, not deep, or keeping the hair dry.'],
+ // skills any program may teach, and more ways to use what is in the equipment room
+ [['Sculling'],'SKI SLOPE','Swimmers lie on their backs and steer with their hands only, feet first, weaving around floating flutter boards like a ski run. Small quiet hands steer. Big paddling hands crash into a snowbank.'],
+ [['Sculling','Floats'],'SLEEPING GIANTS','Half the class are giants, holding the wall and snoring. The others float on their backs and scull past feet first with quiet hands. If a giant feels a splash, the giant wakes up with a roar, and they trade jobs.'],
+ [['Sculling'],'AQUA AEROBICS TEACHER','The instructor is a far too cheerful fitness teacher. Swimmers lie over noodles and scull left, right, up and around on each call, using only their hands.'],
+ [['Turns','Glides'],'WHICH WAY OUT','Swimmers come in to the wall without knowing which way they will leave. The instructor calls front, side or back, and they get their feet on the wall, sink under and push off that way in a streamline.'],
+ [['Turns'],'HOT WALL','The wall is much too hot to touch for long. Swimmers come in, get both feet on it for just a moment, and push away under the water with a dramatic yelp once they surface.'],
+ [['Butterfly'],'SLINKY','Swimmers are a slinky toy going down the stairs. The chest presses down, then the hips follow, then the toes flick last. Anything that moves out of order gets a tangled slinky noise from the instructor.'],
+ [['Butterfly','Glides'],'DRIBBLE','After a streamline push, swimmers bounce a pretend basketball with the chest, then with the hips, and let the feet snap at the end to travel.'],
+ [['Surface dives'],'SPIES UNDER THE SHIP','Strong swimmers tread, get a signal from the instructor, and surface dive to check the bottom of a pretend ship. They come up hand first with one ridiculous thing they saw down there.'],
+ [['Surface dives','Picking up from the bottom'],'COLOUR CALL','Sinking toys of different colours are spread along the bottom. The instructor calls a colour at the last moment, so swimmers have to look first and choose before they go.'],
+ [['Rescue skills','Water safety'],'THE FUNNIEST RESCUE','The instructor is stuck in the water and extremely dramatic. Everyone on the edge calls for help, then talks the instructor in with their voice. The instructor swims to whoever is clearest, and drifts away from anybody who mumbles.'],
+ [['Rescue skills'],'TRY TO PULL ME IN','The instructor stands and reaches out a noodle, and gets pulled in with a huge splash. Then the instructor lies down low and holds on, and nobody can budge them. Swimmers try being the low, solid rescuer too.'],
+ [['Rescue skills'],'DELIVERY SERVICE','Swimmers on the edge deliver floating things to hoops in the water, like a parcel service. A delivery only counts if it floats and somebody could hold on to it, so sinking toys come back stamped wrong address.'],
+ [['Water safety','Treading water'],'SHOUT TO ESCAPE','The instructor drifts slowly after swimmers in lifejackets. The only way to escape is to shout a real pool rule so loudly that the whole class hears it, and no rule works twice.'],
+ [['Water safety'],'WHAT IS WRONG WITH THIS PICTURE','The instructor acts out a day at the lake with several things done badly, such as a lifejacket worn like a hat. Swimmers freeze the scene, fix one thing each, and the instructor gets worse.'],
+ [['Stroke stages','Front crawl','Back crawl'],'PHOTO SHOOT','Every swimmer has a secret stage of the stroke. They take a few arms, freeze one arm in that stage while they keep kicking, and the photographers at the wall shout out which one it was.'],
+ [['Stroke stages'],'ONE WORD CLUE','A swimmer gives one single word that is not the name of the stage, such as thumb or thigh. Everyone strikes the stage they think it is, all at once, and the clue giver groans or cheers.'],
+ [['Ball skills','Eggbeater','Treading water'],'HOT NAME POTATO','Swimmers tread in a circle, look at somebody, say the name and pass the ball. More and more balls join in, and the names get faster until everyone is laughing.'],
+ [['Ball skills','Sculling'],'FEET ONLY SOCCER','Swimmers scull to move and may only touch the ball with their feet, so everyone floats around like very confused soccer stars.'],
+ [['Listening and names'],'NICKNAME PARADE','Everyone makes up a silly nickname and a move to go with it. The class calls the nickname and copies the move, and the instructor keeps mixing them up on purpose.'],
+ [['Artistic swimming','Floats'],'SPELLING BEE','Small groups spell a short word with their bodies on the water. The instructor reads it out very seriously, and wrongly, until the letters are crisp.'],
+ [['Artistic swimming','Water fitness','Treading water'],'THE DANCE DOCTOR','Swimmers invent one move each and the class strings them together to a beat. The instructor is the dance doctor, who prescribes more sparkle.'],
+ [['Water fitness','Flutter kick'],'BOSS LEVELS','The set is a video game. Every level adds one new rule, such as tiny kicks, then quiet kicks, then kicks that boil the water, and the instructor plays the music and the boss at the end.'],
+ [['Body position','Floats'],'SPLAT','Swimmers are bugs on a windshield, stretched flat against the wall with stomach, nose and toes, then they peel off slowly and keep that long flat shape on the water.'],
+ [['Body position','Floats','Glides'],'TEETER TOTTER BODY','The body is a teeter totter. Swimmers press the chest down and feel the hips float up, then lift the head and feel the legs sink, and tell the instructor who is sitting on the other end.'],
+ [['Bubbles and going under'],'PING-PONG BREEZE','Ping-pong balls sit on the water. Swimmers blow them across the pool with long, slow breaths, chin at the surface, and the instructor is a wind that keeps changing its mind.'],
+ [['Bubbles and going under','Rolling over'],'CROWNS','A light ring floats on top of the water. Swimmers go under it and rise up slowly, blowing bubbles the whole way, until it lands on the head like a crown.'],
+ [['Flutter kick'],'VOLCANO','Ping-pong balls float inside a hoop that lies on the water. Swimmers hold the wall, put their feet under the hoop, and kick small and quick until the volcano erupts and every ball is out.'],
+ [['Flutter kick'],'THE LEANING TOWER','A wobbly stack of flutter boards rides out on the water while everyone holding it kicks together. Smooth kicks keep it standing, and one board comes off the top each trip.'],
+ [['Flutter kick','Back crawl'],'SHAKE IT OFF','Sitting on the edge with long legs and a small floppy toy resting on each foot, swimmers shake it off without bending their knees. Then they do the very same floppy shake under the water on their backs.'],
+ [['Back crawl'],'MIME SCHOOL','Swimmers count their arms on the back. On the last count one hand stays up past the head and presses a pretend wall, like a very serious mime, while the kick keeps going.'],
+ [['Glides'],'THE SQUEEZE MARKER','Swimmers pinch a small sinking marker between the ear and the arm and push off in a streamline. The moment the squeeze gets loose, it drops and shows the exact spot.'],
+ [['Glides','Side glide'],'PARTY HAT','A small foam hat or floating toy rides in the triangle between the head and the long arms. Swimmers glide it to the party without losing it.'],
+ [['Jump entries','Sideways entry'],'SURVIVE!','The instructor rambles about something silly and why this skill could save the day. With no warning at all they shout “Survive!”, and everyone goes in and gets back to the wall before a slow countdown ends.'],
+ [['Jump entries'],'THE VILLAIN IS THE WALL','The instructor gives a furious speech about the villain of the pool. “Who do we stay away from?” Swimmers shout “The wall!” and jump out far, away from it, with a great deal of drama.'],
+ [['Treading water','Floats'],'WHERE IS THE DUCK GOING','Partners float or tread and use only little waves from their hands to send a floating toy toward each other. The toy goes somewhere else entirely, and the instructor announces it like breaking news.'],
+ [['Front crawl'],'FREEZE FRAME','Swimmers move in a slow disco front crawl. When the instructor calls freeze, everyone holds that part of the arm and says what it is, then carries on dancing across.'],
+ [['Whip kick','Breaststroke'],'GET THE GUARDS','The instructor is a guard who only lets quiet feet past. Swimmers kick once, then glide as long as they can, and the guard counts the kicks out loud and looks very hurt when the number is small.']]
 // Proven for each skill: an easier way, a harder way, and a tip an instructor would not guess.
 const WAYS={
  'Bubbles and going under':['Start with just the lips, then the chin, then the whole face, holding the wall.','Hum a tune underwater so the air comes out the whole time, and let a partner guess the song.','If a swimmer rubs their face every time, give the hands a job, such as holding a toy or a friend’s hands.'],
@@ -99,20 +139,19 @@ const WAYS={
  'Head-up front crawl':['Wear fins, or do it for just a few strokes at a time.','Keep the eyes on a target that the instructor moves.','The kick has to work harder when the head is up, so warm up the kick first.'],
  'Scissor kick':['Hold a noodle in the bottom hand for balance.','Carry something dry above the water with the top hand.','The glide is the rest. Ask for one good kick and a long wait.'],
  'Stride entry':['Practise the big step and the arm clap on deck first.','Keep the eyes on a target, and keep the hair dry.','The arms press down as the legs snap together. That is what stops them sinking.'],
+ Butterfly:['Dolphin kick in fins, with the arms resting at the sides.','Dolphin kick on the back in a streamline and keep the head quiet.','The wave starts in the chest. If only the knees bend, ask for a softer kick that begins higher up.'],
+ Sculling:['Put a noodle under the arms or the knees so the hands can learn.','Scull feet first, then change direction without using the legs.','Flat hands press on the water. If they are splashing, the hands are too close to the top.'],
+ Turns:['Practise the feet on the wall and the push first, starting beside the wall.','Come in with more speed and hold the streamline past the last kick.','The push happens under the water. If they surface right away, they pushed before they sank.'],
+ 'Surface dives':['Go down hand over hand on the instructor’s pole first.','Bring something light up from the bottom, hand first.','The hips have to go up before the legs do. The weight of the legs does the work after that.'],
+ 'Rescue skills':['Do it on the deck first, with a noodle and a partner who can already swim well.','Add a surprise halfway through, so they have to think again.','Loud and clear beats fast. Have them call for help before anything else, every time.'],
+ 'Water safety':['Act it out on the edge or the deck first.','Have swimmers explain why the rule matters in their own words.','Let the instructor be the one who gets it wrong. Swimmers love correcting an adult, and they remember it.'],
+ 'Body position':['Hold the wall or a flutter board while the body learns to go flat.','Hold the same long shape without any help from the hands.','Look at the bottom. When the eyes come up, the hips go down.'],
  'Compact jump':['Practise the crossed legs and tight arms on deck first.','Hold the shape until the body stops going down, then come up beside the wall.','Protect the airway before the feet leave the edge.']}
-// Mechanics that work with any skill.
-const ANY=[
- ['THE SECRET WORD','The instructor tells a ridiculous story. Every time one secret word is said, everyone does the skill at once. The word sneaks up on them.'],
- ['PAPARAZZI','Paparazzi: swimmers do the skill to the best freeze pose they can hold, and the instructor is a gushing photographer who only snaps great technique.'],
- ['THE BOSS SAYS','The instructor is a boss who keeps changing the order. Each new order is a different way to do the same skill, sillier every time, and the class has to keep up.'],
- ['BROKEN MACHINE','A pretend machine is broken. Everyone doing the skill together powers it, and it sputters, hums or roars depending on how smooth they are.'],
- ['WRONG ON PURPOSE','Wrong on purpose: the instructor does the skill hilariously badly, swimmers call out the mistake, then show how it is really done.'],
- ['ROLL THE DICE','A dice roll or a number of fingers says how many, and a second one says which character does it. Everyone goes at once.']]
 const gearIn=t=>GEAR.filter(g=>g.re.test(t))
-// Two or three games that share the skill, turned a little each time so ideas do not repeat.
-function like(names,turn,skip){const n=g=>g[0].filter(x=>names.includes(x)).length,at=g=>names.indexOf(g[0].find(x=>names.includes(x))),hit=G.filter(n).sort((a,b)=>n(b)-n(a)||at(a)-at(b)).map(g=>({name:g[1],text:g[2]})).filter(x=>!(skip||[]).includes(x.text)),t=turn||0
- const spin=l=>l.length?[...l.slice(t%l.length),...l.slice(0,t%l.length)]:l
- return [...spin(hit),...(skip?spin(ANY.map(g=>({name:g[0],text:g[1]}))):[])].slice(0,skip?3:2)}
+// Games that suit this idea. The skill matters most, then the equipment and the pretend world the instructor talked about. Shuffled, so ideas do not repeat.
+function like(names,text,skip,o){const {have,shallow,recent,rand}=o||{},r=rand||Math.random,gear=gearIn(text).map(g=>g.name),worlds=FUN.worldsIn(text)
+ return G.map(([skills,name,t])=>{const same=skills.filter(x=>names.includes(x)),uses=gearIn(t).map(g=>g.name);if(!same.length||(skip||[]).includes(t)||(have&&have.length&&uses.some(u=>!have.includes(u)&&!gear.includes(u)))||(shallow&&/\btread\w*|surface dive/i.test(t)))return null
+   return {name,text:t,at:same.length*2-names.indexOf(same[0])*.8+uses.filter(u=>gear.includes(u)).length*1.5+worlds.filter(w=>w.re.test(t)).length+r()*2.5-((recent||[]).includes(name)?4:0)}}).filter(Boolean).sort((x,y)=>y.at-x.at)}
 function facts(text,have){const said=gearIn(text),rest=GEAR.filter(g=>have&&have.length?have.includes(g.name):g.common),all=[...new Set([...said,...rest])];return Object.fromEntries(all.map(g=>[g.name,g.does]))}
-return {WAYS,GEAR,DEPTH,depthSaid,gearIn,like,facts}
+return {G,WAYS,GEAR,DEPTH,depthSaid,depthFor,gearIn,like,facts}
 })()
