@@ -699,6 +699,10 @@ async function write(job,say,alive){
   g.explanation=(g.explanation||[]).map(x=>String(x).replace(/\bgreen light is (glide|float|dive|jump|somersault|handstand)s\b/i,'green light is a $1'))
   {const dd=x=>String(x||'').replace(/\bon the back( with small, quick kicks)? on (?:your|their) back\b/gi,'on your back$1');g.explanation=(g.explanation||[]).map(dd);g.goal=dd(g.goal);g.setup=dd(g.setup)}
   if(sw.arms)fixd(/^Kick, glide, pull, breathe\. /i,'Breaststroke arms',x=>x.replace(/^Kick, glide, pull, breathe\. /i,''))}
+ // a second roll for upright changes the body position, so the kick and arms lines say both ways
+ if(/\bupright on the spot\b/i.test((g.explanation||[]).join(' ')))g.demos=(g.demos||[]).map(d=>{const m=d&&/^(Kick only|Arms)\. (.+)$/.exec(d.how||'');return m&&!/upright/i.test(m[2])?{...d,how:m[1]+'. Across the pool: '+m[2][0].toLowerCase()+m[2].slice(1)+(m[1]==='Arms'?' Upright: stay tall on the spot, head up, and scoop with the arms.':' Upright: stay tall on the spot, head up, and use the legs only.')}:d})
+ // the level line says what they can do, never the fault the teacher wants to fix
+ if(g.level)g.level=String(g.level).replace(/\b(?:kick|swim|do \w+ \w+) with (?:a |their )?(?:flexed (?:foot|feet)|bent knees|knees (?:out|up))(?:,)? and /i,'').replace(/ with (?:a |their )?(?:flexed (?:foot|feet)|knees (?:out|up))\b/i,'')
  if(!job.current)try{const P=shareOf(main,said);if(P){shareGame(g,P);for(let i=warn.length-1;i>=0;i--)if(/^Your note said|^You said/.test(warn[i]))warn.splice(i,1);const miss=lostWords(said,g);if(miss.length>=2)warn.push('Your note said: '+miss.slice(0,5).join(', ')+'. The card may have lost that part. Press Make again, or add it by hand.')}
   else{const F=faultOf(main,said);if(F&&!F.re.test(g.goal||'')&&!tot(said)&&g.goal)g.goal=String(g.goal).replace(/[.]?\s*$/,'. ')+'It counts when '+F.look+'.'}}catch(e){}
  g.warn=warn;if(fun)g.fun=fun;delete g._do;delete g._late;delete g._neg;delete g._fixed;delete g._games;return g}

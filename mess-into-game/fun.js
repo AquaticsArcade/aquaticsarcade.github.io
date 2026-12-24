@@ -92,7 +92,7 @@ const DO={
  'Flutter kick':['kick with small, quick kicks','the kick makes bubbles, not big splashes'],
  'Jump entries':['jump in and reach forward','the jump goes out and away from the wall'],
  'Side glide':['glide on their side','the ear rests on the long arm'],
- 'Picking up from the bottom':['go under and bring a ring up from the bottom','the hand comes up first'],
+ 'Picking up from the bottom':['go under and bring a ring up from the bottom','the ring is in their hand when they come up'],
  'Sideways entry':['roll in sideways from the edge','both hands stay over the head'],
  'Treading water':['tread with wide knees','the chin stays above the water'],
  'Front crawl':['swim front crawl','one goggle stays in the water when they breathe'],
