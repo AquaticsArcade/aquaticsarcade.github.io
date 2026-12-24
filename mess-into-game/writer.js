@@ -91,7 +91,7 @@ const HOW=[
  [/tread/i,'Treading','In deep water. Sit wide in the water, wide knees, circle the feet, hands sweep side to side.'],
  [/front crawl|freestyle|side breath/i,'Front crawl','One arm waits out front. Roll the whole body, breathe to the side with one goggle in the water, pull past the hip.'],
  [/back crawl|backstroke/i,'Back crawl','Arm is straight on top and bent underneath, little finger in first at 11 and 1 on a clock. One hand goes up before the wall.'],
- [/breaststroke/i,'Breaststroke','Pull, breathe, kick, glide. The pull is a small heart shape that ends under the chin, elbows higher than hands.'],
+ [/breaststroke/i,'Breaststroke','Kick, glide, pull, breathe. The pull is a small heart shape that ends under the chin, elbows higher than hands.'],
  [/float|on (?:their|your) backs?|starfish|jelly/i,'Back float','Ears in, chin up, stomach up, calm breathing.'],
  [/float|starfish|jelly/i,'Front float','Face in, arms and legs relaxed.'],
  [/bubble|bob|blow|submer|under ?water/i,'Bubbles','Breathe in above the water, breathe out slowly with the face in. No rubbing the face after.'],
@@ -882,7 +882,7 @@ async function write(job,say,alive){
   if(!job.current&&main&&FUN.DO[main]&&/\b(?:nervous|anxious)\b/i.test(said)&&!/\b(?:nothing silly|not silly|no silly|serious|no jokes|not a game|no games?)\b/i.test(said)&&!tot(said)&&!['talk','entry'].includes(FUN.kindOf(main))&&!(g.game1&&g.game1.text)&&!(g.game2&&g.game2.text)&&!limits(said).length&&!OWNIDEA.test(said)){const d=FUN.DO[main];g.game1={name:'SAY IT, THEN DO IT',text:'Before each turn, every swimmer says out loud the one thing they will get right. Then they all '+d[0]+'. It counts when '+d[1]+'.',reinforces:''};g.game2={name:'ONE MORE, IF YOU WANT',text:'Swimmers all '+d[0]+' once. Then each swimmer chooses: one more try, or a rest at the wall to watch. Both are a good choice. It counts when '+d[1]+'.',reinforces:''}}
   g.explanation=(g.explanation||[]).map(x=>String(x).replace(/\bgreen light is (glide|float|dive|jump|somersault|handstand)s\b/i,'green light is a $1'))
   {const dd=x=>String(x||'').replace(/\bon the back( with small, quick kicks)? on (?:your|their) back\b/gi,'on your back$1');g.explanation=(g.explanation||[]).map(dd);g.goal=dd(g.goal);g.setup=dd(g.setup)}
-  if(sw.arms)fixd(/^Pull, breathe, kick, glide\. /i,'Breaststroke arms',x=>x.replace(/^Pull, breathe, kick, glide\. /i,''))}
+  if(sw.arms)fixd(/^Kick, glide, pull, breathe\. /i,'Breaststroke arms',x=>x.replace(/^Kick, glide, pull, breathe\. /i,''))}
  // treading or a float, one after the other: never both at once
  const thenIt=x=>typeof x==='string'?x.replace(/\b(tread(?:s|ing)? (?:water|with wide knees)|do(?:es)? eggbeater|eggbeater) and (float)/gi,'$1, then $2').replace(/\b(float on (?:your|their) (?:back|front)) and (float on)/gi,'$1, then $2'):x
  g.explanation=(g.explanation||[]).map(thenIt);for(const k of ['goal','easier','harder','point'])g[k]=thenIt(g[k]);for(const k of ['game1','game2'])if(g[k])g[k]={...g[k],text:thenIt(g[k].text)}
