@@ -623,6 +623,7 @@ function ruleGame(g,main,said,R){if(R.pick==='open')return openGame(g,said,R);co
  g.notes=['Say what was picked before anyone leaves the wall. Swimmers with their faces in the water cannot hear a change.']
  const act={dice:'rolls the dice',cards:'picks the card without looking',coin:'calls heads or tails before the flip',call:'calls the '+T.unit}[P==='lights'?'call':P]
  if(names.length>2){g.category=CATEGORIES[0];g.why='Switching skills on every turn keeps swimmers thinking, and each skill gets a fresh try.'}
+ if(!g.title||skillsIn(g.title).length&&!/\b(?:roll|dice|card|flip|coin|call)/i.test(g.title))g.title={dice:'ROLL THE DICE, SWIM THE SKILL',cards:'PICK A CARD, SWIM IT',coin:'FLIP THE COIN, SWIM IT',call:'HEAR IT, SWIM IT'}[P]||g.title
  g._games=[[T.n1,'A different swimmer '+act+' each time, for the whole class. '+(P==='dice'?'Before the roll, everyone holds up fingers to guess the number. ':'')+'The instructor makes a big show of hoping for one '+T.unit+', and groans loudly when it never comes. Everyone still goes together on “go”.'],[T.n2,(P==='dice'?'Keep rolling the dice as before. ':'')+'Before each '+T.verb+', the class agrees on one extra rule for one '+T.unit+', such as “on this one, everyone makes the quietest splash they can.” When that '+T.unit+' comes up, everyone does the skill that way. The rule changes every trip across.']]
  g._fixed=1;return g}
 function compose(g,main,said,opts){
