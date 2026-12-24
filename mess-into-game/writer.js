@@ -795,7 +795,7 @@ async function write0(job,say,alive){
  {const R=!job.current&&ruleOk(said);if(R&&R.pick==='open'){say('Adding two variations…');return openCard(said,R,job.recent)}}
  if(!job.current&&window.SCENE&&!byCode&&!noCard&&!firstJump){
   const extra={water:POOL.DEPTH[water],...(job.avoid?{avoid:job.avoid}:{}),...(data.must_obey?{must_obey:data.must_obey}:{}),...(calm?{tone:data.tone}:{})}
-  const r=await SCENE.make(said,levels,{alive,tell:say,extra,plan:lock,ask:async(rules,d,schema,limit,backup)=>{if(backup)try{const v=await post({fallback:true,request:packet(rules,d,schema,limit)});if(v&&v.data)return v.data}catch(e){}return ask(rules,d,schema,limit,say,alive)}})
+  const r=await SCENE.make(said,levels,{alive,tell:say,extra,plan:lock,base:job._base,ask:async(rules,d,schema,limit,backup)=>{if(backup)try{const v=await post({fallback:true,request:packet(rules,d,schema,limit)});if(v&&v.data)return v.data}catch(e){}return ask(rules,d,schema,limit,say,alive)}})
   if(!r)return null
   const x=r.g;{const h=hurt(said);if(h)(x.warn=x.warn||[]).push(h)}
   x.category=CATEGORIES[SHELF[main0||known[0]]]||CATEGORIES[0];x.emoji=[...new Set(PICS.filter(([re])=>re.test(said)).map(v=>v[1]))].slice(0,3).join(' ')
@@ -1363,7 +1363,30 @@ function settle(raw,v){
  return{skills,levels,comfort,guess,depth,fix,own:!!v.own_game,par,fear,limits:(v.limits||[]).filter(q=>inNote(q)&&q.split(/\s+/).length>1&&!(v.mistake_words&&norm(v.mistake_words).includes(norm(q)))).slice(0,2),
   canon:[par?'parent and tot':guess?levels[0]:old&&old.length?old[0]:(/^(?:Swimmer|Adult|Preschool) 1$/.test(levels[0]||'')?'':aged)||levels.join(' and '),skills.map(say1).join(' and '),depth,fear,/\bhold(?:ing)? on\b(?! (?:to |with )?(?:a|an|one|two|for a|the (?!wall|edge|gutter|side)|their|her|his|my)\b)|\bhold(?:ing)? (?:on to )?the (?:wall|edge|side|gutter)\b/i.test(raw)?'holding the wall':''].filter(Boolean).join(', '),
   hint:[mine.length?'':skills.map(say1).join(' and '),levelsFor(raw).length||par?'':aged||levels.join(' and '),depthWords(raw).replace(/^, /,'')===depth?'':depth,fear&&!SCARED.test(raw)&&!SHYW.test(raw)?fear:'',par&&!tot(raw)?'parent and tot':''].filter(Boolean).join(', ')}}
+// No blank cards, ever: when every rewrite fails, the card is rebuilt from the skill itself, step by step simpler, until one works.
+const BLANK=g=>!g||/has no script yet/.test((g.explanation||[]).join(' '))||/^Not for this pool/.test(g.setup||'')
+let HEARD=null
 async function write(job,say,alive){
+ if(job.current||job._inner)return write0b(job,say,alive)
+ HEARD=null;let g=null,bad=null;try{g=await write0b({...job,_inner:1},say,alive)}catch(e){bad=e}
+ if(!alive())return null
+ if(g&&!BLANK(g))return g
+ const raw=[job.notes,job.said].filter(Boolean).join(' '),none=/^Not for this pool/.test((g||{}).setup||''),keepW=((g||{}).warn||[]).filter(x=>/are toys|Ask the family/.test(x)),lv=(HEARD&&HEARD.levels&&HEARD.levels.length?HEARD.levels:levelsFor(raw)),beg=lv.length?lv:['Swimmer 1']
+ let sk=(HEARD&&HEARD.skills&&HEARD.skills.length?HEARD.skills:skillsIn(pointOf(raw).said)).filter(k=>CANON[k]).map(k=>CANON[k]),note=''
+ if(none){sk=['somersaults'];note='There is no place to stand, so this card works on turning upside down with somersaults instead.'}
+ else if(/\bbutterfly\b/i.test(raw)&&(!sk.length||sk[0]==='butterfly')){sk=['dolphin kick'];note='This card starts butterfly with the kick.'}
+ else if(/\bside ?stroke\b/i.test(raw)&&!sk.length){sk=['scissor kick'];note='This card starts sidestroke with the scissor kick.'}
+ else if(!sk.length&&/\b(?:rings?|dive sticks?|sinking toys?)\b/i.test(raw))sk=['picking up rings']
+ else if(!sk.length&&/\blegs? (?:\w+ )?(?:working|going|moving)\b|\bkick\w*/i.test(raw))sk=['flutter kick']
+ else if(!sk.length&&/\b(?:jump|leap|cannonball)\w*/i.test(raw)&&!/\bjumping jacks?\b|\bno jump/i.test(raw))sk=['jumping in']
+ say('Rewriting it from the skill up…')
+ const deep=POOL.deepAll(raw)?', no shallow end':POOL.depthSaid(raw)==='deep'?', deep end':POOL.depthSaid(raw)==='shallow'?', shallow end':'',scared=SCARED.test(raw)?', they are nervous':''
+ const tries=[];for(const s of [sk.slice(0,2).join(' and '),...sk])for(const x of [deep+scared,deep])if(s&&!tries.includes(s+x))tries.push(s+x)
+ for(const t of tries){let c=null;try{c=await write0b({...job,_inner:1,notes:(tot(raw)?'parent and tot':beg.join(' and '))+', '+t,said:'',levels:beg},say,()=>true)}catch(e){}
+  if(c&&!BLANK(c)){fewJackets(c,raw);c.warn=[...new Set([...keepW,...(c.warn||[]).filter(x=>!/^The free AI was busy/.test(x)),note||'This is a plain card for '+t.split(',')[0]+', because the free AI could not make your whole idea work this time. Press Make again to try your idea once more.',...(lv.length||tot(raw)?[]:['You did not say a level, so this card is for beginners. For stronger swimmers, say the level.'])])];return c}}
+ if(bad)throw bad
+ throw Error('I could not hear which skill you want to teach. Say it by name, such as “back float” or “whip kick”, and press Make again.')}
+async function write0b(job,say,alive){
  if(!job.current&&job.notes){let n=job.notes.replace(/\bnot (?:in |at |using |going to |doing )?the deep (?:end|part|side|water)\b(?:, (?:in |at )?the other (?:end|side|part))?(?! (?:crowd|kids|swimmers|group|people|class|type))/gi,'shallow end')
    .replace(/\bnot (?:the |a )?deep end (?:crowd|kids|swimmers|group|people|class|type)\b/gi,' ')
   {const c=n.replace(/[^,.;!?]*\b(?:last (?:week|time|class|lesson|month)|yesterday)\b[^,.;!?]*\b(?:deep|shallow)\b[^,.;!?]*/gi,' ').replace(/(?:^\s*[,;.]\s*)/,'').trim();if(c.length>5&&!/\b(?:today|now|this (?:week|time))\b/i.test(n))n=c}
@@ -1373,13 +1396,14 @@ async function write(job,say,alive){
  if(!job.current&&job.notes&&/kick/i.test(job.notes))job={...job,notes:job.notes.replace(/\b(?:while |just |all )?(?:hold|hang)ing on\b(?! (?:to )?(?:a|one|their|the (?:noodle|board|ball|hoop|mat))\b)(?: to the (?:wall|edge|side|gutter))?/gi,'holding the wall')}
  const raw=[job.notes,job.said].filter(Boolean).join(' ')
  if(!job.current&&!levelsIn(raw).length&&!tot(raw)&&youngest(raw)&&youngest(raw)<8){const l=ageLevel(youngest(raw),skillsIn(pointOf(raw).said));if(!l.length);else job={...job,notes:l[0]+', '+raw.replace(AGEW,' ').replace(/\s+,/g,',').replace(/^[\s,]+/,''),said:'',levels:l}}
- if(!job.current&&!job._beg&&raw.trim()&&!knownNote(raw)&&!youngest(raw)&&noLevel(raw,skillsIn(pointOf(raw).said))||!job.current&&!job._beg&&youngest(raw)>7&&noLevel(raw,skillsIn(pointOf(raw).said))){const l=/\b(?:adults?|seniors?|teens?|grown.?ups?|grandm\w+|grandpa\w*)\b/i.test(raw)||youngest(raw)>15?'Adult 1':'Swimmer 1',g=await write({...job,_beg:1,notes:l+', '+raw,said:'',levels:[l]},say,alive);if(g)(g.warn=g.warn||[]).push('You did not say a level, so this card is for beginners. For stronger swimmers, say the level.');return g}
+ if(!job.current&&!job._beg&&raw.trim()&&!knownNote(raw)&&!youngest(raw)&&noLevel(raw,skillsIn(pointOf(raw).said))||!job.current&&!job._beg&&youngest(raw)>7&&noLevel(raw,skillsIn(pointOf(raw).said))){const l=/\b(?:adults?|seniors?|teens?|grown.?ups?|grandm\w+|grandpa\w*)\b/i.test(raw)||youngest(raw)>15?'Adult 1':'Swimmer 1',g=await write0b({...job,_beg:1,notes:l+', '+raw,said:'',levels:[l]},say,alive);if(g)(g.warn=g.warn||[]).push('You did not say a level, so this card is for beginners. For stronger swimmers, say the level.');return g}
  if(job.current||!raw.trim())return write1(job,say,alive)
  if(plainNote(raw)||knownNote(raw)){let g0=null,e0=null;try{g0=await write1(job,say,alive)}catch(e){e0=e}if(!alive())return null;if(g0&&!/has no script yet/.test((g0.explanation||[]).join(' '))||!skillsIn(pointOf(raw).said).some(k=>CANON[k])){if(e0)throw e0;return g0}}
  say('Listening for what you want to teach…')
  const v=await listen(raw,say,alive);if(!alive())return null
  const h=settle(raw,v||{skills:[],body:/\bon (?:the|their|your) backs?\b/i.test(raw)?'back':'not said',mistake:'none',level:'not said',youngest:youngest(raw),oldest:youngest(raw),water:'not said',nervous:'nobody',own_game:OWNIDEA.test(plainWords(raw)),limits:limits(raw)}),alone=!v
  if(window.WRITER_LOG&&v)window.WRITER_LOG('heard',v,h)
+ HEARD=h
  if(!h)return write1(job,say,alive)
  const bare=plainWords(raw),gearText=v&&Array.isArray(v.equipment)?v.equipment.filter(q=>norm(raw).includes(norm(q))).join(', '):bare,extra=(POOL.gearIn(gearText.replace(new RegExp(FLOATY.source,'gi'),' ')).filter(x=>!(h.skills.includes('Jump entries')&&/life/i.test(x.name||x))).length||FUN.worldsIn(bare).length||CASTW.test(bare)||NOBUILD2.test(raw)||hurt(raw)),keep=h.own||extra
  const lv=h.par?levelsFor('parent and tot'):h.levels
@@ -1387,7 +1411,7 @@ async function write(job,say,alive){
  {const m=/\b(?:(?:flutter|kick) ?)?boards?\b|\bnoodles?\b|\bpull ?buoys?\b/i.exec(raw.replace(/\b(?:diving|white|spine|back|score) ?boards?\b/gi,' '));if(m&&!/\b(?:no|without|not|never|out of|hate|only|just|one|two|three|1|2|3)\b[^.,;!?]{0,16}$/i.test(raw.slice(0,raw.indexOf(m[0])))&&h.skills.length===1&&/kick|crawl|Breast|Glides|Floats/.test(h.skills[0])&&!/holding the wall/.test(h.canon))h.canon+=', with '+(/noodle/i.test(m[0])?'noodles':/buoy/i.test(m[0])?'pull buoys':'flutter boards')}
  // nothing heard back: the whole note goes the old way first, and only a dead writer falls back to the words the page knows
  if(alone)try{const c0=await write1({...job,notes:raw+(h.hint?'. '+h.hint:''),said:'',levels:lv},say,alive);if(!c0||!/has no script yet/.test((c0.explanation||[]).join(' ')))return c0}catch(e){}
- let g=null,gone=null;try{g=await write1(keep&&!alone?{...job,notes:raw+(h.hint?'. '+h.hint:''),said:'',levels:lv,_fix:h.fix}:{...job,notes:h.canon,said:'',levels:lv,_raw:raw,_fix:h.fix},say,alive)}catch(e){if(!keep||alone||!h.skills.length)throw e;gone=e}
+ let g=null,gone=null;try{g=await write1(keep&&!alone?{...job,notes:raw+(h.hint?'. '+h.hint:''),said:'',levels:lv,_fix:h.fix,_base:()=>write1({...job,notes:h.canon,said:'',levels:lv,_raw:raw,_fix:h.fix},()=>{},alive)}:{...job,notes:h.canon,said:'',levels:lv,_raw:raw,_fix:h.fix},say,alive)}catch(e){if(!keep||alone||!h.skills.length)throw e;gone=e}
  // a plan that failed leaves an empty card: build the plain card for what was heard, and say what is missing
  if((gone||g&&keep&&!alone&&/has no script yet/.test((g.explanation||[]).join(' ')))&&h.skills.length){let p=null;try{p=await write1({...job,notes:h.canon,said:'',levels:lv,_raw:raw,_fix:h.fix},say,alive)}catch(e){}if(p&&!/has no script yet/.test((p.explanation||[]).join(' '))){const T=((g||{}).warn||[]).filter(x=>/are toys|Ask the family/.test(x));g=p;fewJackets(g,raw);g.warn=[...new Set([...T,...(g.warn||[]),(h.own?'Your own game idea did not work out this time, so this is a plain card for ':'The free AI could not work in everything you said, so this is a plain card for ')+h.skills.map(k=>k==='Floats'?'floats':CANON[k]).join(' and ')+'. Press Make again for another try, or add the rest by hand.'])]}else if(gone)throw gone}
  if(g&&(!keep||alone)){g.warn=g.warn||[];fewJackets(g,raw);if(h.guess&&!/for beginners/.test(g.warn.join(' ')))g.warn.push('You did not say a level, so this card is for beginners. For stronger swimmers, say the level.');if(h.comfort)g.warn.push('You did not say a skill, so this card starts with getting comfortable at the wall.');if(alone)g.warn.push('The free AI was busy, so the page worked alone. It heard “'+h.skills.map(k=>CANON[k]).join(' and ')+'”. If that is wrong, say the name of the skill and make it again.'+(keep?' It left out your other ideas, so add them by hand or try again later.':''));for(const q of h.limits.filter(q=>!h.skills.some(k=>POOL.fixesFor(k,q).length)))g.warn.push('You said “'+q.trim()+'”. Check that the card keeps to it.')}
