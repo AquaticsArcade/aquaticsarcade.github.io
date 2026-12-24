@@ -1,7 +1,7 @@
 // Turn My Mess Into a Swim Game: the page. Looks, bubbles and mini games match the sandwich page.
 ;(function(){
 'use strict'
-const VERSION=23
+const VERSION=24
 const $=id=>document.getElementById(id),notes=$('notes'),EMO=window.Emoji3D?Emoji3D.FONT:'sans-serif'
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 const store=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v))}catch(e){}}
@@ -96,7 +96,7 @@ async function make(job,done){
  for(const b of ['make','again','fix','bin'])$(b).disabled=true
  $('results').hidden=false;$('done').hidden=true;$('loading').hidden=false;$('loadMsg').firstElementChild.textContent=FISH[0][1];$('results').scrollIntoView({behavior:'smooth',block:'start'})
  let g=null,err=null
- try{g=await Writer.write({...job,recent:games.slice(-6).flatMap(k=>k.used||[])},m=>{sayNow=/busy|Trying|Fixing|Dreaming/.test(m)?m:''},()=>my===run)}catch(e){err=e}
+ try{g=await Writer.write({...job,recent:games.slice(-6).flatMap(k=>k.used||[])},m=>{sayNow=/busy|Trying|Fixing|Adding/.test(m)?m:''},()=>my===run)}catch(e){err=e}
  busy=false;for(const b of ['make','again','fix','bin'])$(b).disabled=false
  if(g){done(g);dance()}else{open(cur);const m=String(err&&err.message||'')
   $('warn').textContent=/busy/i.test(m)?'The free writer is full right now. Your words are saved. Wait a few minutes, then tap the yellow button again.':/connection|too long/i.test(m)?m+' Your words are saved. Check your internet and try again.':'Something went wrong, and your words are saved. Please try again. (Code: '+m.slice(0,140)+')'
