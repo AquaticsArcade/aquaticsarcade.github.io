@@ -234,7 +234,6 @@ function read(F,k,text){const out=[],bad=(why,x,unsafe)=>out.push({k,why,text:St
   if(F.hold&&/\blet(?:s|ting)? go\b|\bhands? free\b|\brelease (?:the|your|their)\b|\bone hand\b/i.test(y)&&(F.bothHands||!/\bone hand\b/i.test(y)))bad('Nobody lets go of the wall',x,true)
   if(F.still&&/\bswim(?:s|ming)? (?:slow |slowly |a )?(?:front|back|breast|\w+ly)/i.test(y))bad('Everyone stays in one place, so this is the arms or legs only',x,true)
   for(const g of F.groups)if(g.hold&&new RegExp('\\b'+g.name+'\\b','i').test(y)&&/\bfar wall\b|\bacross\b|\bopposite\b|\blet go\b|\bpush off\b|\bswim\b|\blength\b/i.test(y))bad(Cap(g.name)+' holds the wall the whole time',x,true)
-  if(F.position==='back'&&/\b(?:eyes?|look\w*|facing|face)\b[^.]{0,20}\b(?:the |far )?wall\b/i.test(y)&&!/ceiling|roof|sky/i.test(y))bad('They are on their backs, so they look up at the ceiling, never at the wall',x,true)
   if(F.noUnder&&/\bgo(?:es|ing)? under\b|\bunder ?water\b|\bunder the (?:water|surface)\b|\bsubmerge|\bwhole face in\b|\bdunk/i.test(y))bad('Nobody goes under',x,true)
   if(F.tot&&/\b(?:place|put|set|lay)s? (?:the |your |their )?(?:bab\w+|little one|child|tot)\b[^.]{0,20}\b(?:down|on the)\b|\b(?:bab\w+|little ones?|child|tot)\b[^.]{0,25}\bon (?:the |their |your )?(?:grown-?up|caregiver|parent|adult)(?:.s)? (?:back|shoulders)\b|\bonto your backs?\b|\brid(?:e|es|ing)\b|\bpass (?:your|the)\b|\blet go of\b/i.test(y))bad('The grown-up holds the little one in front of them, with both hands, the whole time',x,true)
   if(GOODWALL.test(x))bad('Anyone tired may hold the wall, so never ask them not to',x,true)
@@ -367,14 +366,12 @@ function locked(note,levels){const F=facts(note,levels);const ps=passing(F);if(p
 async function make(note,levels,tools){const {ask,alive,tell,extra}=tools,F=facts(note,levels),data={transcript:F.said,facts:told(F),correct_technique:technique(F),...(F.levels.length?{age_rules:LEVELS.BANDS[F.band].rules}:{}),...(extra||{})}
  let best=null
  if(tools.plan){const P=plan(tools.plan),bag=walk(P,F);if(window.WRITER_LOG)WRITER_LOG({F,P,bag});if(!bag.some(b=>!EXTRA.test(b.k)))best={P,bag,cost:0}}
- for(let i=0;i<4&&!(best&&best.cost<5)&&alive();i++){let r=null,from=null
-  // the last rewrite starts from a card that already works, so only the instructor's own idea has to be added
-  if(i===3){if(!tools.base)break;try{const b=await tools.base();if(b&&!/no script yet/.test((b.explanation||[]).join(' ')))from={what_to_do:'This card already works in the pool. Keep its places, its order and its safety. Change only what is needed to bring in the instructor’s own idea.',setup:b.setup,script:b.explanation,goal:b.goal,easier:b.easier,harder:b.harder}}catch(e){}if(!from)break}
-  try{r=await ask(RULES,from?{...data,start_from_this_card:from,do_not_repeat:best.bag.slice(0,6).map(b=>b.why)}:best&&i===2?{...data,do_not_repeat:best.bag.slice(0,9).map(b=>b.why+(b.text?'. Never write: '+b.text:''))}:best?{...data,your_plan:best.P,fix_these:best.bag.slice(0,9).map(b=>b.k+': '+b.why+(b.text?'. You wrote: '+b.text:''))}:data,planFor(F),2600,i===2)}catch(e){if(!best)throw e;break}
+ for(let i=0;i<3&&!(best&&best.cost<5)&&alive();i++){let r=null
+  try{r=await ask(RULES,best&&i===2?{...data,do_not_repeat:best.bag.slice(0,9).map(b=>b.why+(b.text?'. Never write: '+b.text:''))}:best?{...data,your_plan:best.P,fix_these:best.bag.slice(0,9).map(b=>b.k+': '+b.why+(b.text?'. You wrote: '+b.text:''))}:data,planFor(F),2600,i===2)}catch(e){if(!best)throw e;break}
   if(!r)return null
   const P=plan(r),bag=walk(P,F),cost=bag.reduce((a,b)=>a+(b.unsafe&&!EXTRA.test(b.k)?20:EXTRA.test(b.k)?1:5),0);if(window.WRITER_LOG)WRITER_LOG({F,P,bag})
   if(!best||cost<best.cost)best={P,bag,cost}
-  if(best.cost<5)break;tell(i>1?'Rewriting it from a card that already works…':i?'Walking the class through it again, try 3…':'Walking two rounds in the pool and fixing what did not work…')}
+  if(best.cost<5)break;tell(i?'Walking the class through it again, try 3…':'Walking two rounds in the pool and fixing what did not work…')}
  if(!best||!alive())return null
  const g=write(best.P,F,best.bag),left=best.bag.filter(b=>!EXTRA.test(b.k)),unsafe=left.filter(b=>b.unsafe)
  if(unsafe.length||left.length>3){ // not good enough to teach from, so there is no script to read by mistake
