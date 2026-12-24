@@ -1,7 +1,7 @@
 // Turn My Mess Into a Swim Game: the page. Looks, bubbles and mini games match the sandwich page.
 ;(function(){
 'use strict'
-const VERSION=7
+const VERSION=8
 const $=id=>document.getElementById(id),notes=$('notes'),EMO=window.Emoji3D?Emoji3D.FONT:'sans-serif'
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 const store=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v))}catch(e){}}
@@ -82,7 +82,7 @@ function drawPicks(k){const box=$('picks'),now=k.pic===''?'':k.pic||k.g.emoji;bo
  add('🖼️ Border',now!==''&&k.frame!=='corners',()=>{k.frame='border';if(k.pic==='')delete k.pic},1);add('📐 Corners',now!==''&&k.frame==='corners',()=>{k.frame='corners';if(k.pic==='')delete k.pic},1);add('🗑 No pictures',now==='',()=>{k.pic=''},1)
  for(const [n,set] of PACKS)add(set.split(' ')[0]+' '+n,now===set,()=>{k.pic=set},1)
  for(const e of [...new Set([k.g.emoji,...PICS])])add(e,now===e,()=>{k.pic=e},0,'Decorate with '+e)}
-function show(){if(!cur)return;paint($('card'),cur,true);$('who').replaceChildren(whoFor(cur));drawPicks(cur);cardFrame();$('original').textContent=[cur.notes,...(cur.changes||[]).map(x=>'Change: '+x)].join('\n\n')
+function show(){if(!cur)return;paint($('card'),cur,true);$('who').replaceChildren();drawPicks(cur);cardFrame();$('original').textContent=[cur.notes,...(cur.changes||[]).map(x=>'Change: '+x)].join('\n\n')
  const w=cur.g.warn||[];$('heads').hidden=!w.length;$('heads').lastElementChild.textContent=w.length?'Check this one before you teach it. '+w.join(' '):'';drawSaved()}
 function closePanels(){$('fixPanel').hidden=$('original').hidden=true;$('viewOriginal').setAttribute('aria-expanded',false);$('viewOriginal').textContent='View original text'}
 function open(k,jump){stopReading();cur=k;closePanels();$('results').hidden=!k;$('done').hidden=!k;$('loading').hidden=true;show();drawSaved();if(k&&jump)$('results').scrollIntoView({behavior:'smooth',block:'start'})}
