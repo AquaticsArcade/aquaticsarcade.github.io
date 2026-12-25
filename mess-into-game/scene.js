@@ -130,7 +130,7 @@ variation1 and variation2: the SAME skill, place, rule and equipment, with one t
 notes: one or two things an instructor would not guess.
 
 ALWAYS
-The instructor watches everyone the whole time and shows skills from the deck, with arms and words. Beginners stay beside the wall. Anyone tired may hold the wall at any time. Do not swim toward each other. No breath holding, no closed eyes, no going under people or mats, nothing tied on, no tape, no whistles, no pointed toes, no bicycle legs.
+The instructor watches everyone the whole time and shows skills from the deck, with arms and words. Beginners stay beside the wall. Anyone tired may hold the wall at any time. Do not swim toward each other. The instructor always faces the swimmers and never closes their eyes. Never grab or touch a swimmer who does not know it is coming. Swimmers may link arms or hold hands, nothing else, unless the instructor asked for a towing game. Say tag, never gently tap or touch. No breath-holding contests, no going under people or mats, nothing tied on, no tape, no whistles, no pointed toes, no bicycle legs.
 Say swimmer, stomach, and Parent and Tot. Canadian spelling. No program level names. Plain words, full sentences, no dashes, no markdown. Match the words to the age.
 If do_not_repeat is given, an earlier plan made those mistakes: write a new plan without them.
 If your_plan and fix_these are given, fix every item and return the whole plan.`
@@ -191,7 +191,7 @@ function danger(F,k,x,y,bad){const t=F.t,has=re=>re.test(y),hs=/\bhandstand/.tes
  if(has(TIED))bad('Nothing is ever tied or wrapped onto a swimmer',x,true)
  if((has(CLIMB)||has(/\bpiggy ?back/i))&&!F.tot)bad('Swimmers never climb, sit or lean on each other',x,true)
  if(has(SHOVE)||has(THROW))bad('Nobody pushes, drags or throws anything at a swimmer',x,true)
- else if((has(TOUCH)||new RegExp('\\bhands? on (?:your|their|the|another|a) (?:partner|swimmer|friend)[’\']s? '+BODY,'i').test(y)||new RegExp('\\b(?:partner|instructor|teacher|friend)s? (?:hold|press|pull|push|lift|move|grab|guide)s? (?:your|their|the) '+BODY,'i').test(y))&&!F.tot&&!/\b(?:tow|carry|carries|support|hold|hands? under|rescue|assist)\w*\b/.test(t))bad('Swimmers and the instructor do not hold, press or move somebody else’s body',x,true)
+ else if((has(TOUCH)||new RegExp('\\bhands? on (?:your|their|the|another|a) (?:partner|swimmer|friend)[’\']s? '+BODY,'i').test(y)||new RegExp('\\b(?:partner|instructor|teacher|friend)s? (?:hold|press|pull|push|lift|move|grab|guide)s? (?:your|their|the) '+BODY,'i').test(y))&&!F.tot&&!/\b(?:tow|tug ?boat|carry|carries|support|hold\w* hands|hands? under|rescue|assist)\w*\b/.test(t))bad('Swimmers and the instructor do not hold, press or move somebody else’s body',x,true)
  // the way in
  if(!F.dive&&!/\bsurface div/.test(t)&&has(/\bhead ?-?first\b|\bdiv(?:e|es|ed|ing)\b(?! ?(?:rings?|sticks?|toys?|boards?))/i))bad('Nobody asked for a dive, so nobody goes in head first',x,true)
  if(!F.entry&&has(ENTER))bad('Nobody asked for a jump in',x,true)
