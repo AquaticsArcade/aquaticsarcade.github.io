@@ -37,15 +37,18 @@ function lastLook(g){const hit=t=>!!hitOf(String(t||''),[g.title,g.skill,t].join
  for(const k of ['game1','game2'])if(g[k]&&hit(g[k].text))g[k]={name:'',text:'',reinforces:''}
  for(const k of ['easier','harder'])if(hit(g[k]))g[k]=''
  g.notes=(g.notes||[]).filter(n=>!hit(n));return hit((g.explanation||[]).join(' '))||hit(g.goal)}
+// a floating swimmer lets go; the instructor supervises
+const letGo=(g,said)=>{if(Array.isArray(g.explanation)&&!/\b(?:hold\w*|hands?|hang\w*|touch\w*|stay\w*|keep\w*|never let go|don.?t let go|not let(?:ting)? go)\b[^.,;!?]{0,25}\b(?:wall|edge|gutter|side|let(?:ting)? go)\b|\b(?:don.?t|never|not|no) let(?:ting)? go|\bh[eo]ld(?:ing|s)? (?:on\b|onto\b|me\b|my\b|hands\b|the instructor)|\bhang\w* on/i.test(said||''))g.explanation=g.explanation.map(x=>x.replace(/^"When I say go, lie back with your ears in, and let/,'"When I say go, let go, lie back, ears in, and let').replace(/^"When I say go, take a breath, put your face in, and (stretch|let)/,'"When I say go, take a breath, face in, let go, $1'));return g}
 W.write=async(job,say,alive)=>{const j={...job},warn=[]
  for(const k of ['notes','said','change'])if(j[k]){const c=takeOut(j[k]);if(c.out.length){warn.push(...c.out);j[k]=c.said;if(k==='notes'&&c.said.split(/\s+/).length<4&&!W.skillsIn(c.said).length)throw Error(c.out[0]+' Tell me the skill you want to teach, and I will build something safe.')}
   if(FLOATY.test(j[k])){FLOATY.lastIndex=0;j[k]=j[k].replace(FLOATY,'').replace(/\s+/g,' ');warn.push('Floaties and arm bands are toys, not lifejackets, so this card does not count on them.')}FLOATY.lastIndex=0}
  const raw=[j.notes,j.said].filter(Boolean).join(' ')
  if(!j.current&&!W.levelsIn(raw).length&&!KNOWS.test(raw)&&!/\bparent|\btots?\b|\bbab(?:y|ies)\b|\btoddlers?\b/i.test(raw)&&!/\btag\b/i.test(raw)&&W.skillsIn(raw).some(k=>FIRSTSTEP.test(k))){const l=/\badults?\b|\bseniors?\b/i.test(raw)?'Adult 1':'Swimmer 1';j.notes=l+', '+(j.notes||'');j.levels=[l];warn.push('You did not say a level, so this card is for beginners. For stronger swimmers, say the level.')}
- // new swimmers floating where nobody can stand: the page's own rule keeps one hand on the wall, so it must hear that the water is deep
+ // new swimmers floating where nobody can stand: the instructor is in the water with them, so the page must hear that the water is deep
  {const lv=W.levelsIn([j.notes,j.said].filter(Boolean).join(' ')),k=W.skillsIn(raw),few=!lv.length||lv.some(l=>/^(?:Preschool|Swimmer 1|Adult 1)/.test(l));if(!j.current&&few&&k.some(q=>/^(?:Floats|Rolling over|Bubbles and going under)$/.test(q))&&!POOL.NOSHAL.test(raw)&&POOL.depthSaid(raw)==='deep')j.notes=(j.notes||'')+', no shallow end'}
  const g=await inner(j,say,alive);if(!g)return g
+ letGo(g,raw)
  if(lastLook(g))throw Error('That card came out unsafe, so I threw it away. Press Make again.')
- if(!j.current&&POOL.depthSaid(raw)==='deep'&&W.levelsIn(j.notes||raw).some(l=>/^(?:Preschool|Swimmer 1|Adult 1)/.test(l))&&!/hands? on the wall|lifejacket/i.test([g.equipment,g.setup,...(g.explanation||[])].join(' ')))warn.push('These are new swimmers in deep water. Each one wears a lifejacket or keeps a hand on the wall, with an instructor in the water.')
+ if(!j.current&&POOL.depthSaid(raw)==='deep'&&W.levelsIn(j.notes||raw).some(l=>/^(?:Preschool|Swimmer 1|Adult 1)/.test(l))&&!/hands? on the wall|lifejacket|instructor is in the water|instructor stands in the water/i.test([g.equipment,g.setup,...(g.explanation||[])].join(' ')))warn.push('These are new swimmers in deep water. Be in the water with them, within reach.')
  if(warn.length)g.warn=[...new Set([...warn,...(g.warn||[])])];return g}
 })()
